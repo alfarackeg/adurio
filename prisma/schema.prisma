@@ -380,6 +380,7 @@ model AdminUser {
   mustChangePassword Boolean    @default(false)
   active             Boolean    @default(true)
   lastLoginAt        DateTime?
+  passwordChangedAt  DateTime?
   createdAt          DateTime   @default(now())
   logs               AuditLog[]
 }

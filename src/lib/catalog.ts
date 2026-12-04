@@ -2,6 +2,7 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import type { Localized } from "@/config/site";
 import { db } from "./db";
+import type { Prisma } from "@/generated/prisma/client";
 import { CONTENT_TAG } from "./cache";
 
 const L = (ar: string, en: string): Localized => ({ ar, en });
@@ -74,9 +75,9 @@ const productInclude = {
   variants: { orderBy: { sortOrder: "asc" } },
   images: { orderBy: [{ isMain: "desc" }, { sortOrder: "asc" }] },
   tasteGroups: { select: { slug: true } },
-} as const;
+} satisfies Prisma.ProductInclude;
 
-type ProductRow = Awaited<ReturnType<typeof db.product.findFirstOrThrow<{ include: typeof productInclude }>>>;
+type ProductRow = Prisma.ProductGetPayload<{ include: typeof productInclude }>;
 
 const mapImage = (i: ProductRow["images"][number]): ImageDTO => ({
   id: i.id, url: i.url, alt: L(i.altAr, i.altEn), kind: i.kind, width: i.width, height: i.height, blur: i.blur,
