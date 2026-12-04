@@ -13,20 +13,19 @@ body{font-family:Outfit,sans-serif;color:#eee;background:#555}
 [dir=rtl]{font-family:Alexandria,sans-serif}
 .foot{position:absolute;left:16mm;right:16mm;bottom:9mm;display:flex;justify-content:space-between;font-size:7.5pt;letter-spacing:.18em;text-transform:uppercase;color:#777}
 .flag{display:flex;height:2.2mm;width:44mm}.flag i{flex:1}.flag i:nth-child(1){background:#139a43}.flag i:nth-child(2){background:#fff}.flag i:nth-child(3){background:#e0312b}
+.kicker{font-size:8pt;letter-spacing:.35em;text-transform:uppercase;color:var(--accent,#bbb)}
 
 /* cover */
-.cover{background:radial-gradient(ellipse 80% 55% at 50% 62%,#2c2c30 0%,#121214 60%,#0b0b0c 100%)}
-.cover .logo{position:absolute;top:24mm;left:50%;transform:translateX(-50%);width:120mm}
-.cover .sub{position:absolute;top:92mm;width:100%;text-align:center;letter-spacing:.5em;font-size:10pt;color:#bbb;text-transform:uppercase}
-.cover .lineup{position:absolute;top:104mm;left:0;width:210mm;height:auto;-webkit-mask-image:radial-gradient(ellipse 60% 58% at 50% 50%,#000 60%,transparent 100%);mask-image:radial-gradient(ellipse 60% 58% at 50% 50%,#000 60%,transparent 100%)}
-.cover h1{position:absolute;bottom:40mm;width:100%;text-align:center;font-weight:700;font-size:30pt;letter-spacing:.04em}
-.cover .h1ar{position:absolute;bottom:30mm;width:100%;text-align:center;font-size:14pt;color:#bbb}
-.cover .flag{position:absolute;bottom:22mm;left:83mm}
-.cover .facts{position:absolute;bottom:12mm;width:100%;text-align:center;font-size:8pt;letter-spacing:.3em;color:#888;text-transform:uppercase}
+.cover .logo{position:absolute;top:20mm;left:50%;transform:translateX(-50%);width:112mm}
+.cover .sub{position:absolute;top:83mm;width:100%;text-align:center;letter-spacing:.5em;font-size:9.5pt;color:#bbb;text-transform:uppercase}
+.cover .lineup{position:absolute;top:106mm;left:0;width:210mm;height:126mm;object-fit:cover;object-position:center 60%}
+.cover h1{position:absolute;top:247mm;width:100%;text-align:center;font-weight:700;font-size:24pt;letter-spacing:.06em}
+.cover .h1ar{position:absolute;top:260mm;width:100%;text-align:center;font-size:12pt;color:#bbb}
+.cover .facts{position:absolute;bottom:9mm;width:100%;text-align:center;font-size:7.5pt;letter-spacing:.3em;color:#888;text-transform:uppercase}
+.cover .flag{position:absolute;top:232mm;left:0;width:210mm;height:1.6mm}
 
 /* intro */
 .intro{padding:20mm 16mm}
-.intro .kicker{color:#bbb}
 .intro h2{font-size:28pt;margin:3mm 0 6mm}
 .intro p.lead{font-size:11.5pt;line-height:1.55;color:#cfcfcf;max-width:150mm}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:4mm;margin:10mm 0}
@@ -35,8 +34,8 @@ body{font-family:Outfit,sans-serif;color:#eee;background:#555}
 .stat span{font-size:8.5pt;color:#999;line-height:1.35;display:block;margin-top:1.5mm}
 .intro h3{font-size:10pt;letter-spacing:.3em;text-transform:uppercase;color:#999;margin:4mm 0 4mm}
 .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2.5mm}
-.cell{background:#121215;border-radius:2.5mm;overflow:hidden;text-align:center;padding-bottom:3mm;border-top:1.2mm solid var(--accent)}
-.cell img{width:100%;height:46mm;object-fit:cover;object-position:center 40%}
+.cell{background:#121215;border-radius:2.5mm;overflow:hidden;text-align:center;padding-bottom:3mm}
+.cell img{width:100%;height:46mm;object-fit:cover;object-position:39% 30%}
 .cell b{display:block;font-size:8.5pt;margin-top:2mm}
 .cell span{display:block;font-size:7.5pt;color:#aaa}
 .cell em{display:block;font-style:normal;font-size:7pt;color:var(--accent);margin-top:1mm;letter-spacing:.1em}
@@ -44,27 +43,26 @@ body{font-family:Outfit,sans-serif;color:#eee;background:#555}
 .usage b{color:#fff}
 
 /* product */
-.kicker{font-size:8pt;letter-spacing:.35em;text-transform:uppercase;color:var(--accent)}
-.product{background:radial-gradient(ellipse 70% 45% at 25% 40%,var(--glow) 0%,#0b0b0c 70%)}
-.stripe{position:absolute;top:0;left:0;right:0}.stripe i{display:block;height:1.6mm;background:#fff}.stripe i+i{height:2.4mm;background:var(--accent);margin-top:1mm}
-.ptop{display:flex;justify-content:space-between;align-items:flex-start;padding:15mm 16mm 0}
-.ptop h2{font-family:'Bitstream Charter',Charter,Georgia,serif;font-weight:700;font-size:40pt;color:var(--accent);text-transform:uppercase;line-height:1.05;margin-top:2mm}
-.ptop .ar{font-size:13pt;color:#ccc;text-align:left;margin-top:1mm}
-.minilogo{width:40mm;opacity:.95}
-.pbody{display:grid;grid-template-columns:78mm 1fr;gap:8mm;padding:7mm 16mm 0}
-.shot{height:128mm;border-radius:4mm;overflow:hidden;border:1px solid #ffffff14}
-.shot img{width:100%;height:100%;object-fit:cover;object-position:center 45%}
-.tag{font-size:13pt;font-weight:600;line-height:1.3;color:#fff}
-.desc{font-size:9.5pt;line-height:1.55;color:#c4c4c4;margin:3mm 0 4mm}
-.info h4{font-size:7.5pt;letter-spacing:.3em;text-transform:uppercase;color:var(--accent);margin:4mm 0 2mm}
+.photo{position:absolute;top:0;left:0;width:210mm;height:162mm;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover;object-position:center 25%}
+.photo::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1.8mm;background:var(--accent)}
+.plogo{position:absolute;top:9mm;left:12mm;width:34mm;filter:invert(1) brightness(.12)}
+.neck{position:absolute;top:118mm;right:12mm;width:46mm;text-align:center}
+.neck img{width:46mm;height:46mm;border-radius:50%;object-fit:cover;border:1.4mm solid #0b0b0c;box-shadow:0 0 0 .5mm var(--accent)}
+.neck figcaption{font-size:6.5pt;letter-spacing:.3em;text-transform:uppercase;color:#888;margin-top:1.5mm}
+.pinfo{position:absolute;top:168mm;left:16mm;right:16mm;display:grid;grid-template-columns:1fr 70mm;gap:9mm}
+.pinfo h2{font-family:'Bitstream Charter',Charter,Georgia,serif;font-weight:700;font-size:32pt;color:var(--accent);text-transform:uppercase;line-height:1.05;margin-top:2mm}
+.pinfo .ar{font-size:12pt;color:#ccc;text-align:left;margin-top:.5mm}
+.tag{font-size:12pt;font-weight:600;line-height:1.3;color:#fff;margin-top:4mm}
+.desc{font-size:9pt;line-height:1.55;color:#c4c4c4;margin:2.5mm 0 1mm}
+.pinfo h4{font-size:7.5pt;letter-spacing:.3em;text-transform:uppercase;color:var(--accent);margin:4mm 0 2mm}
 .uses{list-style:none;display:flex;flex-wrap:wrap;gap:1.5mm}
 .uses li{font-size:8pt;padding:1mm 3mm;border:1px solid var(--accent);border-radius:10mm;color:#eee}
-.spec{width:100%;border-collapse:collapse;margin-top:5mm;font-size:8.5pt}
-.spec th{text-align:left;font-weight:500;color:#888;padding:1.6mm 0;width:24mm;border-bottom:1px solid #2a2a2e}
+.colB{padding-top:22mm}
+.spec{width:100%;border-collapse:collapse;font-size:8.3pt}
+.spec th{text-align:left;font-weight:500;color:#888;padding:1.6mm 0;width:20mm;border-bottom:1px solid #2a2a2e;vertical-align:top}
 .spec td{padding:1.6mm 0;border-bottom:1px solid #2a2a2e;color:#e6e6e6}
-.ing{font-size:8pt;line-height:1.5;color:#aaa}
-.heroimg{position:absolute;left:16mm;right:16mm;bottom:17mm;height:84mm;border-radius:4mm;overflow:hidden;border:1px solid #ffffff14}
-.heroimg img{width:100%;height:100%;object-fit:cover;object-position:center 82%}
+.ing{font-size:7.8pt;line-height:1.5;color:#aaa}
 
 /* back */
 .back{background:radial-gradient(ellipse 70% 50% at 50% 45%,#232327 0%,#0b0b0c 75%);text-align:center}
@@ -83,9 +81,9 @@ body{font-family:Outfit,sans-serif;color:#eee;background:#555}
   <img class="logo" src="img/logo.png" alt="Adurio">
   <div class="sub">The Real Italian Taste</div>
   <img class="lineup" src="img/lineup.jpg" alt="Adurio syrup range">
+  <div class="flag"><i></i><i></i><i></i></div>
   <h1 class="serif">SYRUP COLLECTION</h1>
   <div class="h1ar" dir="rtl">مجموعة الشربات المركزة</div>
-  <div class="flag"><i></i><i></i><i></i></div>
   <div class="facts">Professional Bar Solutions · Sugarcane Infusion · 1 Liter</div>
 </section>
 
@@ -100,7 +98,7 @@ body{font-family:Outfit,sans-serif;color:#eee;background:#555}
     <div class="stat"><b>18</b><span>Months shelf life<br>from production</span></div>
   </div>
   <h3>Range</h3>
-  <div class="grid"><div class="cell" style="--accent:#a8714f"><img src="img/chocolate-front.jpg" alt=""><b>Chocolate</b><span dir="rtl">شيكولاتة</span><em>p. 03</em></div><div class="cell" style="--accent:#f5a623"><img src="img/mango-front.jpg" alt=""><b>Mango</b><span dir="rtl">مانجو</span><em>p. 04</em></div><div class="cell" style="--accent:#ef3b36"><img src="img/strawberry-front.jpg" alt=""><b>Strawberry</b><span dir="rtl">فراولة</span><em>p. 05</em></div><div class="cell" style="--accent:#ec1f86"><img src="img/bubblegum-front.jpg" alt=""><b>Bubble Gum</b><span dir="rtl">علكة</span><em>p. 06</em></div><div class="cell" style="--accent:#8dbb45"><img src="img/kiwi-front.jpg" alt=""><b>Kiwi</b><span dir="rtl">كيوي</span><em>p. 07</em></div><div class="cell" style="--accent:#3aa6e0"><img src="img/coconut-front.jpg" alt=""><b>Coconut</b><span dir="rtl">جوز الهند</span><em>p. 08</em></div><div class="cell" style="--accent:#2f9a55"><img src="img/pineapple-front.jpg" alt=""><b>Pineapple</b><span dir="rtl">أناناس</span><em>p. 09</em></div></div>
+  <div class="grid"><div class="cell" style="--accent:#a8714f"><img src="img/chocolate-studio.jpg" alt=""><b>Chocolate</b><span dir="rtl">شيكولاتة</span><em>p. 03</em></div><div class="cell" style="--accent:#f5a623"><img src="img/mango-studio.jpg" alt=""><b>Mango</b><span dir="rtl">مانجو</span><em>p. 04</em></div><div class="cell" style="--accent:#ef3b36"><img src="img/strawberry-studio.jpg" alt=""><b>Strawberry</b><span dir="rtl">فراولة</span><em>p. 05</em></div><div class="cell" style="--accent:#ec1f86"><img src="img/bubblegum-studio.jpg" alt=""><b>Bubble Gum</b><span dir="rtl">علكة</span><em>p. 06</em></div><div class="cell" style="--accent:#8dbb45"><img src="img/kiwi-studio.jpg" alt=""><b>Kiwi</b><span dir="rtl">كيوي</span><em>p. 07</em></div><div class="cell" style="--accent:#3aa6e0"><img src="img/coconut-studio.jpg" alt=""><b>Coconut</b><span dir="rtl">جوز الهند</span><em>p. 08</em></div><div class="cell" style="--accent:#2f9a55"><img src="img/pineapple-studio.jpg" alt=""><b>Pineapple</b><span dir="rtl">أناناس</span><em>p. 09</em></div></div>
   <div class="usage">
     <p><b>How to use.</b> Mix one part syrup with eight parts water, milk, coffee, tea or sparkling water, hot or cold. Adjust to taste for cocktails and desserts.</p>
     <p><b>Storage.</b> Keep in a cool, dry place. Valid for 18 months from the date of production. Nutrition values are per 15 ml serving, based on a 2,000 calorie diet.</p>
@@ -109,23 +107,21 @@ body{font-family:Outfit,sans-serif;color:#eee;background:#555}
 </section>
 
 
-<section class="page product" style="--accent:#a8714f;--glow:#5a3220">
-  <div class="stripe"><i></i><i></i></div>
-  <div class="ptop">
-    <div>
+<section class="page product" style="--accent:#a8714f">
+  <div class="photo"><img src="img/chocolate-studio.jpg" alt="Adurio Chocolate syrup"></div>
+  <img class="plogo" src="img/logo.png" alt="Adurio">
+  <figure class="neck"><img src="img/chocolate-neck.jpg" alt="Neck label detail"><figcaption>Neck detail</figcaption></figure>
+  <div class="pinfo">
+    <div class="colA">
       <div class="kicker">Syrup · Sugarcane Infusion</div>
       <h2>Chocolate</h2>
       <div class="ar" dir="rtl">شراب شيكولاتة</div>
-    </div>
-    <img class="minilogo" src="img/logo.png" alt="Adurio">
-  </div>
-  <div class="pbody">
-    <div class="shot"><img src="img/chocolate-front.jpg" alt=""></div>
-    <div class="info">
       <p class="tag">Deep, velvety cocoa for mochas, shakes and desserts.</p>
       <p class="desc">A rich, rounded chocolate syrup that dissolves instantly into hot or iced drinks. Built for mochas, hot chocolate, frappés and milkshakes, and just as useful drizzled over cakes and puddings.</p>
       <h4>Perfect for</h4>
       <ul class="uses"><li>Mocha</li><li>Hot chocolate</li><li>Frappé</li><li>Milkshake</li><li>Desserts</li></ul>
+    </div>
+    <div class="colB">
       <table class="spec">
         <tr><th>Size</th><td>1 Liter · 33.814 fl oz</td></tr>
         <tr><th>Dosage</th><td>1 part syrup : 8 parts</td></tr>
@@ -137,26 +133,23 @@ body{font-family:Outfit,sans-serif;color:#eee;background:#555}
       <p class="ing">Water, Sugar, Fructose Syrup, Glucose Syrup, Natural Chocolate Flavoring, Caramel (E150d), Citric Acid (E330) and Potassium Sorbate (Preservative).</p>
     </div>
   </div>
-  <div class="heroimg"><img src="img/chocolate-hero.jpg" alt=""></div>
   <div class="foot"><span>Adurio · Professional Bar Solutions</span><span>03 / 10</span></div>
 </section>
-<section class="page product" style="--accent:#f5a623;--glow:#7a4c06">
-  <div class="stripe"><i></i><i></i></div>
-  <div class="ptop">
-    <div>
+<section class="page product" style="--accent:#f5a623">
+  <div class="photo"><img src="img/mango-studio.jpg" alt="Adurio Mango syrup"></div>
+  <img class="plogo" src="img/logo.png" alt="Adurio">
+  <figure class="neck"><img src="img/mango-neck.jpg" alt="Neck label detail"><figcaption>Neck detail</figcaption></figure>
+  <div class="pinfo">
+    <div class="colA">
       <div class="kicker">Syrup · Sugarcane Infusion</div>
       <h2>Mango</h2>
       <div class="ar" dir="rtl">شراب مانجو</div>
-    </div>
-    <img class="minilogo" src="img/logo.png" alt="Adurio">
-  </div>
-  <div class="pbody">
-    <div class="shot"><img src="img/mango-front.jpg" alt=""></div>
-    <div class="info">
       <p class="tag">Sun-ripe tropical sweetness in every pour.</p>
       <p class="desc">Juicy, ripe mango flavour with a bright golden colour. Lifts iced teas, lemonades, smoothies and tropical cocktails, and makes an easy mango soda with sparkling water.</p>
       <h4>Perfect for</h4>
       <ul class="uses"><li>Smoothie</li><li>Iced tea</li><li>Lemonade</li><li>Mocktail</li><li>Soda</li></ul>
+    </div>
+    <div class="colB">
       <table class="spec">
         <tr><th>Size</th><td>1 Liter · 33.814 fl oz</td></tr>
         <tr><th>Dosage</th><td>1 part syrup : 8 parts</td></tr>
@@ -168,26 +161,23 @@ body{font-family:Outfit,sans-serif;color:#eee;background:#555}
       <p class="ing">Water, Sucrose, Acidity Regulator (E331-E330), Taste Similar To Natural (E960-E626), Color Food (E102-E110), Potassium Sorbate (Preservative).</p>
     </div>
   </div>
-  <div class="heroimg"><img src="img/mango-hero.jpg" alt=""></div>
   <div class="foot"><span>Adurio · Professional Bar Solutions</span><span>04 / 10</span></div>
 </section>
-<section class="page product" style="--accent:#ef3b36;--glow:#6e0f0d">
-  <div class="stripe"><i></i><i></i></div>
-  <div class="ptop">
-    <div>
+<section class="page product" style="--accent:#ef3b36">
+  <div class="photo"><img src="img/strawberry-studio.jpg" alt="Adurio Strawberry syrup"></div>
+  <img class="plogo" src="img/logo.png" alt="Adurio">
+  <figure class="neck"><img src="img/strawberry-neck.jpg" alt="Neck label detail"><figcaption>Neck detail</figcaption></figure>
+  <div class="pinfo">
+    <div class="colA">
       <div class="kicker">Syrup · Sugarcane Infusion</div>
       <h2>Strawberry</h2>
       <div class="ar" dir="rtl">شراب فراولة</div>
-    </div>
-    <img class="minilogo" src="img/logo.png" alt="Adurio">
-  </div>
-  <div class="pbody">
-    <div class="shot"><img src="img/strawberry-front.jpg" alt=""></div>
-    <div class="info">
       <p class="tag">Fresh-picked berry flavour, vivid red colour.</p>
       <p class="desc">A sweet, fragrant strawberry syrup with a vivid red colour. A favourite for milkshakes, strawberry lemonade, daiquiris and mojitos, and for topping ice cream and pancakes.</p>
       <h4>Perfect for</h4>
       <ul class="uses"><li>Milkshake</li><li>Lemonade</li><li>Daiquiri</li><li>Mojito</li><li>Ice cream</li></ul>
+    </div>
+    <div class="colB">
       <table class="spec">
         <tr><th>Size</th><td>1 Liter · 33.814 fl oz</td></tr>
         <tr><th>Dosage</th><td>1 part syrup : 8 parts</td></tr>
@@ -199,26 +189,23 @@ body{font-family:Outfit,sans-serif;color:#eee;background:#555}
       <p class="ing">Water, Sucrose, Acidity Regulators (E331-E330), Nature Identical Flavoring (E960-E626), Food Coloring (E122) and Potassium Sorbate (Preservative).</p>
     </div>
   </div>
-  <div class="heroimg"><img src="img/strawberry-hero.jpg" alt=""></div>
   <div class="foot"><span>Adurio · Professional Bar Solutions</span><span>05 / 10</span></div>
 </section>
-<section class="page product" style="--accent:#ec1f86;--glow:#6b0a3c">
-  <div class="stripe"><i></i><i></i></div>
-  <div class="ptop">
-    <div>
+<section class="page product" style="--accent:#ec1f86">
+  <div class="photo"><img src="img/bubblegum-studio.jpg" alt="Adurio Bubble Gum syrup"></div>
+  <img class="plogo" src="img/logo.png" alt="Adurio">
+  <figure class="neck"><img src="img/bubblegum-neck.jpg" alt="Neck label detail"><figcaption>Neck detail</figcaption></figure>
+  <div class="pinfo">
+    <div class="colA">
       <div class="kicker">Syrup · Sugarcane Infusion</div>
       <h2>Bubble Gum</h2>
       <div class="ar" dir="rtl">شراب علكة</div>
-    </div>
-    <img class="minilogo" src="img/logo.png" alt="Adurio">
-  </div>
-  <div class="pbody">
-    <div class="shot"><img src="img/bubblegum-front.jpg" alt=""></div>
-    <div class="info">
       <p class="tag">Playful, nostalgic and unmistakably pink.</p>
       <p class="desc">The fun classic. A sweet bubble gum flavour with a bold pink colour that turns milkshakes, Italian sodas, slushies and kids&#x27; drinks into a talking point.</p>
       <h4>Perfect for</h4>
       <ul class="uses"><li>Milkshake</li><li>Italian soda</li><li>Slush</li><li>Frappé</li><li>Kids&#x27; menu</li></ul>
+    </div>
+    <div class="colB">
       <table class="spec">
         <tr><th>Size</th><td>1 Liter · 33.814 fl oz</td></tr>
         <tr><th>Dosage</th><td>1 part syrup : 8 parts</td></tr>
@@ -230,26 +217,23 @@ body{font-family:Outfit,sans-serif;color:#eee;background:#555}
       <p class="ing">Water, Sugar, Natural Flavor (Gum), Acidity Regulator (E331-E330), Flavor Similar To Natural (E960-E626), Food Color (E163), Potassium Sorbate (Preservative).</p>
     </div>
   </div>
-  <div class="heroimg"><img src="img/bubblegum-hero.jpg" alt=""></div>
   <div class="foot"><span>Adurio · Professional Bar Solutions</span><span>06 / 10</span></div>
 </section>
-<section class="page product" style="--accent:#8dbb45;--glow:#34501a">
-  <div class="stripe"><i></i><i></i></div>
-  <div class="ptop">
-    <div>
+<section class="page product" style="--accent:#8dbb45">
+  <div class="photo"><img src="img/kiwi-studio.jpg" alt="Adurio Kiwi syrup"></div>
+  <img class="plogo" src="img/logo.png" alt="Adurio">
+  <figure class="neck"><img src="img/kiwi-neck.jpg" alt="Neck label detail"><figcaption>Neck detail</figcaption></figure>
+  <div class="pinfo">
+    <div class="colA">
       <div class="kicker">Syrup · Sugarcane Infusion</div>
       <h2>Kiwi</h2>
       <div class="ar" dir="rtl">شراب كيوي</div>
-    </div>
-    <img class="minilogo" src="img/logo.png" alt="Adurio">
-  </div>
-  <div class="pbody">
-    <div class="shot"><img src="img/kiwi-front.jpg" alt=""></div>
-    <div class="info">
       <p class="tag">Tangy, green and refreshingly bright.</p>
       <p class="desc">A tangy-sweet kiwi profile with a fresh green colour. Great in mojitos, lemonades, iced teas and layered mocktails where colour matters as much as taste.</p>
       <h4>Perfect for</h4>
       <ul class="uses"><li>Mojito</li><li>Lemonade</li><li>Iced tea</li><li>Mocktail</li><li>Soda</li></ul>
+    </div>
+    <div class="colB">
       <table class="spec">
         <tr><th>Size</th><td>1 Liter · 33.814 fl oz</td></tr>
         <tr><th>Dosage</th><td>1 part syrup : 8 parts</td></tr>
@@ -261,26 +245,23 @@ body{font-family:Outfit,sans-serif;color:#eee;background:#555}
       <p class="ing">Water, Sucrose, Acidity Regulators (E331-E330), Nature Identical Flavoring (E960-E626), Food Coloring (E102-E103) and Potassium Sorbate (Preservative).</p>
     </div>
   </div>
-  <div class="heroimg"><img src="img/kiwi-hero.jpg" alt=""></div>
   <div class="foot"><span>Adurio · Professional Bar Solutions</span><span>07 / 10</span></div>
 </section>
-<section class="page product" style="--accent:#3aa6e0;--glow:#11405c">
-  <div class="stripe"><i></i><i></i></div>
-  <div class="ptop">
-    <div>
+<section class="page product" style="--accent:#3aa6e0">
+  <div class="photo"><img src="img/coconut-studio.jpg" alt="Adurio Coconut syrup"></div>
+  <img class="plogo" src="img/logo.png" alt="Adurio">
+  <figure class="neck"><img src="img/coconut-neck.jpg" alt="Neck label detail"><figcaption>Neck detail</figcaption></figure>
+  <div class="pinfo">
+    <div class="colA">
       <div class="kicker">Syrup · Sugarcane Infusion</div>
       <h2>Coconut</h2>
       <div class="ar" dir="rtl">شراب جوز الهند</div>
-    </div>
-    <img class="minilogo" src="img/logo.png" alt="Adurio">
-  </div>
-  <div class="pbody">
-    <div class="shot"><img src="img/coconut-front.jpg" alt=""></div>
-    <div class="info">
       <p class="tag">Creamy island flavour for coffee and cocktails.</p>
       <p class="desc">Smooth, creamy coconut that pairs naturally with coffee, chocolate and pineapple. Use it in iced lattes, piña coladas, smoothies and tropical desserts.</p>
       <h4>Perfect for</h4>
       <ul class="uses"><li>Iced latte</li><li>Piña colada</li><li>Smoothie</li><li>Cold brew</li><li>Desserts</li></ul>
+    </div>
+    <div class="colB">
       <table class="spec">
         <tr><th>Size</th><td>1 Liter · 33.814 fl oz</td></tr>
         <tr><th>Dosage</th><td>1 part syrup : 8 parts</td></tr>
@@ -292,26 +273,23 @@ body{font-family:Outfit,sans-serif;color:#eee;background:#555}
       <p class="ing">Water, Sucrose, Acidity Regulators (E331-E330), Nature Identical Flavoring (E960-E626), Food Coloring (E211-E202) and Potassium Sorbate (Preservative).</p>
     </div>
   </div>
-  <div class="heroimg"><img src="img/coconut-hero.jpg" alt=""></div>
   <div class="foot"><span>Adurio · Professional Bar Solutions</span><span>08 / 10</span></div>
 </section>
-<section class="page product" style="--accent:#2f9a55;--glow:#123d22">
-  <div class="stripe"><i></i><i></i></div>
-  <div class="ptop">
-    <div>
+<section class="page product" style="--accent:#2f9a55">
+  <div class="photo"><img src="img/pineapple-studio.jpg" alt="Adurio Pineapple syrup"></div>
+  <img class="plogo" src="img/logo.png" alt="Adurio">
+  <figure class="neck"><img src="img/pineapple-neck.jpg" alt="Neck label detail"><figcaption>Neck detail</figcaption></figure>
+  <div class="pinfo">
+    <div class="colA">
       <div class="kicker">Syrup · Sugarcane Infusion</div>
       <h2>Pineapple</h2>
       <div class="ar" dir="rtl">شراب أناناس</div>
-    </div>
-    <img class="minilogo" src="img/logo.png" alt="Adurio">
-  </div>
-  <div class="pbody">
-    <div class="shot"><img src="img/pineapple-front.jpg" alt=""></div>
-    <div class="info">
       <p class="tag">Golden, juicy and tropical.</p>
       <p class="desc">Sweet and juicy pineapple with a sunny golden colour. Made for tropical cocktails and mocktails, iced teas, lemonades and fruit punches.</p>
       <h4>Perfect for</h4>
       <ul class="uses"><li>Piña colada</li><li>Punch</li><li>Iced tea</li><li>Lemonade</li><li>Mocktail</li></ul>
+    </div>
+    <div class="colB">
       <table class="spec">
         <tr><th>Size</th><td>1 Liter · 33.814 fl oz</td></tr>
         <tr><th>Dosage</th><td>1 part syrup : 8 parts</td></tr>
@@ -323,7 +301,6 @@ body{font-family:Outfit,sans-serif;color:#eee;background:#555}
       <p class="ing">Water, Sucrose, Acidity Regulators (E331-E330), Nature Identical Flavoring (E960-E626), Food Coloring (E110-E102) and Potassium Sorbate (Preservative).</p>
     </div>
   </div>
-  <div class="heroimg"><img src="img/pineapple-hero.jpg" alt=""></div>
   <div class="foot"><span>Adurio · Professional Bar Solutions</span><span>09 / 10</span></div>
 </section>
 

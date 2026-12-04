@@ -20,6 +20,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const q = new URLSearchParams(location.search);
 const sceneMode = q.get('scene') || 'single';
@@ -37,14 +38,14 @@ document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.9;
+scene.environmentIntensity = 0.6;
 
-const camera = new THREE.PerspectiveCamera(sceneMode === 'hero' ? 26 : sceneMode === 'lineup' ? 24 : 22, innerWidth / innerHeight, 10, 5000);
+const camera = new THREE.PerspectiveCamera(sceneMode === 'hero' ? 26 : (sceneMode === 'lineup' || sceneMode === 'studio-lineup') ? 24 : 22, innerWidth / innerHeight, 10, 5000);
 
 // lights
 const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(-300, 400, 500); scene.add(key);
-const rim = new THREE.DirectionalLight(0xff4fa3, 2.5); rim.position.set(400, 250, -300); scene.add(rim);
-const rim2 = new THREE.DirectionalLight(0xffffff, 1.5); rim2.position.set(-400, 200, -300); scene.add(rim2);
+const rim = new THREE.DirectionalLight(0xfff1e6, 1.6); rim.position.set(400, 250, -300); scene.add(rim);
+const rim2 = new THREE.DirectionalLight(0xffffff, 1.2); rim2.position.set(-400, 200, -300); scene.add(rim2);
 scene.add(new THREE.AmbientLight(0xffffff, 0.25));
 
 const loader = new THREE.TextureLoader();
@@ -54,17 +55,22 @@ function tex(url) {
 }
 // flavour -> label artwork + syrup colour
 const FLAVORS = {
-  bubblegum:  { liquid: 0xd4106e, accent: 0xe5137a },
-  chocolate:  { liquid: 0x3b1a0b, accent: 0x6b3d24 },
-  mango:      { liquid: 0xf29a0e, accent: 0xf2a51a },
-  strawberry: { liquid: 0xc8141c, accent: 0xe53b30 },
-  kiwi:       { liquid: 0x6f9e22, accent: 0x86ad3f },
-  coconut:    { liquid: 0xece8de, accent: 0x2d9bd8, milky: true },
-  pineapple:  { liquid: 0xf2c21a, accent: 0x1f7a3a },
+  // liquid = syrup tint (deep, translucent like real bar syrups), dist = how quickly light is absorbed (mm)
+  // studio = seamless backdrop colour for catalog shots, drink = colour of the mixed drink in the glass
+  bubblegum:  { liquid: 0xe0409a, dist: 42,  accent: 0xe5137a, studio: 0xd9709f, drink: 0xf06a9e },
+  chocolate:  { liquid: 0x4a1f08, dist: 12,  accent: 0x6b3d24, studio: 0x9a6a52, drink: 0x7a4a30 },
+  mango:      { liquid: 0xe87d00, dist: 55, accent: 0xf2a51a, studio: 0xe9a548, drink: 0xf4a640 },
+  strawberry: { liquid: 0xa8000e, dist: 30,  accent: 0xe53b30, studio: 0xd65a50, drink: 0xe8414a },
+  kiwi:       { liquid: 0x3f7a08, dist: 34,  accent: 0x86ad3f, studio: 0x93b264, drink: 0x8cc63f },
+  coconut:    { liquid: 0xe8dcc4, dist: 60, accent: 0x2d9bd8, studio: 0x86b9d6, drink: 0xf4efe6, milky: true },
+  pineapple:  { liquid: 0xe8c000, dist: 60, accent: 0x1f7a3a, studio: 0xe3c04f, drink: 0xf3cf55 },
 };
 const flavor = FLAVORS[q.get('flavor')] ? q.get('flavor') : 'bubblegum';
 const lineup = (q.get('flavors') || '').split(',').filter(f => FLAVORS[f]);
-const needed = [...new Set(sceneMode === 'lineup' ? lineup : [flavor])];
+const isLineup = sceneMode === 'lineup' || sceneMode === 'studio-lineup';
+const studio = sceneMode.startsWith('studio');
+const shot = q.get('shot') || 'main';
+const needed = [...new Set(isLineup ? lineup : [flavor])];
 const labelTexs = {};
 await Promise.all(needed.map(async f => { labelTexs[f] = await tex(`labels/${f}.jpg`); }));
 const neckTex = await tex('neck.png');
@@ -109,9 +115,9 @@ function makeBottle(fl = flavor) {
   const glass = new THREE.Mesh(
     new THREE.LatheGeometry(bottleProfile(0), 128),
     new THREE.MeshPhysicalMaterial({
-      color: 0xffffff, metalness: 0, roughness: 0.04, transmission: 1, thickness: 3,
-      ior: 1.5, transparent: true, opacity: 1, clearcoat: 1, clearcoatRoughness: 0.03,
-      envMapIntensity: 1.4, side: THREE.DoubleSide,
+      // glass is a thin transparent shell (not transmissive) so the transmissive syrup inside stays visible
+      color: 0xffffff, metalness: 0, roughness: 0.06, transparent: true, opacity: 0.16, depthWrite: false,
+      specularIntensity: 0.6, envMapIntensity: 0.6, side: THREE.DoubleSide,
     })
   );
   glass.renderOrder = 2;
@@ -124,9 +130,10 @@ function makeBottle(fl = flavor) {
   const liquid = new THREE.Mesh(
     new THREE.LatheGeometry(liqProfile, 96),
     new THREE.MeshPhysicalMaterial({
-      color: liq, roughness: FLAVORS[fl].milky ? 0.25 : 0.08, transmission: 0.0, thickness: 60,
-      attenuationColor: 0x9a0045, attenuationDistance: 30, ior: 1.36, clearcoat: 1,
-      emissive: liq.clone().multiplyScalar(0.5), emissiveIntensity: FLAVORS[fl].milky ? 0.1 : 0.4,
+      color: FLAVORS[fl].milky ? liq : 0xffffff, roughness: FLAVORS[fl].milky ? 0.35 : 0.05,
+      transmission: FLAVORS[fl].milky ? 0.35 : 1, thickness: 80,
+      attenuationColor: liq, attenuationDistance: FLAVORS[fl].dist, ior: 1.38,
+      specularIntensity: 0.3, envMapIntensity: 0.3,
     })
   );
   liquid.renderOrder = 1;
@@ -135,7 +142,7 @@ function makeBottle(fl = flavor) {
   // body label: full wrap, centre of artwork faces +Z
   const labelH = (2 * Math.PI * R) / (2576 / 1416);
   const labelMat = new THREE.MeshPhysicalMaterial({
-    map: labelTex, roughness: 0.38, clearcoat: 0.6, clearcoatRoughness: 0.2, envMapIntensity: 0.6,
+    map: labelTex, roughness: 0.6, clearcoat: 0.12, clearcoatRoughness: 0.4, envMapIntensity: 0.35, specularIntensity: 0.4,
   });
   const label = new THREE.Mesh(
     new THREE.CylinderGeometry(R + 0.35, R + 0.35, labelH, 256, 1, true, Math.PI, Math.PI * 2),
@@ -147,7 +154,7 @@ function makeBottle(fl = flavor) {
   // neck label 100 x 35 mm
   const neckLabel = new THREE.Mesh(
     new THREE.CylinderGeometry(NECK_R + 0.35, NECK_R + 0.35, 35, 128, 1, true, Math.PI, Math.PI * 2),
-    new THREE.MeshPhysicalMaterial({ map: neckTex, roughness: 0.4, clearcoat: 0.5, envMapIntensity: 0.6 })
+    new THREE.MeshPhysicalMaterial({ map: neckTex, roughness: 0.6, clearcoat: 0.12, envMapIntensity: 0.35, specularIntensity: 0.4 })
   );
   neckLabel.position.y = 252 + 17.5;
   g.add(neckLabel);
@@ -170,16 +177,17 @@ function makeBottle(fl = flavor) {
   }
   capGeo.computeVertexNormals();
   const cap = new THREE.Mesh(capGeo, new THREE.MeshPhysicalMaterial({
-    color: 0x111111, roughness: 0.35, metalness: 0.1, clearcoat: 0.8, clearcoatRoughness: 0.15,
+    color: 0x131313, roughness: 0.5, metalness: 0.05, clearcoat: 0.25, clearcoatRoughness: 0.35, envMapIntensity: 0.5,
   }));
   cap.position.y = 288;
   g.add(cap);
   // thin pink ring under cap (brand accent)
   const ring = new THREE.Mesh(new THREE.CylinderGeometry(18.7, 18.7, 1.6, 128, 1, true),
-    new THREE.MeshPhysicalMaterial({ color: FLAVORS[fl].accent, roughness: 0.3, clearcoat: 1 }));
+    new THREE.MeshPhysicalMaterial({ color: FLAVORS[fl].accent, roughness: 0.45, envMapIntensity: 0.5 }));
   ring.position.y = 289.2;
   g.add(ring);
 
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
   return g;
 }
 
@@ -193,10 +201,10 @@ function shadowTexture() {
   return new THREE.CanvasTexture(c);
 }
 const shTex = shadowTexture();
-function addShadow(xPos, zPos, s = 1) {
+function addShadow(xPos, zPos, s = 1, y = 0.1) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(150 * s, 150 * s),
     new THREE.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false }));
-  m.rotation.x = -Math.PI / 2; m.position.set(xPos, 0.1, zPos); m.scale.y = 0.55;
+  m.rotation.x = -Math.PI / 2; m.position.set(xPos, y, zPos); m.scale.y = 0.55;
   scene.add(m);
 }
 
@@ -212,7 +220,124 @@ function floorTexture() {
 const floor = new THREE.Mesh(new THREE.CircleGeometry(900, 64),
   new THREE.MeshBasicMaterial({ map: floorTexture(), transparent: true, depthWrite: false }));
 floor.rotation.x = -Math.PI / 2; floor.renderOrder = -1;
-scene.add(floor);
+if (!studio) scene.add(floor);
+
+// ---- studio set for catalog photography: seamless sweep, podiums, drink ----
+function sweepGeometry(width, front, back, radius, height) {
+  const prof = [[front, 0], [back + radius, 0]];
+  for (let i = 1; i <= 32; i++) {
+    const a = (i / 32) * Math.PI / 2;
+    prof.push([back + radius - Math.sin(a) * radius, radius - Math.cos(a) * radius]);
+  }
+  prof.push([back, height]);
+  const len = [0];
+  for (let i = 1; i < prof.length; i++) len.push(len[i - 1] + Math.hypot(prof[i][0] - prof[i - 1][0], prof[i][1] - prof[i - 1][1]));
+  const total = len[len.length - 1];
+  const pos = [], uv = [], idx = [];
+  prof.forEach(([z, y], i) => {
+    pos.push(-width / 2, y, z, width / 2, y, z);
+    uv.push(0, len[i] / total, 1, len[i] / total);
+    if (i) { const a = 2 * (i - 1); idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx); g.computeVertexNormals();
+  return { geo: g, vAt: (y) => (len[prof.length - 2] + y - radius) / total, total };
+}
+
+function spotTexture(vCenter, aspect) {
+  // soft light pool painted on the backdrop: bright behind the product, falling off to the edges
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 1024;
+  const x = c.getContext('2d');
+  x.fillStyle = '#5a5a5a'; x.fillRect(0, 0, 1024, 1024);
+  x.save();
+  x.translate(512, (1 - vCenter) * 1024);
+  x.scale(1, aspect);
+  const gr = x.createRadialGradient(0, 0, 0, 0, 0, 420);
+  gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.45, '#d8d8d8'); gr.addColorStop(1, '#5a5a5a');
+  x.fillStyle = gr; x.beginPath(); x.arc(0, 0, 420, 0, Math.PI * 2); x.fill();
+  x.restore();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function makeDrink(fl) {
+  const g = new THREE.Group();
+  const F = FLAVORS[fl];
+  const glassMat = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff, roughness: 0.06, transparent: true, opacity: 0.16, depthWrite: false,
+    specularIntensity: 0.6, envMapIntensity: 0.6, side: THREE.DoubleSide,
+  });
+  const gp = [[0, 0], [28, 0], [30, 2], [30, 120], [27.6, 120], [27.6, 9], [0, 9]].map(([a, b]) => new THREE.Vector2(a, b));
+  const glass = new THREE.Mesh(new THREE.LatheGeometry(gp, 96), glassMat); glass.renderOrder = 2; g.add(glass);
+  const dc = new THREE.Color(F.drink);
+  const lp = [[0, 9.2], [27.3, 9.2], [27.3, 96], [0, 96]].map(([a, b]) => new THREE.Vector2(a, b));
+  const drink = new THREE.Mesh(new THREE.LatheGeometry(lp, 96), new THREE.MeshPhysicalMaterial(F.milky
+    ? { color: dc, roughness: 0.4, transmission: 0.2, thickness: 40, envMapIntensity: 0.3 }
+    : { color: 0xffffff, roughness: 0.05, transmission: 1, thickness: 50, attenuationColor: dc, attenuationDistance: 28, ior: 1.34, envMapIntensity: 0.3 }));
+  drink.renderOrder = 1; g.add(drink);
+  const iceMat = new THREE.MeshPhysicalMaterial({ color: 0xf4fbff, roughness: 0.25, transparent: true, opacity: 0.45, depthWrite: false, envMapIntensity: 0.6 });
+  [[-8, 92, 5, 0.3], [9, 97, -6, 0.9], [2, 86, 10, 1.6]].forEach(([x, y, z, r]) => {
+    const ice = new THREE.Mesh(new RoundedBoxGeometry(19, 19, 19, 3, 3), iceMat);
+    ice.position.set(x, y, z); ice.rotation.set(r, r * 0.7, r * 0.4); ice.renderOrder = 3; g.add(ice);
+  });
+  const straw = new THREE.Mesh(new THREE.CylinderGeometry(2.8, 2.8, 175, 24),
+    new THREE.MeshStandardMaterial({ color: FLAVORS[fl].accent, roughness: 0.5 }));
+  straw.position.set(9, 125, -4); straw.rotation.z = -0.2; g.add(straw);
+  g.traverse(o => { if (o.isMesh) { o.castShadow = true; } });
+  return g;
+}
+
+function buildStudio() {
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  document.body.style.background = '#000';
+  const lineupMode = sceneMode === 'studio-lineup';
+  const base = new THREE.Color(lineupMode ? 0xd6cdc2 : FLAVORS[flavor].studio);
+  const podiumCol = base.clone().lerp(new THREE.Color(0xffffff), 0.45);
+
+  const sw = sweepGeometry(6000, 2500, -700, 600, 3500);
+  const backdrop = new THREE.Mesh(sw.geo, new THREE.MeshStandardMaterial({
+    color: base, map: spotTexture(sw.vAt(lineupMode ? 260 : 330), lineupMode ? 1.6 : 1.0),
+    roughness: 1, envMapIntensity: 0.15, side: THREE.DoubleSide,
+  }));
+  backdrop.receiveShadow = true; scene.add(backdrop);
+
+  const podMat = new THREE.MeshStandardMaterial({ color: podiumCol, roughness: 0.85, envMapIntensity: 0.3 });
+  function podium(geo, x, y, z) { const m = new THREE.Mesh(geo, podMat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; scene.add(m); }
+
+  // lighting: soft key with shadows from upper left, gentle fill
+  key.intensity = 2.4; key.position.set(-450, 900, 650); key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.6;
+  Object.assign(key.shadow.camera, { left: -700, right: 700, top: 700, bottom: -700, near: 100, far: 3000 });
+  key.shadow.camera.updateProjectionMatrix();
+  rim.intensity = 1.1; rim2.intensity = 0.9;
+  scene.add(new THREE.HemisphereLight(0xffffff, base.clone().multiplyScalar(0.6), 0.6));
+
+  if (lineupMode) {
+    const W = 120 * lineup.length + 120;
+    podium(new RoundedBoxGeometry(W, 50, 190, 4, 6), 0, 25, 0);
+    lineup.forEach((f, i) => {
+      const b = makeBottle(f); b.position.set((i - (lineup.length - 1) / 2) * 120, 50, 0);
+      scene.add(b); addShadow(b.position.x, 0, 0.75, 50.2);
+    });
+    camera.position.set(0, 300, 1180);
+    target.set(0, 215, 0);
+  } else {
+    podium(new THREE.CylinderGeometry(98, 98, 70, 128), -45, 35, 0);
+    podium(new THREE.CylinderGeometry(72, 72, 28, 128), 95, 14, 85);
+    const b = makeBottle(); b.position.set(-45, 70, 0); b.rotation.y = THREE.MathUtils.degToRad(rotDeg + 8); scene.add(b);
+    const d = makeDrink(flavor); d.position.set(95, 28, 85); scene.add(d);
+    addShadow(-45, 0, 0.75, 70.2);
+    if (shot === 'neck') {
+      camera.fov = 20; camera.position.set(25, 372, 300); target.set(-45, 350, 0);
+    } else {
+      camera.position.set(70, 300, 1230); target.set(22, 212, 20);
+    }
+    camera.updateProjectionMatrix();
+  }
+}
 
 const target = new THREE.Vector3(0, 150, 0);
 if (sceneMode === 'hero') {
@@ -227,6 +352,8 @@ if (sceneMode === 'hero') {
   }
   camera.position.set(0, 200, 820);
   target.set(0, 145, 0);
+} else if (studio) {
+  buildStudio();
 } else if (sceneMode === 'lineup') {
   const n = lineup.length, gap = 112;
   lineup.forEach((f, i) => {
