@@ -12,7 +12,7 @@ export type OrderItem = {
   slug: string;
   line: string;
   name: { ar: string; en: string };
-  size?: string;
+  size?: { ar: string; en: string };
   price?: number | null;
   image?: string;
   qty: number;

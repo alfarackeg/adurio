@@ -1,0 +1,14 @@
+import type { Localized } from "@/config/site";
+
+export function formatPrice(n: number, locale: string, currency: Localized) {
+  const num = n.toLocaleString(locale === "ar" ? "ar-EG" : "en-US", { maximumFractionDigits: 2 });
+  return `${num} ${locale === "ar" ? currency.ar : currency.en}`;
+}
+
+/** Lowest known price across variants, or null when none is set. */
+export function fromPrice(variants: { price: number | null }[]) {
+  const prices = variants.map((v) => v.price).filter((p): p is number => p != null);
+  return prices.length ? Math.min(...prices) : null;
+}
+
+export const L = (v: Localized, locale: string) => (locale === "ar" ? v.ar : v.en) || v.ar;

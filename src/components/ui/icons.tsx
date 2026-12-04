@@ -22,3 +22,9 @@ export const WhatsAppIcon = (p: P) => (<svg {...solid} {...p}><path d="M17.5 14.
 export const FacebookIcon = (p: P) => (<svg {...solid} {...p}><path d="M14 8V6c0-.9.6-1 1-1h2.5V1.1L14 1c-3.8 0-4.6 2.8-4.6 4.6V8H7v4h2.4v11H14V12h3.2l.4-4Z" /></svg>);
 export const InstagramIcon = (p: P) => (<svg {...base} {...p}><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r=".8" fill="currentColor" /></svg>);
 export const TikTokIcon = (p: P) => (<svg {...solid} {...p}><path d="M16.6 2h-3.4v13.4a2.9 2.9 0 1 1-2-2.8V9.1a6.3 6.3 0 1 0 5.4 6.3V8.6a7.7 7.7 0 0 0 4.4 1.4V6.6a4.4 4.4 0 0 1-4.4-4.6Z" /></svg>);
+export const LeafIcon = (p: P) => (<svg {...base} {...p}><path d="M11 20A7 7 0 0 1 4 13c0-6 6-10 16-10 0 10-4 16-10 16Z" /><path d="M4 21c3-6 7-9 12-11" /></svg>);
+export const TruckIcon = (p: P) => (<svg {...base} {...p}><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7" /><circle cx="7" cy="18" r="2" /><circle cx="17" cy="18" r="2" /></svg>);
+export const HeartIcon = (p: P) => (<svg {...base} {...p}><path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9Z" /></svg>);
+export const StarIcon = (p: P) => (<svg {...solid} {...p}><path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9Z" /></svg>);
+export const PlayIcon = (p: P) => (<svg {...solid} {...p}><path d="M8 5v14l11-7Z" /></svg>);
+export const YoutubeIcon = (p: P) => (<svg {...solid} {...p}><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8ZM9.7 15V9l5.8 3Z" /></svg>);

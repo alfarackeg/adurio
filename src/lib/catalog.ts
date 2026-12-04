@@ -252,3 +252,8 @@ export const HOME_SECTIONS = [
   "hero", "lines", "marquee", "bestSellers", "kit", "why", "video", "recipes", "wholesale", "reviews", "social", "newsletter",
 ] as const;
 export type HomeSectionKey = (typeof HOME_SECTIONS)[number];
+
+export const getPublishedPageSlugs = cached(
+  () => safe("pageSlugs", [] as string[], async () => (await db.page.findMany({ where: { isDraft: false }, select: { slug: true } })).map((p) => p.slug)),
+  "pageSlugs",
+);

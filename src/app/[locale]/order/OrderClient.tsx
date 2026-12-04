@@ -1,0 +1,172 @@
+"use client";
+
+import Image from "next/image";
+import { useState, useTransition } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import { orderList, useOrderList } from "@/lib/order-list";
+import { submitOrder } from "@/lib/public-actions";
+import { attribution, track } from "@/lib/track";
+import { governorates } from "@/data/governorates";
+import { buttonClass } from "@/components/ui/Button";
+import { CloseIcon, ListIcon, WhatsAppIcon } from "@/components/ui/icons";
+import { FormField, Honeypot, fieldCls } from "@/components/forms/fields";
+
+type Props = { currency: { ar: string; en: string }; note: string; telHref: string };
+
+export function OrderClient({ currency, note, telHref }: Props) {
+  const t = useTranslations();
+  const locale = useLocale();
+  const items = useOrderList();
+  const [pending, start] = useTransition();
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [formError, setFormError] = useState("");
+  const [done, setDone] = useState<{ ref: string; waUrl?: string } | null>(null);
+  const cur = locale === "ar" ? currency.ar : currency.en;
+  const fmt = (n: number) => `${n.toLocaleString(locale === "ar" ? "ar-EG" : "en-US")} ${cur}`;
+  const loc = (v?: { ar: string; en: string }) => (v ? (locale === "ar" ? v.ar : v.en) || v.ar : "");
+  const allPriced = items.length > 0 && items.every((i) => i.price != null);
+  const total = items.reduce((s, i) => s + (i.price ?? 0) * i.qty, 0);
+
+  if (done) {
+    return (
+      <div className="mx-auto max-w-xl rounded-lg border border-line bg-surface p-8 text-center shadow-card">
+        <span className="mx-auto grid size-16 place-items-center rounded-pill bg-primary-soft text-3xl">✓</span>
+        <h2 className="mt-4 text-3xl font-black">{t("order.thanksTitle")}</h2>
+        <p className="mt-3 text-ink-muted">{t("order.thanksText", { ref: done.ref })}</p>
+        <p className="mt-4 inline-block rounded-md bg-muted px-4 py-2 font-mono text-lg font-bold" dir="ltr">{done.ref}</p>
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
+          {done.waUrl && <a href={done.waUrl} target="_blank" rel="noopener" className={buttonClass("whatsapp", "lg")}><WhatsAppIcon className="size-5" />{t("order.openWhatsApp")}</a>}
+          <Link href="/products" className={buttonClass("outline", "lg")}>{t("order.continue")}</Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (!items.length) {
+    return (
+      <div className="rounded-lg border border-dashed border-line p-12 text-center">
+        <ListIcon className="mx-auto size-12 text-ink-muted" />
+        <p className="mt-4 text-lg font-semibold">{t("order.empty")}</p>
+        <Link href="/products" className={buttonClass("primary", "lg", "mt-6")}>{t("order.emptyCta")}</Link>
+      </div>
+    );
+  }
+
+  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    const get = (k: string) => String(fd.get(k) ?? "").trim();
+    const errs: Record<string, string> = {};
+    for (const k of ["name", "phone", "governorate"]) if (!get(k)) errs[k] = t("common.required");
+    setErrors(errs);
+    setFormError("");
+    if (Object.keys(errs).length) return;
+    const { utm, referrer } = attribution();
+    start(async () => {
+      const r = await submitOrder({
+        locale: locale as "ar" | "en", name: get("name"), phone: get("phone"), governorate: get("governorate"), city: get("city"), address: get("address"),
+        customerType: get("customerType") === "CAFE" ? "CAFE" : "HOME", notes: get("notes"), website: get("website") || undefined,
+        items: items.map((i) => ({ productId: i.productId, variantId: i.variantId, qty: i.qty })), utm, referrer,
+      });
+      if (!r.ok) {
+        if (r.error === "phone") setErrors({ phone: t("order.invalidPhone") });
+        else if (r.error === "invalid" && r.fields?.length) setErrors(Object.fromEntries(r.fields.map((f) => [f, t("common.required")])));
+        setFormError(r.error === "tooMany" ? t("common.tooMany") : r.error === "server" ? t("common.errorGeneric") : t("order.fixErrors"));
+        return;
+      }
+      track("order_submit");
+      orderList.clear();
+      setDone({ ref: r.ref!, waUrl: r.waUrl });
+      if (r.waUrl) window.open(r.waUrl, "_blank", "noopener");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  };
+
+  return (
+    <div className="grid gap-8 lg:grid-cols-[1fr_26rem]">
+      <section>
+        <ul className="divide-y divide-line rounded-card border border-line bg-surface">
+          {items.map((i) => {
+            const key = { productId: i.productId, variantId: i.variantId };
+            return (
+              <li key={`${i.productId}-${i.variantId ?? ""}`} className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
+                <Link href={`/products/${i.line}/${i.slug}`} className="relative size-16 shrink-0 overflow-hidden rounded-md bg-muted">
+                  {i.image ? <Image src={i.image} alt="" fill sizes="64px" className="object-contain p-1" /> : <ListIcon className="absolute inset-0 m-auto size-6 text-ink-muted" />}
+                </Link>
+                <div className="min-w-0 flex-1">
+                  <Link href={`/products/${i.line}/${i.slug}`} className="block truncate font-bold hover:text-primary">{loc(i.name)}</Link>
+                  <p className="text-sm text-ink-muted">{[loc(i.size), i.price != null ? fmt(i.price) : t("common.askForPrice")].filter(Boolean).join(" · ")}</p>
+                </div>
+                <div className="inline-flex h-10 items-center rounded-pill border border-line" role="group" aria-label={t("common.qty")}>
+                  <button type="button" className="size-10 font-bold" onClick={() => orderList.setQty(key, i.qty - 1)} aria-label="−">−</button>
+                  <span className="w-8 text-center font-bold" aria-live="polite">{i.qty}</span>
+                  <button type="button" className="size-10 font-bold" onClick={() => orderList.setQty(key, Math.min(999, i.qty + 1))} aria-label="+">+</button>
+                </div>
+                <button type="button" onClick={() => orderList.remove(key)} className="grid size-9 place-items-center rounded-pill text-ink-muted hover:bg-muted hover:text-danger" aria-label={t("order.remove")}>
+                  <CloseIcon className="size-4" />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <button type="button" onClick={() => orderList.clear()} className="text-sm font-semibold text-ink-muted hover:text-danger">{t("order.clear")}</button>
+          <div className="text-end">
+            {allPriced ? (
+              <p className="text-lg font-black">{t("order.estimatedTotal")}: <span className="text-primary">{fmt(total)}</span></p>
+            ) : (
+              <p className="text-sm text-ink-muted">{t("order.someNoPrice")}</p>
+            )}
+            <p className="text-xs text-ink-muted">{t("order.totalNote")}</p>
+          </div>
+        </div>
+        {note && <p className="mt-6 rounded-card bg-accent-soft p-4 text-sm">{note}</p>}
+      </section>
+
+      <form onSubmit={onSubmit} noValidate className="h-fit space-y-4 rounded-card border border-line bg-surface p-5 lg:sticky lg:top-28">
+        <h2 className="text-xl font-black">{t("order.yourDetails")}</h2>
+        <FormField label={t("order.name")} required error={errors.name}>
+          <input name="name" autoComplete="name" required maxLength={100} className={fieldCls(!!errors.name)} />
+        </FormField>
+        <FormField label={t("order.phone")} required hint={t("order.phoneHint")} error={errors.phone}>
+          <input name="phone" type="tel" inputMode="tel" autoComplete="tel" required dir="ltr" maxLength={20} className={fieldCls(!!errors.phone)} placeholder="01xxxxxxxxx" />
+        </FormField>
+        <FormField label={t("order.governorate")} required error={errors.governorate}>
+          <select name="governorate" required defaultValue="" className={fieldCls(!!errors.governorate)}>
+            <option value="" disabled>{t("order.chooseGovernorate")}</option>
+            {governorates.map((g) => <option key={g.value} value={g.value}>{locale === "ar" ? g.ar : g.en}</option>)}
+          </select>
+        </FormField>
+        <FormField label={t("order.city")}>
+          <input name="city" autoComplete="address-level2" maxLength={100} className={fieldCls()} />
+        </FormField>
+        <FormField label={t("order.address")}>
+          <textarea name="address" autoComplete="street-address" rows={2} maxLength={500} className={fieldCls()} />
+        </FormField>
+        <fieldset>
+          <legend className="mb-1.5 text-sm font-semibold">{t("order.customerType")}</legend>
+          <div className="grid grid-cols-2 gap-2">
+            {(["HOME", "CAFE"] as const).map((v) => (
+              <label key={v} className="cursor-pointer">
+                <input type="radio" name="customerType" value={v} defaultChecked={v === "HOME"} className="peer sr-only" />
+                <span className="flex h-11 items-center justify-center rounded-md border-2 border-line px-2 text-center text-sm font-semibold peer-checked:border-primary peer-checked:bg-primary-soft peer-focus-visible:ring-2 peer-focus-visible:ring-primary">
+                  {t(v === "HOME" ? "order.typeHome" : "order.typeCafe")}
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <FormField label={t("order.notes")}>
+          <textarea name="notes" rows={2} maxLength={1000} className={fieldCls()} />
+        </FormField>
+        <Honeypot />
+        {formError && <p className="rounded-md bg-danger/10 p-3 text-sm font-semibold text-danger" role="alert">{formError}</p>}
+        <button type="submit" disabled={pending} className={buttonClass("whatsapp", "lg", "w-full")}>
+          <WhatsAppIcon className="size-5" />{pending ? t("common.sending") : t("order.submit")}
+        </button>
+        {telHref && <a href={telHref} className={buttonClass("ghost", "md", "w-full")}>{t("common.callToOrder")}</a>}
+      </form>
+    </div>
+  );
+}

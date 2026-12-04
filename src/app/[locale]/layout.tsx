@@ -6,7 +6,12 @@ import { routing, localeDir } from "@/i18n/routing";
 import { alexandria, outfit } from "@/theme/fonts";
 import { colors, tokensToCss } from "@/theme/tokens";
 import { getSiteSettings } from "@/lib/settings";
-import { siteUrl } from "@/config/site";
+import { loc, siteUrl } from "@/config/site";
+import { getCategories, getPublishedPageSlugs, getTasteGroups } from "@/lib/catalog";
+import { NavDataProvider } from "@/components/layout/NavData";
+import { Tracker } from "@/components/analytics/Tracker";
+import { Pixels } from "@/components/analytics/Pixels";
+import { Analytics } from "@vercel/analytics/next";
 import { telLink, whatsappLink } from "@/lib/whatsapp";
 import { Logo } from "@/components/brand/Logo";
 import { Header } from "@/components/layout/Header";
@@ -23,11 +28,12 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "meta" });
   const settings = await getSiteSettings();
-  const name = locale === "ar" ? settings.brand.name.ar : settings.brand.name.en;
+  const name = loc(settings.brand.name, locale);
   return {
     metadataBase: new URL(siteUrl()),
-    title: { default: t("siteTitle"), template: `%s | ${name}` },
-    description: t("siteDescription"),
+    title: { default: loc(settings.seo.title, locale) || t("siteTitle"), template: `%s | ${name}` },
+    description: loc(settings.seo.description, locale) || t("siteDescription"),
+    verification: settings.tracking.gscVerification ? { google: settings.tracking.gscVerification } : undefined,
     applicationName: name,
     alternates: {
       canonical: `/${locale}`,
@@ -37,7 +43,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
       type: "website",
       siteName: name,
       locale: locale === "ar" ? "ar_EG" : "en_US",
-      images: [{ url: "/brand/og-default.png", width: 1200, height: 630, alt: name }],
+      images: [{ url: settings.brand.ogImage || "/brand/og-default.png", width: 1200, height: 630, alt: name }],
     },
     twitter: { card: "summary_large_image" },
     icons: {
@@ -58,13 +64,16 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
 
-  const [settings, t] = await Promise.all([getSiteSettings(), getTranslations("common")]);
-  const whatsappHref = whatsappLink(
-    settings.contact.whatsapp,
-    locale === "ar" ? "أهلًا أدوريو، عايز أطلب:" : "Hello Adurio, I'd like to order:",
-  );
+  const [settings, t, categories, tastes, pages] = await Promise.all([
+    getSiteSettings(), getTranslations("common"), getCategories(), getTasteGroups(), getPublishedPageSlugs(),
+  ]);
+  const whatsappHref = whatsappLink(settings.contact.whatsapp, loc(settings.whatsapp.general, locale));
   const telHref = telLink(settings.contact.phone);
-  const name = locale === "ar" ? settings.brand.name.ar : settings.brand.name.en;
+  const name = loc(settings.brand.name, locale);
+  const nav = {
+    lines: categories.map((c) => ({ slug: c.slug, name: loc(c.name, locale), blurb: loc(c.blurb, locale), color: c.color })),
+    tastes: tastes.map((g) => ({ slug: g.slug, name: loc(g.name, locale) })),
+  };
 
   return (
     <html lang={locale} dir={localeDir(locale)} className={`${alexandria.variable} ${outfit.variable}`}>
@@ -73,6 +82,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
       </head>
       <body className="flex min-h-dvh flex-col">
         <NextIntlClientProvider>
+          <NavDataProvider value={nav}>
           <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[60] focus:rounded-pill focus:bg-primary focus:px-4 focus:py-2 focus:text-on-primary">
             {t("skipToContent")}
           </a>
@@ -91,9 +101,15 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
             logo={<Logo logo={settings.brand.logo} locale={locale} tone="dark" alt={name} />}
             whatsappHref={whatsappHref}
             telHref={telHref}
+            lines={nav.lines}
+            pages={pages}
           />
           <ContactFab whatsappHref={whatsappHref} telHref={telHref} />
+          <Tracker />
+          </NavDataProvider>
         </NextIntlClientProvider>
+        <Pixels tracking={settings.tracking} />
+        {process.env.VERCEL && <Analytics />}
       </body>
     </html>
   );

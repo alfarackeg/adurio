@@ -5,7 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
 import { clsx } from "clsx";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
-import { productLines, tasteGroups } from "@/data/catalog-nav";
+import { useNavData } from "./NavData";
 import { useOrderCount } from "@/lib/order-list";
 import { buttonClass } from "@/components/ui/Button";
 import {
@@ -229,6 +229,7 @@ export function Header({ logo, whatsappHref, telHref }: Props) {
 
 function MegaMenuContent() {
   const t = useTranslations();
+  const { lines: productLines, tastes: tasteGroups } = useNavData();
   return (
     <div className="container-page grid grid-cols-12 gap-8 py-8">
       <div className="col-span-8">
@@ -243,8 +244,8 @@ function MegaMenuContent() {
               >
                 <span className="size-12 shrink-0 rounded-md bg-(--tile) opacity-90 transition-transform group-hover:scale-110" aria-hidden />
                 <span>
-                  <span className="block font-bold">{t(`lines.${line.key}`)}</span>
-                  <span className="block text-sm text-ink-muted">{t(`lines.${line.key}Blurb`)}</span>
+                  <span className="block font-bold">{line.name}</span>
+                  <span className="block text-sm text-ink-muted">{line.blurb}</span>
                 </span>
               </Link>
             </li>
@@ -260,7 +261,7 @@ function MegaMenuContent() {
                 href={`/products?taste=${g.slug}`}
                 className="inline-flex h-10 items-center rounded-pill bg-muted px-4 text-sm font-medium transition-colors hover:bg-primary hover:text-on-primary"
               >
-                {t(`taste.${g.key}`)}
+                {g.name}
               </Link>
             </li>
           ))}
@@ -347,6 +348,7 @@ function MobileDrawer({
   open, onClose, rtl, logo, whatsappHref, telHref,
 }: { open: boolean; onClose: () => void; rtl: boolean; logo: ReactNode; whatsappHref: string; telHref: string }) {
   const t = useTranslations();
+  const { lines: productLines, tastes: tasteGroups } = useNavData();
   const [productsOpen, setProductsOpen] = useState(true);
   const offscreen = rtl ? "100%" : "-100%";
   return (
@@ -390,7 +392,7 @@ function MobileDrawer({
                           className="flex items-center gap-2 rounded-md bg-muted p-3 text-sm font-semibold"
                         >
                           <span className="size-3 shrink-0 rounded-pill" style={{ background: line.color }} aria-hidden />
-                          {t(`lines.${line.key}`)}
+                          {line.name}
                         </Link>
                       </li>
                     ))}
@@ -400,7 +402,7 @@ function MobileDrawer({
                     {tasteGroups.map((g) => (
                       <li key={g.slug}>
                         <Link href={`/products?taste=${g.slug}`} className="inline-flex h-9 items-center rounded-pill border border-line px-3 text-sm">
-                          {t(`taste.${g.key}`)}
+                          {g.name}
                         </Link>
                       </li>
                     ))}

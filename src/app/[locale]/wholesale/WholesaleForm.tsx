@@ -1,0 +1,89 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { submitWholesale } from "@/lib/public-actions";
+import { attribution, track } from "@/lib/track";
+import { governorates } from "@/data/governorates";
+import { buttonClass } from "@/components/ui/Button";
+import { WhatsAppIcon } from "@/components/ui/icons";
+import { FormField, Honeypot, fieldCls } from "@/components/forms/fields";
+
+const TYPES = ["cafe", "restaurant", "juice", "dessert", "hotel", "distributor", "other"] as const;
+
+export function WholesaleForm() {
+  const t = useTranslations();
+  const locale = useLocale();
+  const [pending, start] = useTransition();
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [formError, setFormError] = useState("");
+  const [done, setDone] = useState<{ ref: string; waUrl?: string } | null>(null);
+
+  if (done) {
+    return (
+      <div className="rounded-lg border border-line bg-surface p-8 text-center shadow-card">
+        <span className="mx-auto grid size-16 place-items-center rounded-pill bg-primary-soft text-3xl">✓</span>
+        <h2 className="mt-4 text-2xl font-black">{t("wholesale.thanksTitle")}</h2>
+        <p className="mt-3 text-ink-muted">{t("wholesale.thanksText", { ref: done.ref })}</p>
+        <p className="mt-4 inline-block rounded-md bg-muted px-4 py-2 font-mono font-bold" dir="ltr">{done.ref}</p>
+        {done.waUrl && <div className="mt-6"><a href={done.waUrl} target="_blank" rel="noopener" className={buttonClass("whatsapp", "lg")}><WhatsAppIcon className="size-5" />{t("order.openWhatsApp")}</a></div>}
+      </div>
+    );
+  }
+
+  return (
+    <form
+      noValidate
+      className="space-y-4 rounded-lg border border-line bg-surface p-6 shadow-card"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const fd = new FormData(e.currentTarget);
+        const get = (k: string) => String(fd.get(k) ?? "").trim();
+        const errs: Record<string, string> = {};
+        for (const k of ["businessName", "businessType", "governorate", "contactPerson", "phone"]) if (!get(k)) errs[k] = t("common.required");
+        setErrors(errs);
+        setFormError("");
+        if (Object.keys(errs).length) return;
+        start(async () => {
+          const r = await submitWholesale({
+            locale: locale as "ar" | "en", businessName: get("businessName"), businessType: get("businessType"), governorate: get("governorate"),
+            contactPerson: get("contactPerson"), phone: get("phone"), productsOfInterest: get("productsOfInterest"), monthlyQuantity: get("monthlyQuantity"),
+            notes: get("notes"), utm: attribution().utm, website: get("website") || undefined,
+          });
+          if (!r.ok) {
+            if (r.error === "phone") setErrors({ phone: t("order.invalidPhone") });
+            else if (r.fields?.length) setErrors(Object.fromEntries(r.fields.map((f) => [f, t("common.required")])));
+            setFormError(r.error === "tooMany" ? t("common.tooMany") : r.error === "server" ? t("common.errorGeneric") : t("order.fixErrors"));
+            return;
+          }
+          track("wholesale_submit");
+          setDone({ ref: r.ref!, waUrl: r.waUrl });
+        });
+      }}
+    >
+      <div className="grid gap-4 sm:grid-cols-2">
+        <FormField label={t("wholesale.businessName")} required error={errors.businessName}><input name="businessName" maxLength={150} autoComplete="organization" className={fieldCls(!!errors.businessName)} /></FormField>
+        <FormField label={t("wholesale.businessType")} required error={errors.businessType}>
+          <select name="businessType" defaultValue="" className={fieldCls(!!errors.businessType)}>
+            <option value="" disabled>—</option>
+            {TYPES.map((k) => <option key={k} value={t(`wholesale.types.${k}`)}>{t(`wholesale.types.${k}`)}</option>)}
+          </select>
+        </FormField>
+        <FormField label={t("wholesale.contactPerson")} required error={errors.contactPerson}><input name="contactPerson" maxLength={100} autoComplete="name" className={fieldCls(!!errors.contactPerson)} /></FormField>
+        <FormField label={t("order.phone")} required hint={t("order.phoneHint")} error={errors.phone}><input name="phone" type="tel" inputMode="tel" dir="ltr" autoComplete="tel" maxLength={20} className={fieldCls(!!errors.phone)} placeholder="01xxxxxxxxx" /></FormField>
+        <FormField label={t("order.governorate")} required error={errors.governorate}>
+          <select name="governorate" defaultValue="" className={fieldCls(!!errors.governorate)}>
+            <option value="" disabled>{t("order.chooseGovernorate")}</option>
+            {governorates.map((g) => <option key={g.value} value={g.value}>{locale === "ar" ? g.ar : g.en}</option>)}
+          </select>
+        </FormField>
+        <FormField label={t("wholesale.monthlyQuantity")}><input name="monthlyQuantity" maxLength={200} className={fieldCls()} /></FormField>
+      </div>
+      <FormField label={t("wholesale.productsOfInterest")}><textarea name="productsOfInterest" rows={2} maxLength={1000} className={fieldCls()} /></FormField>
+      <FormField label={t("order.notes")}><textarea name="notes" rows={3} maxLength={2000} className={fieldCls()} /></FormField>
+      <Honeypot />
+      {formError && <p className="rounded-md bg-danger/10 p-3 text-sm font-semibold text-danger" role="alert">{formError}</p>}
+      <button type="submit" disabled={pending} className={buttonClass("primary", "lg", "w-full sm:w-auto")}>{pending ? t("common.sending") : t("wholesale.submit")}</button>
+    </form>
+  );
+}
