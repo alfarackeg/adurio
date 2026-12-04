@@ -35,6 +35,7 @@ Admin: http://localhost:3000/admin — sign in with `ADMIN_EMAIL` / `ADMIN_PASSW
 | Variable | Required | What it is |
 |---|---|---|
 | `DATABASE_URL` | yes | Postgres connection string (Neon on Vercel). |
+| `DATABASE_URL_UNPOOLED` | no | Direct connection used for migrations (Neon sets it automatically). Falls back to `DATABASE_URL`. |
 | `AUTH_SECRET` | yes | 32+ random characters for signing admin sessions (`openssl rand -base64 48`). |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | yes | First owner account. Must change the password at first login. |
 | `BLOB_READ_WRITE_TOKEN` | for uploads | Vercel Blob token. Without it, uploads only work in local development. |
