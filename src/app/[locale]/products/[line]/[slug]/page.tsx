@@ -25,7 +25,6 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/products
     title: L(p.seoTitle, locale) || `${L(p.name, locale)} | ${L(p.lineName, locale)}`,
     description: desc,
     alternates: { canonical: `/${locale}${path}`, languages: { "ar-EG": `/ar${path}`, en: `/en${path}`, "x-default": `/ar${path}` } },
-    openGraph: { type: "website", images: p.images[0] ? [{ url: p.images[0].url }] : undefined },
   };
 }
 

@@ -74,7 +74,7 @@ export const tasteGroups = [
 type P = { slug: string; ar: string; en: string; color: string; tastes: string[]; uses: Uses; featured?: boolean; noteAr?: string; noteEn?: string };
 
 export const syrups: P[] = [
-  { slug: "blue-curacao", ar: "بلو كوراساو", en: "Blue Curaçao", color: "#1E88E5", tastes: ["citrus-mint", "mocktail-bar"], uses: ["mojito", "soda", "lemonade", "iced"], featured: true, noteAr: "طعم الحمضيات ولون أزرق مميز. نكهة بدون كحول.", noteEn: "Citrus taste with a signature blue color. Non-alcoholic flavor." },
+  { slug: "blue-curacao", ar: "بلو كوراساو", en: "Blue Curaçao", color: "#1E88E5", tastes: ["citrus-mint", "mocktail-bar"], uses: ["mojito", "soda", "lemonade", "iced"], featured: true, noteAr: "طعم الحمضيات ولون أزرق مميز.", noteEn: "Citrus taste with a signature blue color." },
   { slug: "strawberry", ar: "فراولة", en: "Strawberry", color: "#E53935", tastes: ["fruity"], uses: ["milkshake", "mojito", "juice", "iceCream"], featured: true },
   { slug: "cherry", ar: "كريز", en: "Cherry", color: "#B71C1C", tastes: ["fruity"], uses: ["soda", "mojito", "milkshake"] },
   { slug: "blueberry", ar: "توت أزرق", en: "Blueberry", color: "#3949AB", tastes: ["fruity"], uses: ["mojito", "smoothie", "milkshake"] },
@@ -83,16 +83,16 @@ export const syrups: P[] = [
   { slug: "peach", ar: "خوخ", en: "Peach", color: "#FB8C00", tastes: ["fruity"], uses: ["tea", "soda", "smoothie"] },
   { slug: "passion-fruit", ar: "باشن فروت", en: "Passion Fruit", color: "#F9A825", tastes: ["tropical", "fruity"], uses: ["mojito", "soda", "lemonade"], featured: true },
   { slug: "watermelon", ar: "بطيخ", en: "Watermelon", color: "#EF5350", tastes: ["fruity"], uses: ["mojito", "soda", "juice"] },
-  { slug: "mojito", ar: "موهيتو", en: "Mojito", color: "#43A047", tastes: ["citrus-mint", "mocktail-bar"], uses: ["mojito", "soda", "lemonade"], featured: true, noteAr: "طعم النعناع والليمون. نكهة بدون كحول.", noteEn: "Mint and lime taste. Non-alcoholic flavor." },
+  { slug: "mojito", ar: "موهيتو", en: "Mojito", color: "#43A047", tastes: ["citrus-mint", "mocktail-bar"], uses: ["mojito", "soda", "lemonade"], featured: true, noteAr: "طعم النعناع والليمون.", noteEn: "Mint and lime taste." },
   { slug: "green-mint", ar: "نعناع أخضر", en: "Green Mint", color: "#2E7D32", tastes: ["citrus-mint"], uses: ["mojito", "lemonade", "hotChoc", "iced"] },
   { slug: "white-mint", ar: "نعناع أبيض", en: "White Mint", color: "#80CBC4", tastes: ["citrus-mint"], uses: ["coffee", "hotChoc", "iced"] },
-  { slug: "triple-sec", ar: "تريبل سك", en: "Triple Sec", color: "#FF9800", tastes: ["citrus-mint", "mocktail-bar"], uses: ["mojito", "soda", "lemonade"], noteAr: "طعم البرتقال. نكهة بدون كحول.", noteEn: "Orange taste. Non-alcoholic flavor." },
+  { slug: "triple-sec", ar: "تريبل سك", en: "Triple Sec", color: "#FF9800", tastes: ["citrus-mint", "mocktail-bar"], uses: ["mojito", "soda", "lemonade"], noteAr: "طعم البرتقال.", noteEn: "Orange taste." },
   { slug: "hazelnut", ar: "بندق", en: "Hazelnut", color: "#8D6E63", tastes: ["coffee-nutty"], uses: ["coffee", "frappe", "hotChoc", "milkshake"], featured: true },
   { slug: "cafe-coffee", ar: "كافيه كوفي", en: "Café Coffee", color: "#5D4037", tastes: ["coffee-nutty"], uses: ["coffee", "frappe", "milkshake"] },
   { slug: "toasted-marshmallow", ar: "مارشميلو محمص", en: "Toasted Marshmallow", color: "#D7B899", tastes: ["sweet-creamy"], uses: ["coffee", "hotChoc", "milkshake"] },
   { slug: "sugar-cane", ar: "قصب", en: "Sugar Cane", color: "#9CCC65", tastes: ["sweet-creamy"], uses: ["juice", "lemonade", "mojito"] },
   { slug: "sweet-and-sour", ar: "سويت آند ساور", en: "Sweet & Sour", color: "#CDDC39", tastes: ["citrus-mint", "mocktail-bar"], uses: ["mojito", "soda", "lemonade"] },
-  { slug: "pina-colada", ar: "بينا كولادا", en: "Piña Colada", color: "#FDD835", tastes: ["tropical", "mocktail-bar"], uses: ["smoothie", "mojito", "milkshake"], noteAr: "أناناس وجوز هند. نكهة بدون كحول.", noteEn: "Pineapple and coconut. Non-alcoholic flavor." },
+  { slug: "pina-colada", ar: "بينا كولادا", en: "Piña Colada", color: "#FDD835", tastes: ["tropical", "mocktail-bar"], uses: ["smoothie", "mojito", "milkshake"], noteAr: "أناناس وجوز هند.", noteEn: "Pineapple and coconut." },
   { slug: "coconut", ar: "جوز الهند", en: "Coconut", color: "#BCAAA4", tastes: ["tropical", "sweet-creamy"], uses: ["coffee", "smoothie", "milkshake"] },
   { slug: "cola", ar: "كولا", en: "Cola", color: "#4E342E", tastes: ["mocktail-bar"], uses: ["soda", "iced"] },
   { slug: "vanilla", ar: "فانيليا", en: "Vanilla", color: "#F3E5AB", tastes: ["sweet-creamy"], uses: ["coffee", "frappe", "milkshake", "cakes"] },
@@ -178,7 +178,6 @@ export const faq = [
   { questionAr: "إزاي أطلب منتجات أدوريو؟", questionEn: "How do I order Adurio products?", answerAr: "ضيف المنتجات لقائمة الطلب واملأ بياناتك، وهتفتح رسالة واتساب جاهزة بطلبك. تقدر كمان تكلمنا على التليفون.", answerEn: "Add products to your order list and fill in your details — a ready WhatsApp message with your order opens. You can also call us." },
   { questionAr: "هل في أسعار جملة للكافيهات والمطاعم؟", questionEn: "Do you offer wholesale prices for cafés and restaurants?", answerAr: "أيوه. ابعت طلب من صفحة الجملة وفريقنا هيتواصل معاك بالأسعار.", answerEn: "Yes. Send a request from the wholesale page and our team will contact you with prices." },
   { questionAr: "إيه الفرق بين السيرب وصوص الفواكه؟", questionEn: "What’s the difference between a syrup and a pure sauce?", answerAr: "السيرب سائل خفيف بيدّي نكهة ولون للمشروب. صوص الفواكه (بيور) أتقل وفيه طعم الفاكهة، ومناسب للسموزي والموهيتو وتزيين الحلويات.", answerEn: "A syrup is a light liquid that adds flavor and color to a drink. A pure sauce is thicker with a fruit taste, ideal for smoothies, mojitos and dessert decoration." },
-  { questionAr: "هل نكهات زي الموهيتو والبلو كوراساو فيها كحول؟", questionEn: "Do flavors like Mojito or Blue Curaçao contain alcohol?", answerAr: "لا، دي أسماء نكهات بس. منتجات أدوريو نكهات بدون كحول.", answerEn: "No — these are flavor names only. Adurio products are non-alcoholic flavors." },
   { questionAr: "بتوصلوا لأنهي محافظات؟", questionEn: "Which governorates do you deliver to?", answerAr: "تواصل معانا على واتساب أو التليفون وهنأكدلك التوصيل لمنطقتك.", answerEn: "Contact us on WhatsApp or by phone and we’ll confirm delivery to your area." },
   { questionAr: "إزاي أحفظ المنتج بعد الفتح؟", questionEn: "How should I store the product after opening?", answerAr: "اتبع تعليمات الحفظ المكتوبة على العبوة.", answerEn: "Follow the storage instructions printed on the label." },
 ];

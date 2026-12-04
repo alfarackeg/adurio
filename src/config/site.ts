@@ -157,6 +157,12 @@ export function defaultSettings(): SiteSettings {
 
 export const settingsGroups = Object.keys(defaultSettings()) as SettingsGroup[];
 
-export const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+/** Public site URL: NEXT_PUBLIC_SITE_URL, else the Vercel production domain, else localhost. */
+export const siteUrl = () =>
+  (
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "") ||
+    "http://localhost:3000"
+  ).replace(/\/$/, "");
 
 export const loc = (v: Localized | undefined, locale: string) => (v ? (locale === "ar" ? v.ar : v.en) || "" : "");

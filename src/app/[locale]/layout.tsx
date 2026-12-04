@@ -12,6 +12,7 @@ import { NavDataProvider } from "@/components/layout/NavData";
 import { Tracker } from "@/components/analytics/Tracker";
 import { Pixels } from "@/components/analytics/Pixels";
 import { Analytics } from "@vercel/analytics/next";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { telLink, whatsappLink } from "@/lib/whatsapp";
 import { Logo } from "@/components/brand/Logo";
 import { Header } from "@/components/layout/Header";
@@ -108,6 +109,29 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
           <Tracker />
           </NavDataProvider>
         </NextIntlClientProvider>
+        <JsonLd data={{
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "Organization",
+              "@id": `${siteUrl()}/#organization`,
+              name,
+              url: siteUrl(),
+              logo: settings.brand.logo.mark.startsWith("http") ? settings.brand.logo.mark : `${siteUrl()}${settings.brand.logo.mark}`,
+              ...(Object.values(settings.social).some(Boolean) ? { sameAs: Object.values(settings.social).filter(Boolean) } : {}),
+              ...(settings.contact.phone ? { contactPoint: { "@type": "ContactPoint", telephone: settings.contact.phone, contactType: "customer service", areaServed: "EG", availableLanguage: ["ar", "en"] } } : {}),
+            },
+            {
+              "@type": "WebSite",
+              "@id": `${siteUrl()}/#website`,
+              url: `${siteUrl()}/${locale}`,
+              name,
+              inLanguage: locale === "ar" ? "ar-EG" : "en",
+              publisher: { "@id": `${siteUrl()}/#organization` },
+              potentialAction: { "@type": "SearchAction", target: `${siteUrl()}/${locale}/products?q={search_term_string}`, "query-input": "required name=search_term_string" },
+            },
+          ],
+        }} />
         <Pixels tracking={settings.tracking} />
         {process.env.VERCEL && <Analytics />}
       </body>
