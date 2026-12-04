@@ -1,0 +1,122 @@
+{
+  "meta": {
+    "siteTitle": "Adurio | Flavor syrups & sauces for cafés and home",
+    "siteDescription": "Adurio flavor syrups, fruit pure sauces, dessert toppings and frappé mixes for cafés, restaurants, juice bars, dessert shops and home. Order on WhatsApp or by phone."
+  },
+  "common": {
+    "skipToContent": "Skip to content",
+    "orderWhatsApp": "Order on WhatsApp",
+    "whatsapp": "WhatsApp",
+    "call": "Call us",
+    "callToOrder": "Call to order",
+    "browseProducts": "Browse products",
+    "wholesaleCta": "Request wholesale prices",
+    "learnMore": "Learn more",
+    "viewAll": "View all",
+    "close": "Close",
+    "openMenu": "Open menu",
+    "search": "Search",
+    "searchPlaceholder": "Search a flavor or product…",
+    "orderList": "Order list",
+    "orderListCount": "Order list: {count, plural, =0 {empty} one {# item} other {# items}}",
+    "language": "العربية",
+    "languageShort": "ع",
+    "comingSoon": "Coming soon"
+  },
+  "nav": {
+    "home": "Home",
+    "products": "Products",
+    "recipes": "Recipes",
+    "wholesale": "For cafés & wholesale",
+    "about": "About",
+    "contact": "Contact",
+    "faq": "FAQ",
+    "byLine": "By line",
+    "byTaste": "By taste",
+    "allProducts": "All products"
+  },
+  "lines": {
+    "syrups": "Flavor Syrups",
+    "syrupsShort": "Syrups",
+    "syrupsBlurb": "For every juice, drink and dessert decoration",
+    "pureSauces": "Pure Sauces",
+    "pureSaucesShort": "Pure Sauces",
+    "pureSaucesBlurb": "Real fruit taste in every cup",
+    "toppings": "Toppings",
+    "toppingsShort": "Toppings",
+    "toppingsBlurb": "A sweet finish for ice cream, waffles and cakes",
+    "frappeMix": "Frappé Mix",
+    "frappeMixShort": "Frappé",
+    "frappeMixBlurb": "Creamy frappé in a minute"
+  },
+  "taste": {
+    "fruity": "Fruity",
+    "citrusMint": "Citrus & Mint",
+    "coffeeNutty": "Coffee & Nutty",
+    "sweetCreamy": "Sweet & Creamy",
+    "tropical": "Tropical",
+    "mocktailBar": "Mocktail & Bar"
+  },
+  "flavors": {
+    "blueCuracao": "Blue Curaçao",
+    "strawberry": "Strawberry",
+    "mango": "Mango",
+    "kiwi": "Kiwi",
+    "caramel": "Caramel",
+    "mojito": "Mojito",
+    "passionFruit": "Passion Fruit",
+    "hazelnut": "Hazelnut",
+    "pistachio": "Pistachio",
+    "watermelon": "Watermelon"
+  },
+  "home": {
+    "heroEyebrow": "Adurio",
+    "heroTitle": "Moments of Nature",
+    "heroSubtitle": "Flavor syrups, fruit pure sauces, toppings and frappé mixes for café and home drinks and desserts.",
+    "linesTitle": "Pick your line",
+    "linesSubtitle": "Four product lines for every drink and every dessert",
+    "whyTitle": "Why Adurio?",
+    "why1Title": "A wide range of flavors",
+    "why1Text": "Plenty of flavors for juices, hot and cold drinks, and desserts.",
+    "why2Title": "Made for cafés and home",
+    "why2Text": "Suits cafés, restaurants and juice bars — and anyone who makes their own drinks at home.",
+    "why3Title": "Consistent taste",
+    "why3Text": "The same taste in every cup, so your customers come back for the drink they loved.",
+    "why4Title": "Easy to use",
+    "why4Text": "One pump or one drizzle. No complicated prep, no long wait.",
+    "wholesaleTitle": "Running a café or restaurant?",
+    "wholesaleText": "Request wholesale prices and let our team help you choose the right flavors for your menu.",
+    "placeholderNote": "The homepage is still being built — the remaining sections arrive in phase 4."
+  },
+  "footer": {
+    "about": "Adurio makes flavor syrups, fruit pure sauces, toppings and frappé mixes for cafés, restaurants and home.",
+    "shop": "Products",
+    "info": "Information",
+    "contact": "Contact",
+    "shipping": "Shipping & delivery",
+    "returns": "Returns policy",
+    "privacy": "Privacy policy",
+    "terms": "Terms & conditions",
+    "newsletterTitle": "Be the first to hear about offers",
+    "newsletterText": "Leave your phone or email and we’ll send you new offers.",
+    "newsletterPlaceholder": "Phone or email",
+    "subscribe": "Subscribe",
+    "followUs": "Follow us",
+    "rights": "© Adurio {year}. All rights reserved.",
+    "phone": "Phone",
+    "email": "Email"
+  },
+  "styleguide": {
+    "title": "Brand guide (temporary)",
+    "intro": "Colors, fonts and logo are placeholders. Change them in src/theme/tokens.ts, or later from the admin dashboard.",
+    "colors": "Colors",
+    "typography": "Typography",
+    "buttons": "Buttons",
+    "logos": "Logo (placeholder)"
+  },
+  "notFound": {
+    "title": "This page doesn’t exist",
+    "text": "The link may have changed or the page has moved.",
+    "back": "Back to home"
+  }
+}

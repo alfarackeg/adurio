@@ -1,0 +1,97 @@
+/**
+ * Adurio design tokens — the ONE place to repaint the site.
+ *
+ * Every component uses these through CSS variables (e.g. `--brand-primary`)
+ * which Tailwind exposes as utilities (`bg-primary`, `text-ink`, `rounded-card`…).
+ * The admin "Brand" settings (phase 5) can override any color at runtime;
+ * the values below are the defaults.
+ *
+ * PLACEHOLDER PALETTE: these colors are provisional until the final brand
+ * colors are confirmed. Change them here (or later in the admin) — no
+ * component needs editing.
+ */
+
+export const colors = {
+  /** Main brand color: buttons, links, logo */
+  primary: "#0E7C4A",
+  /** Darker shade for hover states, dark sections, footer */
+  primaryInk: "#0A3D2A",
+  /** Very light tint of primary for soft backgrounds */
+  primarySoft: "#E3F3EA",
+  /** Second brand color: highlights, drops, badges */
+  secondary: "#F2622E",
+  secondarySoft: "#FDE8DF",
+  /** Warm accent (mango) */
+  accent: "#E9B824",
+  accentSoft: "#FBF1D3",
+  /** Berry accent for variety in tiles and decorations */
+  berry: "#C2185B",
+  /** Page background */
+  background: "#FFFBF5",
+  /** Cards and panels */
+  surface: "#FFFFFF",
+  /** Muted section background */
+  muted: "#F5EFE6",
+  /** Main text */
+  ink: "#1F1A17",
+  /** Secondary text */
+  inkMuted: "#6B625B",
+  /** Borders and dividers */
+  line: "#E8DFD3",
+  /** Text placed on primary/dark backgrounds */
+  onPrimary: "#FFFFFF",
+  /** WhatsApp brand green (used only on WhatsApp buttons) */
+  whatsapp: "#25D366",
+  whatsappInk: "#075E54",
+  danger: "#C62828",
+  success: "#2E7D32",
+} as const;
+
+export const radius = {
+  sm: "0.5rem",
+  md: "0.875rem",
+  card: "1.25rem",
+  lg: "1.75rem",
+  pill: "999px",
+} as const;
+
+export const shadow = {
+  card: "0 1px 2px rgb(31 26 23 / 0.04), 0 8px 24px -12px rgb(31 26 23 / 0.18)",
+  pop: "0 2px 6px rgb(31 26 23 / 0.06), 0 24px 48px -20px rgb(31 26 23 / 0.35)",
+  header: "0 6px 24px -12px rgb(31 26 23 / 0.25)",
+} as const;
+
+/** Fonts are loaded with next/font in src/theme/fonts.ts; names here are for docs/admin. */
+export const fonts = {
+  arabic: "Alexandria",
+  latin: "Outfit",
+} as const;
+
+export const layout = {
+  maxWidth: "80rem",
+  headerHeight: "4.5rem",
+  headerHeightCompact: "3.75rem",
+} as const;
+
+export type ColorTokens = { [K in keyof typeof colors]: string };
+
+const kebab = (s: string) => s.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);
+
+/** Builds the `:root { --brand-…: … }` block. `overrides` come from admin settings. */
+export function tokensToCss(overrides: Partial<ColorTokens> = {}): string {
+  const merged: Record<string, string> = { ...colors };
+  for (const [key, value] of Object.entries(overrides)) {
+    if (typeof value === "string" && /^#[0-9a-fA-F]{3,8}$/.test(value) && key in colors) {
+      merged[key] = value;
+    }
+  }
+  const vars = [
+    ...Object.entries(merged).map(([k, v]) => `--brand-${kebab(k)}:${v}`),
+    ...Object.entries(radius).map(([k, v]) => `--brand-radius-${k}:${v}`),
+    ...Object.entries(shadow).map(([k, v]) => `--brand-shadow-${k}:${v}`),
+    `--layout-max:${layout.maxWidth}`,
+    `--header-h:${layout.headerHeight}`,
+    `--header-h-compact:${layout.headerHeightCompact}`,
+  ];
+  return `:root{${vars.join(";")}}`;
+}
