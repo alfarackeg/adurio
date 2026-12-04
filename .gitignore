@@ -51,3 +51,6 @@ raw-assets/
 
 # Local admin uploads (production uses Vercel Blob)
 /public/uploads
+
+mockups/bottle/out/
+mockups/bottle/node_modules

@@ -1,13 +1,27 @@
-# Adurio bottle mockup (Bubble Gum Syrup, 1 L)
+# Adurio syrup bottle mockups (1 L)
 
-3D mockup built with three.js. The body label (`label.jpg`) wraps the full
-circumference of a 1 L bottle (Ø85 mm, label ≈147 mm tall); the neck label
-(`neck.png`, rasterised from `NECK BOTTLE 2.pdf`, 100×35 mm) wraps the neck.
+3D mockups built with three.js. Each body label (`labels/<flavour>.jpg`, 2576×1416)
+wraps the full circumference of a 1 L bottle (Ø85 mm, label ≈147 mm tall); the neck
+label (`neck.png`, rasterised from `NECK BOTTLE 2.pdf`, 100×35 mm) wraps the neck.
 
-- `renders/` – finished PNG renders (hero, front, both sides)
-- `index.html` – the scene. Query params: `?rot=<deg>` single bottle rotation,
-  `?scene=hero` three-bottle composition, `?orbit` drag to rotate.
-- `shot.js` – re-renders a PNG with Playwright:
-  `npm i three && node shot.js "front|rot=0|800|1100"` (writes to `out/`).
+Flavours: bubblegum, chocolate, mango, strawberry, kiwi, coconut, pineapple.
+Syrup colour and cap-ring accent per flavour live in the `FLAVORS` table in `index.html`.
 
-To use another flavour, swap `label.jpg` (same 2576×1416 layout) and re-render.
+## Renders (`renders/`)
+- `lineup.png` – all seven flavours
+- `<flavour>-front.png` – single bottle, front
+- `<flavour>-hero.png` – three bottles: ingredients side, front, nutrition side
+- `bubblegum-side-*.png` – single bottle side panels
+
+## Scene parameters (`index.html`)
+- `?flavor=<name>` – flavour (default bubblegum)
+- `?rot=<deg>` – rotate a single bottle
+- `?scene=hero` – three-bottle composition
+- `?scene=lineup&flavors=a,b,c` – row of flavours
+- `?orbit` – drag to rotate (interactive)
+
+## Re-rendering
+`npm i three playwright && node shot.js "name|flavor=mango|800|1100"` → `out/name.png`.
+`shot.js` serves the files to headless Chromium itself, no web server needed.
+
+New flavour: add `labels/<name>.jpg` (same layout) and a line in `FLAVORS`.

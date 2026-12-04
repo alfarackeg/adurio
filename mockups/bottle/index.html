@@ -39,7 +39,7 @@ const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.9;
 
-const camera = new THREE.PerspectiveCamera(sceneMode === 'hero' ? 26 : 22, innerWidth / innerHeight, 10, 5000);
+const camera = new THREE.PerspectiveCamera(sceneMode === 'hero' ? 26 : sceneMode === 'lineup' ? 24 : 22, innerWidth / innerHeight, 10, 5000);
 
 // lights
 const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(-300, 400, 500); scene.add(key);
@@ -52,7 +52,22 @@ const maxAniso = renderer.capabilities.getMaxAnisotropy();
 function tex(url) {
   return new Promise(res => loader.load(url, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; res(t); }));
 }
-const [labelTex, neckTex] = await Promise.all([tex('label.jpg'), tex('neck.png')]);
+// flavour -> label artwork + syrup colour
+const FLAVORS = {
+  bubblegum:  { liquid: 0xd4106e, accent: 0xe5137a },
+  chocolate:  { liquid: 0x3b1a0b, accent: 0x6b3d24 },
+  mango:      { liquid: 0xf29a0e, accent: 0xf2a51a },
+  strawberry: { liquid: 0xc8141c, accent: 0xe53b30 },
+  kiwi:       { liquid: 0x6f9e22, accent: 0x86ad3f },
+  coconut:    { liquid: 0xece8de, accent: 0x2d9bd8, milky: true },
+  pineapple:  { liquid: 0xf2c21a, accent: 0x1f7a3a },
+};
+const flavor = FLAVORS[q.get('flavor')] ? q.get('flavor') : 'bubblegum';
+const lineup = (q.get('flavors') || '').split(',').filter(f => FLAVORS[f]);
+const needed = [...new Set(sceneMode === 'lineup' ? lineup : [flavor])];
+const labelTexs = {};
+await Promise.all(needed.map(async f => { labelTexs[f] = await tex(`labels/${f}.jpg`); }));
+const neckTex = await tex('neck.png');
 
 // ---- bottle geometry (mm) ----
 const R = 42.5;          // body radius  -> circumference ~267mm
@@ -86,7 +101,9 @@ function bottleProfile(inset = 0) {
   return p;
 }
 
-function makeBottle() {
+function makeBottle(fl = flavor) {
+  const labelTex = labelTexs[fl];
+  const liq = new THREE.Color(FLAVORS[fl].liquid);
   const g = new THREE.Group();
 
   const glass = new THREE.Mesh(
@@ -107,9 +124,9 @@ function makeBottle() {
   const liquid = new THREE.Mesh(
     new THREE.LatheGeometry(liqProfile, 96),
     new THREE.MeshPhysicalMaterial({
-      color: 0xd4106e, roughness: 0.08, transmission: 0.0, thickness: 60,
+      color: liq, roughness: FLAVORS[fl].milky ? 0.25 : 0.08, transmission: 0.0, thickness: 60,
       attenuationColor: 0x9a0045, attenuationDistance: 30, ior: 1.36, clearcoat: 1,
-      emissive: 0x6a002e, emissiveIntensity: 0.4,
+      emissive: liq.clone().multiplyScalar(0.5), emissiveIntensity: FLAVORS[fl].milky ? 0.1 : 0.4,
     })
   );
   liquid.renderOrder = 1;
@@ -159,7 +176,7 @@ function makeBottle() {
   g.add(cap);
   // thin pink ring under cap (brand accent)
   const ring = new THREE.Mesh(new THREE.CylinderGeometry(18.7, 18.7, 1.6, 128, 1, true),
-    new THREE.MeshPhysicalMaterial({ color: 0xe5137a, roughness: 0.3, clearcoat: 1 }));
+    new THREE.MeshPhysicalMaterial({ color: FLAVORS[fl].accent, roughness: 0.3, clearcoat: 1 }));
   ring.position.y = 289.2;
   g.add(ring);
 
@@ -210,6 +227,16 @@ if (sceneMode === 'hero') {
   }
   camera.position.set(0, 200, 820);
   target.set(0, 145, 0);
+} else if (sceneMode === 'lineup') {
+  const n = lineup.length, gap = 112;
+  lineup.forEach((f, i) => {
+    const x = (i - (n - 1) / 2) * gap;
+    const z = -Math.abs(i - (n - 1) / 2) * 38;   // gentle arc
+    const b = makeBottle(f); b.position.set(x, 0, z); b.rotation.y = -x / 900;
+    scene.add(b); addShadow(x, z);
+  });
+  camera.position.set(0, 210, 1080);
+  target.set(0, 148, -70);
 } else {
   const b = makeBottle(); b.rotation.y = THREE.MathUtils.degToRad(rotDeg); scene.add(b); addShadow(0, 0);
   camera.position.set(0, 190, 900);
@@ -233,7 +260,7 @@ let frames = 0;
 renderer.setAnimationLoop(() => {
   if (controls) controls.update();
   renderer.render(scene, camera);
-  if (++frames === 4) window.__ready = true;
+  if (++frames === 4) { window.__ready = true; if (!interactive) renderer.setAnimationLoop(null); }
 });
 </script>
 </body>
