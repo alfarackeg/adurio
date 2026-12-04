@@ -1,0 +1,408 @@
+// Adurio data model. Translatable fields use the xxxAr / xxxEn convention.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum AdminRole {
+  OWNER
+  EDITOR
+}
+
+enum InquiryStatus {
+  NEW
+  CONTACTED
+  CONFIRMED
+  DELIVERED
+  CANCELLED
+}
+
+enum ImageKind {
+  CUTOUT
+  LIFESTYLE
+}
+
+enum RecipeKind {
+  DRINK
+  DESSERT
+}
+
+// ---------- Catalogue ----------
+
+model Category {
+  id            String    @id @default(cuid())
+  slug          String    @unique
+  nameAr        String
+  nameEn        String
+  blurbAr       String    @default("")
+  blurbEn       String    @default("")
+  /// SEO intro paragraph shown on the category page
+  introAr       String    @default("")
+  introEn       String    @default("")
+  image         String?
+  color         String    @default("#0E7C4A")
+  sortOrder     Int       @default(0)
+  active        Boolean   @default(true)
+  seoTitleAr    String    @default("")
+  seoTitleEn    String    @default("")
+  seoDescAr     String    @default("")
+  seoDescEn     String    @default("")
+  products      Product[]
+  updatedAt     DateTime  @updatedAt
+}
+
+model TasteGroup {
+  id        String    @id @default(cuid())
+  slug      String    @unique
+  nameAr    String
+  nameEn    String
+  sortOrder Int       @default(0)
+  products  Product[]
+}
+
+model Product {
+  id            String           @id @default(cuid())
+  slug          String
+  categoryId    String
+  category      Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  nameAr        String
+  nameEn        String
+  brandColor    String           @default("#0E7C4A")
+  descriptionAr String           @default("")
+  descriptionEn String           @default("")
+  bestUsedInAr  String           @default("")
+  bestUsedInEn  String           @default("")
+  featured      Boolean          @default(false)
+  active        Boolean          @default(true)
+  sugarFree     Boolean          @default(false)
+  amazonUrl     String?
+  seoTitleAr    String           @default("")
+  seoTitleEn    String           @default("")
+  seoDescAr     String           @default("")
+  seoDescEn     String           @default("")
+  sortOrder     Int              @default(0)
+  tasteGroups   TasteGroup[]
+  variants      ProductVariant[]
+  images        ProductImage[]
+  pairsWith     Product[]        @relation("PairsWith")
+  pairedBy      Product[]        @relation("PairsWith")
+  ingredients   RecipeIngredient[]
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@unique([categoryId, slug])
+  @@index([active, sortOrder])
+}
+
+model ProductVariant {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  /// Size / packaging label, e.g. "750 مل" / "750 ml". Empty until known.
+  labelAr   String   @default("")
+  labelEn   String   @default("")
+  /// EGP. Null = "Ask for price".
+  price     Decimal? @db.Decimal(10, 2)
+  sku       String   @default("")
+  sortOrder Int      @default(0)
+}
+
+model ProductImage {
+  id        String    @id @default(cuid())
+  productId String
+  product   Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  altAr     String    @default("")
+  altEn     String    @default("")
+  kind      ImageKind @default(CUTOUT)
+  isMain    Boolean   @default(false)
+  width     Int?
+  height    Int?
+  blur      String?
+  sortOrder Int       @default(0)
+}
+
+// ---------- Content ----------
+
+model Recipe {
+  id          String             @id @default(cuid())
+  slug        String             @unique
+  kind        RecipeKind         @default(DRINK)
+  titleAr     String
+  titleEn     String
+  summaryAr   String             @default("")
+  summaryEn   String             @default("")
+  /// One step per line
+  stepsAr     String             @default("")
+  stepsEn     String             @default("")
+  /// Extra notes (markdown)
+  notesAr     String             @default("")
+  notesEn     String             @default("")
+  image       String?
+  prepMinutes Int?
+  servings    Int?
+  published   Boolean            @default(true)
+  ingredients RecipeIngredient[]
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+}
+
+model RecipeIngredient {
+  id        String   @id @default(cuid())
+  recipeId  String
+  recipe    Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  textAr    String
+  textEn    String
+  sortOrder Int      @default(0)
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  name      String
+  /// e.g. café name or city
+  subtitle  String   @default("")
+  text      String
+  locale    String   @default("ar")
+  rating    Int?
+  photo     String?
+  approved  Boolean  @default(false)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+model HeroSlide {
+  id           String   @id @default(cuid())
+  image        String?
+  titleAr      String
+  titleEn      String
+  subtitleAr   String   @default("")
+  subtitleEn   String   @default("")
+  buttonTextAr String   @default("")
+  buttonTextEn String   @default("")
+  buttonHref   String   @default("")
+  /// Use the animated floating-bottles visual instead of an image
+  animated     Boolean  @default(false)
+  bgColor      String   @default("")
+  sortOrder    Int      @default(0)
+  active       Boolean  @default(true)
+}
+
+model HomeSection {
+  key       String  @id
+  enabled   Boolean @default(true)
+  sortOrder Int     @default(0)
+}
+
+model ValueCard {
+  id        String @id @default(cuid())
+  icon      String @default("drop")
+  titleAr   String
+  titleEn   String
+  textAr    String @default("")
+  textEn    String @default("")
+  sortOrder Int    @default(0)
+}
+
+model BundleTier {
+  id         String @id @default(cuid())
+  minItems   Int
+  percentOff Int
+  labelAr    String @default("")
+  labelEn    String @default("")
+}
+
+model Video {
+  id        String  @id @default(cuid())
+  titleAr   String  @default("")
+  titleEn   String  @default("")
+  /// MP4 URL or an Instagram / TikTok / YouTube link
+  url       String
+  poster    String?
+  sortOrder Int     @default(0)
+  active    Boolean @default(true)
+}
+
+model SocialImage {
+  id        String  @id @default(cuid())
+  url       String
+  link      String  @default("")
+  alt       String  @default("")
+  sortOrder Int     @default(0)
+  active    Boolean @default(true)
+}
+
+model Page {
+  slug        String   @id
+  titleAr     String
+  titleEn     String
+  /// Markdown
+  bodyAr      String   @default("")
+  bodyEn      String   @default("")
+  isDraft     Boolean  @default(true)
+  seoDescAr   String   @default("")
+  seoDescEn   String   @default("")
+  updatedAt   DateTime @updatedAt
+}
+
+model FaqItem {
+  id         String  @id @default(cuid())
+  questionAr String
+  questionEn String
+  answerAr   String
+  answerEn   String
+  sortOrder  Int     @default(0)
+  active     Boolean @default(true)
+}
+
+// ---------- Inbox ----------
+
+model Order {
+  id           String        @id @default(cuid())
+  ref          String        @unique
+  name         String
+  phone        String
+  governorate  String
+  city         String        @default("")
+  address      String        @default("")
+  customerType String        @default("HOME")
+  notes        String        @default("")
+  locale       String        @default("ar")
+  total        Decimal?      @db.Decimal(12, 2)
+  status       InquiryStatus @default(NEW)
+  adminNotes   String        @default("")
+  utm          Json?
+  referrer     String        @default("")
+  items        OrderItem[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model OrderItem {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String?
+  variantId String?
+  name      String
+  size      String   @default("")
+  qty       Int
+  unitPrice Decimal? @db.Decimal(10, 2)
+}
+
+model WholesaleRequest {
+  id                 String        @id @default(cuid())
+  ref                String        @unique
+  businessName       String
+  businessType       String
+  governorate        String
+  contactPerson      String
+  phone              String
+  productsOfInterest String        @default("")
+  monthlyQuantity    String        @default("")
+  notes              String        @default("")
+  locale             String        @default("ar")
+  status             InquiryStatus @default(NEW)
+  adminNotes         String        @default("")
+  utm                Json?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+}
+
+model ContactMessage {
+  id         String        @id @default(cuid())
+  name       String
+  phone      String        @default("")
+  email      String        @default("")
+  message    String
+  locale     String        @default("ar")
+  status     InquiryStatus @default(NEW)
+  adminNotes String        @default("")
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+}
+
+model Subscriber {
+  id        String   @id @default(cuid())
+  name      String   @default("")
+  phone     String   @default("")
+  email     String   @default("")
+  source    String   @default("footer")
+  locale    String   @default("ar")
+  createdAt DateTime @default(now())
+}
+
+// ---------- Analytics ----------
+
+model Event {
+  id        BigInt   @id @default(autoincrement())
+  /// page_view | whatsapp_click | call_click | add_to_order | order_submit | wholesale_submit | contact_submit
+  type      String
+  productId String?
+  recipeId  String?
+  path      String   @default("")
+  referrer  String   @default("")
+  /// direct | google | facebook | instagram | tiktok | other | utm source
+  source    String   @default("direct")
+  utm       Json?
+  device    String   @default("desktop")
+  visitorId String   @default("")
+  sessionId String   @default("")
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([type, createdAt])
+  @@index([productId])
+}
+
+// ---------- Settings & admin ----------
+
+model SiteSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model AdminUser {
+  id                 String     @id @default(cuid())
+  email              String     @unique
+  name               String     @default("")
+  passwordHash       String
+  role               AdminRole  @default(EDITOR)
+  mustChangePassword Boolean    @default(false)
+  active             Boolean    @default(true)
+  lastLoginAt        DateTime?
+  createdAt          DateTime   @default(now())
+  logs               AuditLog[]
+}
+
+model LoginAttempt {
+  id        String   @id @default(cuid())
+  key       String
+  success   Boolean
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
+}
+
+model AuditLog {
+  id         String     @id @default(cuid())
+  adminId    String?
+  admin      AdminUser? @relation(fields: [adminId], references: [id], onDelete: SetNull)
+  adminEmail String
+  action     String
+  entity     String
+  entityId   String     @default("")
+  summary    String     @default("")
+  createdAt  DateTime   @default(now())
+
+  @@index([createdAt])
+}

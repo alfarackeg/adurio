@@ -1,5 +1,4 @@
 import { getTranslations } from "next-intl/server";
-import { cacheLife } from "next/cache";
 import type { ReactNode } from "react";
 import type { SiteSettings } from "@/config/site";
 import { Link } from "@/i18n/navigation";
@@ -7,17 +6,12 @@ import { productLines } from "@/data/catalog-nav";
 import { FacebookIcon, InstagramIcon, MailIcon, PhoneIcon, TikTokIcon, WhatsAppIcon } from "@/components/ui/icons";
 import { NewsletterForm } from "./NewsletterForm";
 
-async function currentYear() {
-  "use cache";
-  cacheLife("days");
-  return new Date().getFullYear();
-}
 
 type Props = { settings: SiteSettings; locale: string; logo: ReactNode; whatsappHref: string; telHref: string };
 
 export async function Footer({ settings, locale, logo, whatsappHref, telHref }: Props) {
   const t = await getTranslations();
-  const year = await currentYear();
+  const year = new Date().getFullYear();
   const { contact, social } = settings;
   const loc = (v: { ar: string; en: string }) => (locale === "ar" ? v.ar : v.en);
   const socials = [

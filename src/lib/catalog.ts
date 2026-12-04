@@ -1,0 +1,253 @@
+import "server-only";
+import { unstable_cache } from "next/cache";
+import type { Localized } from "@/config/site";
+import { db } from "./db";
+import { CONTENT_TAG } from "./cache";
+
+const L = (ar: string, en: string): Localized => ({ ar, en });
+const cached = <A extends unknown[], R>(fn: (...a: A) => Promise<R>, key: string) =>
+  unstable_cache(fn, [key], { tags: [CONTENT_TAG], revalidate: 3600 });
+
+/** Never let a DB outage take the whole site down: log and return a fallback. */
+async function safe<T>(label: string, fallback: T, run: () => Promise<T>): Promise<T> {
+  try {
+    return await run();
+  } catch (e) {
+    console.warn(`[catalog] ${label} failed:`, (e as Error).message);
+    return fallback;
+  }
+}
+
+// ---------------- Types ----------------
+
+export type VariantDTO = { id: string; label: Localized; price: number | null; sku: string };
+export type ImageDTO = { id: string; url: string; alt: Localized; kind: "CUTOUT" | "LIFESTYLE"; width: number | null; height: number | null; blur: string | null };
+export type ProductCardDTO = {
+  id: string;
+  slug: string;
+  line: string;
+  lineName: Localized;
+  name: Localized;
+  color: string;
+  image: ImageDTO | null;
+  variants: VariantDTO[];
+  featured: boolean;
+  sugarFree: boolean;
+  tastes: string[];
+  sortOrder: number;
+};
+export type ProductDTO = ProductCardDTO & {
+  description: Localized;
+  bestUsedIn: Localized;
+  amazonUrl: string | null;
+  seoTitle: Localized;
+  seoDesc: Localized;
+  images: ImageDTO[];
+  pairsWith: ProductCardDTO[];
+  recipes: RecipeCardDTO[];
+  updatedAt: string;
+};
+export type CategoryDTO = {
+  id: string;
+  slug: string;
+  name: Localized;
+  blurb: Localized;
+  intro: Localized;
+  image: string | null;
+  color: string;
+  seoTitle: Localized;
+  seoDesc: Localized;
+  count: number;
+};
+export type TasteDTO = { slug: string; name: Localized };
+export type RecipeCardDTO = { id: string; slug: string; kind: "DRINK" | "DESSERT"; title: Localized; summary: Localized; image: string | null; prepMinutes: number | null; servings: number | null; updatedAt: string };
+export type RecipeDTO = RecipeCardDTO & {
+  steps: Localized;
+  notes: Localized;
+  ingredients: { text: Localized; product: ProductCardDTO | null }[];
+};
+
+// ---------------- Mappers ----------------
+
+const productInclude = {
+  category: true,
+  variants: { orderBy: { sortOrder: "asc" } },
+  images: { orderBy: [{ isMain: "desc" }, { sortOrder: "asc" }] },
+  tasteGroups: { select: { slug: true } },
+} as const;
+
+type ProductRow = Awaited<ReturnType<typeof db.product.findFirstOrThrow<{ include: typeof productInclude }>>>;
+
+const mapImage = (i: ProductRow["images"][number]): ImageDTO => ({
+  id: i.id, url: i.url, alt: L(i.altAr, i.altEn), kind: i.kind, width: i.width, height: i.height, blur: i.blur,
+});
+
+function mapCard(p: ProductRow): ProductCardDTO {
+  const main = p.images.find((i) => i.kind === "CUTOUT") ?? p.images[0];
+  return {
+    id: p.id,
+    slug: p.slug,
+    line: p.category.slug,
+    lineName: L(p.category.nameAr, p.category.nameEn),
+    name: L(p.nameAr, p.nameEn),
+    color: p.brandColor,
+    image: main ? mapImage(main) : null,
+    variants: p.variants.map((v) => ({ id: v.id, label: L(v.labelAr, v.labelEn), price: v.price === null ? null : Number(v.price), sku: v.sku })),
+    featured: p.featured,
+    sugarFree: p.sugarFree,
+    tastes: p.tasteGroups.map((t) => t.slug),
+    sortOrder: p.sortOrder,
+  };
+}
+
+const mapRecipeCard = (r: { id: string; slug: string; kind: "DRINK" | "DESSERT"; titleAr: string; titleEn: string; summaryAr: string; summaryEn: string; image: string | null; prepMinutes: number | null; servings: number | null; updatedAt: Date }): RecipeCardDTO => ({
+  id: r.id, slug: r.slug, kind: r.kind, title: L(r.titleAr, r.titleEn), summary: L(r.summaryAr, r.summaryEn), image: r.image, prepMinutes: r.prepMinutes, servings: r.servings, updatedAt: r.updatedAt.toISOString(),
+});
+
+// ---------------- Queries ----------------
+
+export const getCategories = cached(
+  () =>
+    safe("categories", [] as CategoryDTO[], async () => {
+      const rows = await db.category.findMany({
+        where: { active: true },
+        orderBy: { sortOrder: "asc" },
+        include: { _count: { select: { products: { where: { active: true } } } } },
+      });
+      return rows.map((c) => ({
+        id: c.id, slug: c.slug, name: L(c.nameAr, c.nameEn), blurb: L(c.blurbAr, c.blurbEn), intro: L(c.introAr, c.introEn),
+        image: c.image, color: c.color, seoTitle: L(c.seoTitleAr, c.seoTitleEn), seoDesc: L(c.seoDescAr, c.seoDescEn), count: c._count.products,
+      }));
+    }),
+  "categories",
+);
+
+export const getTasteGroups = cached(
+  () =>
+    safe("tastes", [] as TasteDTO[], async () =>
+      (await db.tasteGroup.findMany({ orderBy: { sortOrder: "asc" } })).map((t) => ({ slug: t.slug, name: L(t.nameAr, t.nameEn) })),
+    ),
+  "tastes",
+);
+
+export const getProducts = cached(
+  () =>
+    safe("products", [] as ProductCardDTO[], async () => {
+      const rows = await db.product.findMany({
+        where: { active: true, category: { active: true } },
+        include: productInclude,
+        orderBy: [{ category: { sortOrder: "asc" } }, { sortOrder: "asc" }],
+      });
+      return rows.map(mapCard);
+    }),
+  "products",
+);
+
+export const getProduct = cached(
+  (line: string, slug: string) =>
+    safe("product", null as ProductDTO | null, async () => {
+      const p = await db.product.findFirst({
+        where: { slug, active: true, category: { slug: line, active: true } },
+        include: {
+          ...productInclude,
+          pairsWith: { where: { active: true }, include: productInclude, orderBy: { sortOrder: "asc" } },
+          ingredients: { include: { recipe: true } },
+        },
+      });
+      if (!p) return null;
+      const recipes = new Map<string, RecipeCardDTO>();
+      for (const ing of p.ingredients) if (ing.recipe.published) recipes.set(ing.recipe.id, mapRecipeCard(ing.recipe));
+      return {
+        ...mapCard(p),
+        description: L(p.descriptionAr, p.descriptionEn),
+        bestUsedIn: L(p.bestUsedInAr, p.bestUsedInEn),
+        amazonUrl: p.amazonUrl,
+        seoTitle: L(p.seoTitleAr, p.seoTitleEn),
+        seoDesc: L(p.seoDescAr, p.seoDescEn),
+        images: p.images.map(mapImage),
+        pairsWith: p.pairsWith.map(mapCard),
+        recipes: [...recipes.values()],
+        updatedAt: p.updatedAt.toISOString(),
+      };
+    }),
+  "product",
+);
+
+export const getRecipes = cached(
+  () =>
+    safe("recipes", [] as RecipeCardDTO[], async () =>
+      (await db.recipe.findMany({ where: { published: true }, orderBy: { createdAt: "desc" } })).map(mapRecipeCard),
+    ),
+  "recipes",
+);
+
+export const getRecipe = cached(
+  (slug: string) =>
+    safe("recipe", null as RecipeDTO | null, async () => {
+      const r = await db.recipe.findFirst({
+        where: { slug, published: true },
+        include: { ingredients: { orderBy: { sortOrder: "asc" }, include: { product: { include: productInclude } } } },
+      });
+      if (!r) return null;
+      return {
+        ...mapRecipeCard(r),
+        steps: L(r.stepsAr, r.stepsEn),
+        notes: L(r.notesAr, r.notesEn),
+        ingredients: r.ingredients.map((i) => ({
+          text: L(i.textAr, i.textEn),
+          product: i.product && i.product.active ? mapCard(i.product) : null,
+        })),
+      };
+    }),
+  "recipe",
+);
+
+export type HomeData = Awaited<ReturnType<typeof loadHome>>;
+async function loadHome() {
+  const [sections, slides, valueCards, bundleTiers, videos, socialImages, reviews] = await Promise.all([
+    db.homeSection.findMany({ orderBy: { sortOrder: "asc" } }),
+    db.heroSlide.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } }),
+    db.valueCard.findMany({ orderBy: { sortOrder: "asc" } }),
+    db.bundleTier.findMany({ orderBy: { minItems: "asc" } }),
+    db.video.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } }),
+    db.socialImage.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } }),
+    db.review.findMany({ where: { approved: true }, orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }] }),
+  ]);
+  return {
+    sections: sections.map((s) => ({ key: s.key, enabled: s.enabled })),
+    slides: slides.map((s) => ({
+      id: s.id, image: s.image, title: L(s.titleAr, s.titleEn), subtitle: L(s.subtitleAr, s.subtitleEn),
+      buttonText: L(s.buttonTextAr, s.buttonTextEn), buttonHref: s.buttonHref, animated: s.animated, bgColor: s.bgColor,
+    })),
+    valueCards: valueCards.map((v) => ({ id: v.id, icon: v.icon, title: L(v.titleAr, v.titleEn), text: L(v.textAr, v.textEn) })),
+    bundleTiers: bundleTiers.map((b) => ({ id: b.id, minItems: b.minItems, percentOff: b.percentOff, label: L(b.labelAr, b.labelEn) })),
+    videos: videos.map((v) => ({ id: v.id, title: L(v.titleAr, v.titleEn), url: v.url, poster: v.poster })),
+    socialImages: socialImages.map((s) => ({ id: s.id, url: s.url, link: s.link, alt: s.alt })),
+    reviews: reviews.map((r) => ({ id: r.id, name: r.name, subtitle: r.subtitle, text: r.text, locale: r.locale, rating: r.rating, photo: r.photo })),
+  };
+}
+const emptyHome: HomeData = { sections: [], slides: [], valueCards: [], bundleTiers: [], videos: [], socialImages: [], reviews: [] };
+export const getHomeData = cached(() => safe("home", emptyHome, loadHome), "home");
+
+export const getFaq = cached(
+  () =>
+    safe("faq", [] as { id: string; q: Localized; a: Localized }[], async () =>
+      (await db.faqItem.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } })).map((f) => ({ id: f.id, q: L(f.questionAr, f.questionEn), a: L(f.answerAr, f.answerEn) })),
+    ),
+  "faq",
+);
+
+export const getPage = cached(
+  (slug: string) =>
+    safe("page", null as null | { slug: string; title: Localized; body: Localized; isDraft: boolean; seoDesc: Localized; updatedAt: string }, async () => {
+      const p = await db.page.findUnique({ where: { slug } });
+      return p ? { slug: p.slug, title: L(p.titleAr, p.titleEn), body: L(p.bodyAr, p.bodyEn), isDraft: p.isDraft, seoDesc: L(p.seoDescAr, p.seoDescEn), updatedAt: p.updatedAt.toISOString() } : null;
+    }),
+  "page",
+);
+
+/** Home section keys in default order (admin can toggle & reorder). */
+export const HOME_SECTIONS = [
+  "hero", "lines", "marquee", "bestSellers", "kit", "why", "video", "recipes", "wholesale", "reviews", "social", "newsletter",
+] as const;
+export type HomeSectionKey = (typeof HOME_SECTIONS)[number];
