@@ -51,38 +51,43 @@ def product_page(i, p):
     n = i + 3
     uses = "".join(f"<li>{e(u)}</li>" for u in p["uses"])
     return f"""
-<section class="page product" style="--accent:{p['accent']}">
-  <div class="photo"><img src="img/{p['id']}-studio.jpg" alt="Adurio {e(p['name'])} syrup"></div>
-  <img class="plogo" src="img/logo.png" alt="Adurio">
-  <figure class="neck"><img src="img/{p['id']}-neck.jpg" alt="Neck label detail"><figcaption>Neck detail</figcaption></figure>
-  <div class="pinfo">
-    <div class="colA">
+<section class="page product" style="--accent:{p['accent']};--glow:{p['glow']}">
+  <div class="stripe"><i></i><i></i></div>
+  <div class="ptop">
+    <div>
       <div class="kicker">Syrup · Sugarcane Infusion</div>
       <h2>{e(p['name'])}</h2>
       <div class="ar" dir="rtl">شراب {e(p['ar'])}</div>
-      <p class="tag">{e(p['tag'])}</p>
-      <p class="desc">{e(p['desc'])}</p>
-      <h4>Perfect for</h4>
-      <ul class="uses">{uses}</ul>
     </div>
-    <div class="colB">
-      <table class="spec">
-        <tr><th>Size</th><td>1 Liter · 33.814 fl oz</td></tr>
-        <tr><th>Dosage</th><td>1 part syrup : 8 parts</td></tr>
-        <tr><th>Per 15 ml</th><td>39 kcal · 9.5 g sugars · 0 g fat</td></tr>
-        <tr><th>Shelf life</th><td>18 months, cool &amp; dry place</td></tr>
-        <tr><th>Origin</th><td>Made in Egypt · Italian taste</td></tr>
-      </table>
-      <h4>Ingredients</h4>
-      <p class="ing">{e(p['ing'])}</p>
-    </div>
+    <img class="minilogo" src="img/logo.png" alt="Adurio">
+  </div>
+  <div class="stage"><img src="img/{p['id']}-front.png" alt="Adurio {e(p['name'])} syrup 1 L"></div>
+  <div class="info">
+    <p class="tag">{e(p['tag'])}</p>
+    <p class="desc">{e(p['desc'])}</p>
+    <h4>Perfect for</h4>
+    <ul class="uses">{uses}</ul>
+    <table class="spec">
+      <tr><th>Size</th><td>1 Liter · 33.814 fl oz</td></tr>
+      <tr><th>Dosage</th><td>1 part syrup : 8 parts</td></tr>
+      <tr><th>Per 15 ml</th><td>39 kcal · 9.5 g sugars · 0 g fat</td></tr>
+      <tr><th>Shelf life</th><td>18 months, cool &amp; dry place</td></tr>
+      <tr><th>Origin</th><td>Made in Egypt · Italian taste</td></tr>
+    </table>
+    <h4>Ingredients</h4>
+    <p class="ing">{e(p['ing'])}</p>
+  </div>
+  <div class="views">
+    <figure><div><img src="img/{p['id']}-ingredients.png" alt=""></div><figcaption>Ingredients side</figcaption></figure>
+    <figure><div><img src="img/{p['id']}-nutrition.png" alt=""></div><figcaption>Nutrition side</figcaption></figure>
+    <figure class="nk"><div><img src="img/{p['id']}-neck.png" alt=""></div><figcaption>Neck label &amp; cap</figcaption></figure>
   </div>
   {footer(n)}
 </section>"""
 
 
 grid = "".join(
-    f'<div class="cell" style="--accent:{p["accent"]}"><img src="img/{p["id"]}-studio.jpg" alt=""><b>{e(p["name"])}</b><span dir="rtl">{e(p["ar"])}</span><em>p. {i+3:02d}</em></div>'
+    f'<div class="cell" style="--accent:{p["accent"]}"><img src="img/{p["id"]}-front.png" alt=""><b>{e(p["name"])}</b><span dir="rtl">{e(p["ar"])}</span><em>p. {i+3:02d}</em></div>'
     for i, p in enumerate(P))
 
 doc = f"""<!DOCTYPE html>
@@ -103,11 +108,12 @@ body{{font-family:Outfit,sans-serif;color:#eee;background:#555}}
 .kicker{{font-size:8pt;letter-spacing:.35em;text-transform:uppercase;color:var(--accent,#bbb)}}
 
 /* cover */
-.cover .logo{{position:absolute;top:20mm;left:50%;transform:translateX(-50%);width:112mm}}
-.cover .sub{{position:absolute;top:83mm;width:100%;text-align:center;letter-spacing:.5em;font-size:9.5pt;color:#bbb;text-transform:uppercase}}
-.cover .lineup{{position:absolute;top:106mm;left:0;width:210mm;height:126mm;object-fit:cover;object-position:center 60%}}
-.cover h1{{position:absolute;top:247mm;width:100%;text-align:center;font-weight:700;font-size:24pt;letter-spacing:.06em}}
-.cover .h1ar{{position:absolute;top:260mm;width:100%;text-align:center;font-size:12pt;color:#bbb}}
+.cover .logo{{position:absolute;top:26mm;left:50%;transform:translateX(-50%);width:112mm}}
+.cover .sub{{position:absolute;top:90mm;width:100%;text-align:center;letter-spacing:.5em;font-size:9.5pt;color:#bbb;text-transform:uppercase}}
+.cover{{background:radial-gradient(ellipse 75% 30% at 50% 58%,#2a2a2f 0%,#0b0b0c 75%)}}
+.cover .lineup{{position:absolute;top:122mm;left:14mm;width:182mm;height:auto;filter:drop-shadow(0 5mm 6mm #000a)}}
+.cover h1{{position:absolute;top:244mm;width:100%;text-align:center;font-weight:700;font-size:24pt;letter-spacing:.06em}}
+.cover .h1ar{{position:absolute;top:257mm;width:100%;text-align:center;font-size:12pt;color:#bbb}}
 .cover .facts{{position:absolute;bottom:9mm;width:100%;text-align:center;font-size:7.5pt;letter-spacing:.3em;color:#888;text-transform:uppercase}}
 .cover .flag{{position:absolute;top:232mm;left:0;width:210mm;height:1.6mm}}
 
@@ -121,8 +127,8 @@ body{{font-family:Outfit,sans-serif;color:#eee;background:#555}}
 .stat span{{font-size:8.5pt;color:#999;line-height:1.35;display:block;margin-top:1.5mm}}
 .intro h3{{font-size:10pt;letter-spacing:.3em;text-transform:uppercase;color:#999;margin:4mm 0 4mm}}
 .grid{{display:grid;grid-template-columns:repeat(7,1fr);gap:2.5mm}}
-.cell{{background:#121215;border-radius:2.5mm;overflow:hidden;text-align:center;padding-bottom:3mm}}
-.cell img{{width:100%;height:46mm;object-fit:cover;object-position:39% 30%}}
+.cell{{background:radial-gradient(ellipse 80% 60% at 50% 40%,#202024,#111113);border-radius:2.5mm;overflow:hidden;text-align:center;padding-bottom:3mm;border-top:.8mm solid var(--accent)}}
+.cell img{{height:46mm;width:auto;max-width:100%;object-fit:contain;margin-top:3mm;filter:drop-shadow(0 2mm 2mm #0008)}}
 .cell b{{display:block;font-size:8.5pt;margin-top:2mm}}
 .cell span{{display:block;font-size:7.5pt;color:#aaa}}
 .cell em{{display:block;font-style:normal;font-size:7pt;color:var(--accent);margin-top:1mm;letter-spacing:.1em}}
@@ -130,26 +136,30 @@ body{{font-family:Outfit,sans-serif;color:#eee;background:#555}}
 .usage b{{color:#fff}}
 
 /* product */
-.photo{{position:absolute;top:0;left:0;width:210mm;height:162mm;overflow:hidden}}
-.photo img{{width:100%;height:100%;object-fit:cover;object-position:center 25%}}
-.photo::after{{content:'';position:absolute;left:0;right:0;bottom:0;height:1.8mm;background:var(--accent)}}
-.plogo{{position:absolute;top:9mm;left:12mm;width:34mm;filter:invert(1) brightness(.12)}}
-.neck{{position:absolute;top:118mm;right:12mm;width:46mm;text-align:center}}
-.neck img{{width:46mm;height:46mm;border-radius:50%;object-fit:cover;border:1.4mm solid #0b0b0c;box-shadow:0 0 0 .5mm var(--accent)}}
-.neck figcaption{{font-size:6.5pt;letter-spacing:.3em;text-transform:uppercase;color:#888;margin-top:1.5mm}}
-.pinfo{{position:absolute;top:168mm;left:16mm;right:16mm;display:grid;grid-template-columns:1fr 70mm;gap:9mm}}
-.pinfo h2{{font-family:'Bitstream Charter',Charter,Georgia,serif;font-weight:700;font-size:32pt;color:var(--accent);text-transform:uppercase;line-height:1.05;margin-top:2mm}}
-.pinfo .ar{{font-size:12pt;color:#ccc;text-align:left;margin-top:.5mm}}
-.tag{{font-size:12pt;font-weight:600;line-height:1.3;color:#fff;margin-top:4mm}}
-.desc{{font-size:9pt;line-height:1.55;color:#c4c4c4;margin:2.5mm 0 1mm}}
-.pinfo h4{{font-size:7.5pt;letter-spacing:.3em;text-transform:uppercase;color:var(--accent);margin:4mm 0 2mm}}
+.product{{background:radial-gradient(ellipse 55% 42% at 30% 46%,var(--glow) 0%,#0b0b0c 72%)}}
+.stripe{{position:absolute;top:0;left:0;right:0}}.stripe i{{display:block;height:1.6mm;background:#fff}}.stripe i+i{{height:2.4mm;background:var(--accent);margin-top:1mm}}
+.ptop{{display:flex;justify-content:space-between;align-items:flex-start;padding:14mm 16mm 0}}
+.ptop h2{{font-family:'Bitstream Charter',Charter,Georgia,serif;font-weight:700;font-size:38pt;color:var(--accent);text-transform:uppercase;line-height:1.05;margin-top:2mm}}
+.ptop .ar{{font-size:13pt;color:#ccc;text-align:left;margin-top:1mm}}
+.minilogo{{width:40mm}}
+.stage{{position:absolute;left:12mm;top:52mm;width:82mm;height:150mm;display:flex;justify-content:center;align-items:flex-end}}
+.stage img{{height:100%;width:auto;filter:drop-shadow(0 6mm 6mm #0009)}}
+.info{{position:absolute;left:100mm;right:16mm;top:56mm}}
+.tag{{font-size:12.5pt;font-weight:600;line-height:1.3;color:#fff}}
+.desc{{font-size:9.2pt;line-height:1.55;color:#c4c4c4;margin:3mm 0 1mm}}
+.info h4{{font-size:7.5pt;letter-spacing:.3em;text-transform:uppercase;color:var(--accent);margin:4.5mm 0 2mm}}
 .uses{{list-style:none;display:flex;flex-wrap:wrap;gap:1.5mm}}
 .uses li{{font-size:8pt;padding:1mm 3mm;border:1px solid var(--accent);border-radius:10mm;color:#eee}}
-.colB{{padding-top:22mm}}
-.spec{{width:100%;border-collapse:collapse;font-size:8.3pt}}
-.spec th{{text-align:left;font-weight:500;color:#888;padding:1.6mm 0;width:20mm;border-bottom:1px solid #2a2a2e;vertical-align:top}}
+.spec{{width:100%;border-collapse:collapse;margin-top:5mm;font-size:8.4pt}}
+.spec th{{text-align:left;font-weight:500;color:#888;padding:1.6mm 0;width:22mm;border-bottom:1px solid #2a2a2e}}
 .spec td{{padding:1.6mm 0;border-bottom:1px solid #2a2a2e;color:#e6e6e6}}
-.ing{{font-size:7.8pt;line-height:1.5;color:#aaa}}
+.ing{{font-size:8pt;line-height:1.5;color:#aaa}}
+.views{{position:absolute;left:16mm;right:16mm;top:210mm;height:68mm;display:grid;grid-template-columns:1fr 1fr 1fr;gap:5mm}}
+.views figure{{background:linear-gradient(#141417,#0f0f11);border:1px solid #232327;border-top:.8mm solid var(--accent);border-radius:3mm;display:flex;flex-direction:column;align-items:center;padding:3mm 0 2.5mm}}
+.views figure div{{height:57mm;display:flex;align-items:flex-end;justify-content:center;width:100%}}
+.views img{{max-height:57mm;max-width:90%;filter:drop-shadow(0 3mm 3mm #0008)}}
+.views .nk img{{max-height:57mm;max-width:100%}}
+.views figcaption{{font-size:6.8pt;letter-spacing:.28em;text-transform:uppercase;color:#999;margin-top:2mm}}
 
 /* back */
 .back{{background:radial-gradient(ellipse 70% 50% at 50% 45%,#232327 0%,#0b0b0c 75%);text-align:center}}
@@ -167,7 +177,7 @@ body{{font-family:Outfit,sans-serif;color:#eee;background:#555}}
 <section class="page cover">
   <img class="logo" src="img/logo.png" alt="Adurio">
   <div class="sub">The Real Italian Taste</div>
-  <img class="lineup" src="img/lineup.jpg" alt="Adurio syrup range">
+  <img class="lineup" src="img/lineup.png" alt="Adurio syrup range">
   <div class="flag"><i></i><i></i><i></i></div>
   <h1 class="serif">SYRUP COLLECTION</h1>
   <div class="h1ar" dir="rtl">مجموعة الشربات المركزة</div>

@@ -15,7 +15,7 @@ const types = { '.html':'text/html', '.js':'text/javascript', '.png':'image/png'
     p.on('pageerror', e => console.log(name, 'ERR', e.message));
     await p.goto('http://mock.local/index.html?' + qs);
     await p.waitForFunction(() => window.__ready, null, { timeout: 180000 });
-    await p.screenshot({ path: `out/${name}.png`, timeout: 180000 });
+    await p.screenshot({ path: `out/${name}.png`, timeout: 180000, omitBackground: qs.includes('bg=none') });
     await p.close();
   }
   await b.close();

@@ -26,6 +26,7 @@ const q = new URLSearchParams(location.search);
 const sceneMode = q.get('scene') || 'single';
 const rotDeg = parseFloat(q.get('rot') || '0');
 const interactive = q.has('orbit');
+const cutout = q.get('bg') === 'none';
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -55,15 +56,15 @@ function tex(url) {
 }
 // flavour -> label artwork + syrup colour
 const FLAVORS = {
-  // liquid = syrup tint (deep, translucent like real bar syrups), dist = how quickly light is absorbed (mm)
+  // liquid = syrup hue, dist = absorption distance in mm (smaller = darker syrup)
   // studio = seamless backdrop colour for catalog shots, drink = colour of the mixed drink in the glass
-  bubblegum:  { liquid: 0xe0409a, dist: 42,  accent: 0xe5137a, studio: 0xd9709f, drink: 0xf06a9e },
-  chocolate:  { liquid: 0x4a1f08, dist: 12,  accent: 0x6b3d24, studio: 0x9a6a52, drink: 0x7a4a30 },
-  mango:      { liquid: 0xe87d00, dist: 55, accent: 0xf2a51a, studio: 0xe9a548, drink: 0xf4a640 },
-  strawberry: { liquid: 0xa8000e, dist: 30,  accent: 0xe53b30, studio: 0xd65a50, drink: 0xe8414a },
-  kiwi:       { liquid: 0x3f7a08, dist: 34,  accent: 0x86ad3f, studio: 0x93b264, drink: 0x8cc63f },
-  coconut:    { liquid: 0xe8dcc4, dist: 60, accent: 0x2d9bd8, studio: 0x86b9d6, drink: 0xf4efe6, milky: true },
-  pineapple:  { liquid: 0xe8c000, dist: 60, accent: 0x1f7a3a, studio: 0xe3c04f, drink: 0xf3cf55 },
+  bubblegum:  { liquid: 0xd81d74, dist: 60,  accent: 0xe5137a, studio: 0xd9709f, drink: 0xf06a9e },
+  chocolate:  { liquid: 0x5a2a10, dist: 18,  accent: 0x6b3d24, studio: 0x9a6a52, drink: 0x7a4a30 },
+  mango:      { liquid: 0xf07a00, dist: 85, accent: 0xf2a51a, studio: 0xe9a548, drink: 0xf4a640 },
+  strawberry: { liquid: 0xc0101c, dist: 45,  accent: 0xe53b30, studio: 0xd65a50, drink: 0xe8414a },
+  kiwi:       { liquid: 0x4f8f12, dist: 50,  accent: 0x86ad3f, studio: 0x93b264, drink: 0x8cc63f },
+  coconut:    { liquid: 0xdcd2c0, dist: 60, accent: 0x2d9bd8, studio: 0x86b9d6, drink: 0xf4efe6, milky: true },
+  pineapple:  { liquid: 0xe8a600, dist: 60, accent: 0x1f7a3a, studio: 0xe3c04f, drink: 0xf3cf55 },
 };
 const flavor = FLAVORS[q.get('flavor')] ? q.get('flavor') : 'bubblegum';
 const lineup = (q.get('flavors') || '').split(',').filter(f => FLAVORS[f]);
@@ -116,7 +117,7 @@ function makeBottle(fl = flavor) {
     new THREE.LatheGeometry(bottleProfile(0), 128),
     new THREE.MeshPhysicalMaterial({
       // glass is a thin transparent shell (not transmissive) so the transmissive syrup inside stays visible
-      color: 0xffffff, metalness: 0, roughness: 0.06, transparent: true, opacity: 0.16, depthWrite: false,
+      color: 0xffffff, metalness: 0, roughness: 0.06, transparent: true, opacity: 0.05, depthWrite: false,
       specularIntensity: 0.6, envMapIntensity: 0.6, side: THREE.DoubleSide,
     })
   );
@@ -130,14 +131,22 @@ function makeBottle(fl = flavor) {
   const liquid = new THREE.Mesh(
     new THREE.LatheGeometry(liqProfile, 96),
     new THREE.MeshPhysicalMaterial({
-      color: FLAVORS[fl].milky ? liq : 0xffffff, roughness: FLAVORS[fl].milky ? 0.35 : 0.05,
+      // hue comes from colour; neutral absorption only darkens (deeper in the middle) so the hue stays true
+      color: liq, roughness: FLAVORS[fl].milky ? 0.35 : 0.05,
       transmission: FLAVORS[fl].milky ? 0.35 : 1, thickness: 80,
-      attenuationColor: liq, attenuationDistance: FLAVORS[fl].dist, ior: 1.38,
+      attenuationColor: 0x9c9c9c, attenuationDistance: FLAVORS[fl].dist, ior: 1.12,
       specularIntensity: 0.3, envMapIntensity: 0.3,
     })
   );
+  // real liquid in a round bottle: light travels through more syrup in the middle than at the edges
+  liquid.material.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace('material.thickness = thickness;',
+      'material.thickness = thickness * (0.08 + 0.92 * pow(max(dot(normalize(normal), normalize(vViewPosition)), 0.0), 1.6));');
+  };
+  liquid.material.customProgramCacheKey = () => 'liquid-thickness';
   liquid.renderOrder = 1;
   g.add(liquid);
+  if (!studio && !q.has('nobl')) g.add(makeBacklight());
 
   // body label: full wrap, centre of artwork faces +Z
   const labelH = (2 * Math.PI * R) / (2576 / 1416);
@@ -191,6 +200,26 @@ function makeBottle(fl = flavor) {
   return g;
 }
 
+// backlight card: a softly lit card behind the bottle, seen only through the syrup (like a studio packshot),
+// never drawn directly, so the background stays clean / transparent
+let backlightTex;
+function makeBacklight() {
+  // a ring around the bottle (only its far side is drawn), so it sits behind the bottle from any angle
+  if (!backlightTex) {
+    const c = document.createElement('canvas'); c.width = 4; c.height = 512;
+    const x = c.getContext('2d');
+    const gr = x.createLinearGradient(0, 0, 0, 512);
+    gr.addColorStop(0, '#202020'); gr.addColorStop(0.3, '#d0d0d0'); gr.addColorStop(0.55, '#ffffff'); gr.addColorStop(0.85, '#d0d0d0'); gr.addColorStop(1, '#303030');
+    x.fillStyle = gr; x.fillRect(0, 0, 4, 512);
+    backlightTex = new THREE.CanvasTexture(c); backlightTex.colorSpace = THREE.SRGBColorSpace;
+  }
+  const mat = new THREE.MeshBasicMaterial({ map: backlightTex, color: new THREE.Color(2.2, 2.2, 2.2), toneMapped: false, depthWrite: false, side: THREE.BackSide });
+  const ring = new THREE.Mesh(new THREE.CylinderGeometry(150, 150, 380, 64, 1, true), mat);
+  ring.position.y = 160;
+  ring.onBeforeRender = (r) => { mat.colorWrite = r.getRenderTarget() !== null; };
+  return ring;
+}
+
 // soft contact shadow
 function shadowTexture() {
   const c = document.createElement('canvas'); c.width = c.height = 256;
@@ -220,7 +249,8 @@ function floorTexture() {
 const floor = new THREE.Mesh(new THREE.CircleGeometry(900, 64),
   new THREE.MeshBasicMaterial({ map: floorTexture(), transparent: true, depthWrite: false }));
 floor.rotation.x = -Math.PI / 2; floor.renderOrder = -1;
-if (!studio) scene.add(floor);
+if (!studio && !cutout) scene.add(floor);
+if (cutout) { document.body.style.background = 'transparent'; document.documentElement.style.background = 'transparent'; }
 
 // ---- studio set for catalog photography: seamless sweep, podiums, drink ----
 function sweepGeometry(width, front, back, radius, height) {
@@ -365,9 +395,14 @@ if (sceneMode === 'hero') {
   camera.position.set(0, 210, 1080);
   target.set(0, 148, -70);
 } else {
-  const b = makeBottle(); b.rotation.y = THREE.MathUtils.degToRad(rotDeg); scene.add(b); addShadow(0, 0);
-  camera.position.set(0, 190, 900);
-  target.set(0, 152, 0);
+  const b = makeBottle(); b.rotation.y = THREE.MathUtils.degToRad(rotDeg); scene.add(b);
+  if (shot === 'neck') {          // close-up of cap and neck label
+    camera.fov = 20; camera.updateProjectionMatrix();
+    camera.position.set(30, 300, 255); target.set(0, 282, 0);
+  } else {
+    addShadow(0, 0);
+    camera.position.set(0, 190, 900); target.set(0, 152, 0);
+  }
 }
 camera.lookAt(target);
 

@@ -16,11 +16,12 @@ body{font-family:Outfit,sans-serif;color:#eee;background:#555}
 .kicker{font-size:8pt;letter-spacing:.35em;text-transform:uppercase;color:var(--accent,#bbb)}
 
 /* cover */
-.cover .logo{position:absolute;top:20mm;left:50%;transform:translateX(-50%);width:112mm}
-.cover .sub{position:absolute;top:83mm;width:100%;text-align:center;letter-spacing:.5em;font-size:9.5pt;color:#bbb;text-transform:uppercase}
-.cover .lineup{position:absolute;top:106mm;left:0;width:210mm;height:126mm;object-fit:cover;object-position:center 60%}
-.cover h1{position:absolute;top:247mm;width:100%;text-align:center;font-weight:700;font-size:24pt;letter-spacing:.06em}
-.cover .h1ar{position:absolute;top:260mm;width:100%;text-align:center;font-size:12pt;color:#bbb}
+.cover .logo{position:absolute;top:26mm;left:50%;transform:translateX(-50%);width:112mm}
+.cover .sub{position:absolute;top:90mm;width:100%;text-align:center;letter-spacing:.5em;font-size:9.5pt;color:#bbb;text-transform:uppercase}
+.cover{background:radial-gradient(ellipse 75% 30% at 50% 58%,#2a2a2f 0%,#0b0b0c 75%)}
+.cover .lineup{position:absolute;top:122mm;left:14mm;width:182mm;height:auto;filter:drop-shadow(0 5mm 6mm #000a)}
+.cover h1{position:absolute;top:244mm;width:100%;text-align:center;font-weight:700;font-size:24pt;letter-spacing:.06em}
+.cover .h1ar{position:absolute;top:257mm;width:100%;text-align:center;font-size:12pt;color:#bbb}
 .cover .facts{position:absolute;bottom:9mm;width:100%;text-align:center;font-size:7.5pt;letter-spacing:.3em;color:#888;text-transform:uppercase}
 .cover .flag{position:absolute;top:232mm;left:0;width:210mm;height:1.6mm}
 
@@ -34,8 +35,8 @@ body{font-family:Outfit,sans-serif;color:#eee;background:#555}
 .stat span{font-size:8.5pt;color:#999;line-height:1.35;display:block;margin-top:1.5mm}
 .intro h3{font-size:10pt;letter-spacing:.3em;text-transform:uppercase;color:#999;margin:4mm 0 4mm}
 .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2.5mm}
-.cell{background:#121215;border-radius:2.5mm;overflow:hidden;text-align:center;padding-bottom:3mm}
-.cell img{width:100%;height:46mm;object-fit:cover;object-position:39% 30%}
+.cell{background:radial-gradient(ellipse 80% 60% at 50% 40%,#202024,#111113);border-radius:2.5mm;overflow:hidden;text-align:center;padding-bottom:3mm;border-top:.8mm solid var(--accent)}
+.cell img{height:46mm;width:auto;max-width:100%;object-fit:contain;margin-top:3mm;filter:drop-shadow(0 2mm 2mm #0008)}
 .cell b{display:block;font-size:8.5pt;margin-top:2mm}
 .cell span{display:block;font-size:7.5pt;color:#aaa}
 .cell em{display:block;font-style:normal;font-size:7pt;color:var(--accent);margin-top:1mm;letter-spacing:.1em}
@@ -43,26 +44,30 @@ body{font-family:Outfit,sans-serif;color:#eee;background:#555}
 .usage b{color:#fff}
 
 /* product */
-.photo{position:absolute;top:0;left:0;width:210mm;height:162mm;overflow:hidden}
-.photo img{width:100%;height:100%;object-fit:cover;object-position:center 25%}
-.photo::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1.8mm;background:var(--accent)}
-.plogo{position:absolute;top:9mm;left:12mm;width:34mm;filter:invert(1) brightness(.12)}
-.neck{position:absolute;top:118mm;right:12mm;width:46mm;text-align:center}
-.neck img{width:46mm;height:46mm;border-radius:50%;object-fit:cover;border:1.4mm solid #0b0b0c;box-shadow:0 0 0 .5mm var(--accent)}
-.neck figcaption{font-size:6.5pt;letter-spacing:.3em;text-transform:uppercase;color:#888;margin-top:1.5mm}
-.pinfo{position:absolute;top:168mm;left:16mm;right:16mm;display:grid;grid-template-columns:1fr 70mm;gap:9mm}
-.pinfo h2{font-family:'Bitstream Charter',Charter,Georgia,serif;font-weight:700;font-size:32pt;color:var(--accent);text-transform:uppercase;line-height:1.05;margin-top:2mm}
-.pinfo .ar{font-size:12pt;color:#ccc;text-align:left;margin-top:.5mm}
-.tag{font-size:12pt;font-weight:600;line-height:1.3;color:#fff;margin-top:4mm}
-.desc{font-size:9pt;line-height:1.55;color:#c4c4c4;margin:2.5mm 0 1mm}
-.pinfo h4{font-size:7.5pt;letter-spacing:.3em;text-transform:uppercase;color:var(--accent);margin:4mm 0 2mm}
+.product{background:radial-gradient(ellipse 55% 42% at 30% 46%,var(--glow) 0%,#0b0b0c 72%)}
+.stripe{position:absolute;top:0;left:0;right:0}.stripe i{display:block;height:1.6mm;background:#fff}.stripe i+i{height:2.4mm;background:var(--accent);margin-top:1mm}
+.ptop{display:flex;justify-content:space-between;align-items:flex-start;padding:14mm 16mm 0}
+.ptop h2{font-family:'Bitstream Charter',Charter,Georgia,serif;font-weight:700;font-size:38pt;color:var(--accent);text-transform:uppercase;line-height:1.05;margin-top:2mm}
+.ptop .ar{font-size:13pt;color:#ccc;text-align:left;margin-top:1mm}
+.minilogo{width:40mm}
+.stage{position:absolute;left:12mm;top:52mm;width:82mm;height:150mm;display:flex;justify-content:center;align-items:flex-end}
+.stage img{height:100%;width:auto;filter:drop-shadow(0 6mm 6mm #0009)}
+.info{position:absolute;left:100mm;right:16mm;top:56mm}
+.tag{font-size:12.5pt;font-weight:600;line-height:1.3;color:#fff}
+.desc{font-size:9.2pt;line-height:1.55;color:#c4c4c4;margin:3mm 0 1mm}
+.info h4{font-size:7.5pt;letter-spacing:.3em;text-transform:uppercase;color:var(--accent);margin:4.5mm 0 2mm}
 .uses{list-style:none;display:flex;flex-wrap:wrap;gap:1.5mm}
 .uses li{font-size:8pt;padding:1mm 3mm;border:1px solid var(--accent);border-radius:10mm;color:#eee}
-.colB{padding-top:22mm}
-.spec{width:100%;border-collapse:collapse;font-size:8.3pt}
-.spec th{text-align:left;font-weight:500;color:#888;padding:1.6mm 0;width:20mm;border-bottom:1px solid #2a2a2e;vertical-align:top}
+.spec{width:100%;border-collapse:collapse;margin-top:5mm;font-size:8.4pt}
+.spec th{text-align:left;font-weight:500;color:#888;padding:1.6mm 0;width:22mm;border-bottom:1px solid #2a2a2e}
 .spec td{padding:1.6mm 0;border-bottom:1px solid #2a2a2e;color:#e6e6e6}
-.ing{font-size:7.8pt;line-height:1.5;color:#aaa}
+.ing{font-size:8pt;line-height:1.5;color:#aaa}
+.views{position:absolute;left:16mm;right:16mm;top:210mm;height:68mm;display:grid;grid-template-columns:1fr 1fr 1fr;gap:5mm}
+.views figure{background:linear-gradient(#141417,#0f0f11);border:1px solid #232327;border-top:.8mm solid var(--accent);border-radius:3mm;display:flex;flex-direction:column;align-items:center;padding:3mm 0 2.5mm}
+.views figure div{height:57mm;display:flex;align-items:flex-end;justify-content:center;width:100%}
+.views img{max-height:57mm;max-width:90%;filter:drop-shadow(0 3mm 3mm #0008)}
+.views .nk img{max-height:57mm;max-width:100%}
+.views figcaption{font-size:6.8pt;letter-spacing:.28em;text-transform:uppercase;color:#999;margin-top:2mm}
 
 /* back */
 .back{background:radial-gradient(ellipse 70% 50% at 50% 45%,#232327 0%,#0b0b0c 75%);text-align:center}
@@ -80,7 +85,7 @@ body{font-family:Outfit,sans-serif;color:#eee;background:#555}
 <section class="page cover">
   <img class="logo" src="img/logo.png" alt="Adurio">
   <div class="sub">The Real Italian Taste</div>
-  <img class="lineup" src="img/lineup.jpg" alt="Adurio syrup range">
+  <img class="lineup" src="img/lineup.png" alt="Adurio syrup range">
   <div class="flag"><i></i><i></i><i></i></div>
   <h1 class="serif">SYRUP COLLECTION</h1>
   <div class="h1ar" dir="rtl">مجموعة الشربات المركزة</div>
@@ -98,7 +103,7 @@ body{font-family:Outfit,sans-serif;color:#eee;background:#555}
     <div class="stat"><b>18</b><span>Months shelf life<br>from production</span></div>
   </div>
   <h3>Range</h3>
-  <div class="grid"><div class="cell" style="--accent:#a8714f"><img src="img/chocolate-studio.jpg" alt=""><b>Chocolate</b><span dir="rtl">شيكولاتة</span><em>p. 03</em></div><div class="cell" style="--accent:#f5a623"><img src="img/mango-studio.jpg" alt=""><b>Mango</b><span dir="rtl">مانجو</span><em>p. 04</em></div><div class="cell" style="--accent:#ef3b36"><img src="img/strawberry-studio.jpg" alt=""><b>Strawberry</b><span dir="rtl">فراولة</span><em>p. 05</em></div><div class="cell" style="--accent:#ec1f86"><img src="img/bubblegum-studio.jpg" alt=""><b>Bubble Gum</b><span dir="rtl">علكة</span><em>p. 06</em></div><div class="cell" style="--accent:#8dbb45"><img src="img/kiwi-studio.jpg" alt=""><b>Kiwi</b><span dir="rtl">كيوي</span><em>p. 07</em></div><div class="cell" style="--accent:#3aa6e0"><img src="img/coconut-studio.jpg" alt=""><b>Coconut</b><span dir="rtl">جوز الهند</span><em>p. 08</em></div><div class="cell" style="--accent:#2f9a55"><img src="img/pineapple-studio.jpg" alt=""><b>Pineapple</b><span dir="rtl">أناناس</span><em>p. 09</em></div></div>
+  <div class="grid"><div class="cell" style="--accent:#a8714f"><img src="img/chocolate-front.png" alt=""><b>Chocolate</b><span dir="rtl">شيكولاتة</span><em>p. 03</em></div><div class="cell" style="--accent:#f5a623"><img src="img/mango-front.png" alt=""><b>Mango</b><span dir="rtl">مانجو</span><em>p. 04</em></div><div class="cell" style="--accent:#ef3b36"><img src="img/strawberry-front.png" alt=""><b>Strawberry</b><span dir="rtl">فراولة</span><em>p. 05</em></div><div class="cell" style="--accent:#ec1f86"><img src="img/bubblegum-front.png" alt=""><b>Bubble Gum</b><span dir="rtl">علكة</span><em>p. 06</em></div><div class="cell" style="--accent:#8dbb45"><img src="img/kiwi-front.png" alt=""><b>Kiwi</b><span dir="rtl">كيوي</span><em>p. 07</em></div><div class="cell" style="--accent:#3aa6e0"><img src="img/coconut-front.png" alt=""><b>Coconut</b><span dir="rtl">جوز الهند</span><em>p. 08</em></div><div class="cell" style="--accent:#2f9a55"><img src="img/pineapple-front.png" alt=""><b>Pineapple</b><span dir="rtl">أناناس</span><em>p. 09</em></div></div>
   <div class="usage">
     <p><b>How to use.</b> Mix one part syrup with eight parts water, milk, coffee, tea or sparkling water, hot or cold. Adjust to taste for cocktails and desserts.</p>
     <p><b>Storage.</b> Keep in a cool, dry place. Valid for 18 months from the date of production. Nutrition values are per 15 ml serving, based on a 2,000 calorie diet.</p>
@@ -107,199 +112,234 @@ body{font-family:Outfit,sans-serif;color:#eee;background:#555}
 </section>
 
 
-<section class="page product" style="--accent:#a8714f">
-  <div class="photo"><img src="img/chocolate-studio.jpg" alt="Adurio Chocolate syrup"></div>
-  <img class="plogo" src="img/logo.png" alt="Adurio">
-  <figure class="neck"><img src="img/chocolate-neck.jpg" alt="Neck label detail"><figcaption>Neck detail</figcaption></figure>
-  <div class="pinfo">
-    <div class="colA">
+<section class="page product" style="--accent:#a8714f;--glow:#5a3220">
+  <div class="stripe"><i></i><i></i></div>
+  <div class="ptop">
+    <div>
       <div class="kicker">Syrup · Sugarcane Infusion</div>
       <h2>Chocolate</h2>
       <div class="ar" dir="rtl">شراب شيكولاتة</div>
-      <p class="tag">Deep, velvety cocoa for mochas, shakes and desserts.</p>
-      <p class="desc">A rich, rounded chocolate syrup that dissolves instantly into hot or iced drinks. Built for mochas, hot chocolate, frappés and milkshakes, and just as useful drizzled over cakes and puddings.</p>
-      <h4>Perfect for</h4>
-      <ul class="uses"><li>Mocha</li><li>Hot chocolate</li><li>Frappé</li><li>Milkshake</li><li>Desserts</li></ul>
     </div>
-    <div class="colB">
-      <table class="spec">
-        <tr><th>Size</th><td>1 Liter · 33.814 fl oz</td></tr>
-        <tr><th>Dosage</th><td>1 part syrup : 8 parts</td></tr>
-        <tr><th>Per 15 ml</th><td>39 kcal · 9.5 g sugars · 0 g fat</td></tr>
-        <tr><th>Shelf life</th><td>18 months, cool &amp; dry place</td></tr>
-        <tr><th>Origin</th><td>Made in Egypt · Italian taste</td></tr>
-      </table>
-      <h4>Ingredients</h4>
-      <p class="ing">Water, Sugar, Fructose Syrup, Glucose Syrup, Natural Chocolate Flavoring, Caramel (E150d), Citric Acid (E330) and Potassium Sorbate (Preservative).</p>
-    </div>
+    <img class="minilogo" src="img/logo.png" alt="Adurio">
+  </div>
+  <div class="stage"><img src="img/chocolate-front.png" alt="Adurio Chocolate syrup 1 L"></div>
+  <div class="info">
+    <p class="tag">Deep, velvety cocoa for mochas, shakes and desserts.</p>
+    <p class="desc">A rich, rounded chocolate syrup that dissolves instantly into hot or iced drinks. Built for mochas, hot chocolate, frappés and milkshakes, and just as useful drizzled over cakes and puddings.</p>
+    <h4>Perfect for</h4>
+    <ul class="uses"><li>Mocha</li><li>Hot chocolate</li><li>Frappé</li><li>Milkshake</li><li>Desserts</li></ul>
+    <table class="spec">
+      <tr><th>Size</th><td>1 Liter · 33.814 fl oz</td></tr>
+      <tr><th>Dosage</th><td>1 part syrup : 8 parts</td></tr>
+      <tr><th>Per 15 ml</th><td>39 kcal · 9.5 g sugars · 0 g fat</td></tr>
+      <tr><th>Shelf life</th><td>18 months, cool &amp; dry place</td></tr>
+      <tr><th>Origin</th><td>Made in Egypt · Italian taste</td></tr>
+    </table>
+    <h4>Ingredients</h4>
+    <p class="ing">Water, Sugar, Fructose Syrup, Glucose Syrup, Natural Chocolate Flavoring, Caramel (E150d), Citric Acid (E330) and Potassium Sorbate (Preservative).</p>
+  </div>
+  <div class="views">
+    <figure><div><img src="img/chocolate-ingredients.png" alt=""></div><figcaption>Ingredients side</figcaption></figure>
+    <figure><div><img src="img/chocolate-nutrition.png" alt=""></div><figcaption>Nutrition side</figcaption></figure>
+    <figure class="nk"><div><img src="img/chocolate-neck.png" alt=""></div><figcaption>Neck label &amp; cap</figcaption></figure>
   </div>
   <div class="foot"><span>Adurio · Professional Bar Solutions</span><span>03 / 10</span></div>
 </section>
-<section class="page product" style="--accent:#f5a623">
-  <div class="photo"><img src="img/mango-studio.jpg" alt="Adurio Mango syrup"></div>
-  <img class="plogo" src="img/logo.png" alt="Adurio">
-  <figure class="neck"><img src="img/mango-neck.jpg" alt="Neck label detail"><figcaption>Neck detail</figcaption></figure>
-  <div class="pinfo">
-    <div class="colA">
+<section class="page product" style="--accent:#f5a623;--glow:#7a4c06">
+  <div class="stripe"><i></i><i></i></div>
+  <div class="ptop">
+    <div>
       <div class="kicker">Syrup · Sugarcane Infusion</div>
       <h2>Mango</h2>
       <div class="ar" dir="rtl">شراب مانجو</div>
-      <p class="tag">Sun-ripe tropical sweetness in every pour.</p>
-      <p class="desc">Juicy, ripe mango flavour with a bright golden colour. Lifts iced teas, lemonades, smoothies and tropical cocktails, and makes an easy mango soda with sparkling water.</p>
-      <h4>Perfect for</h4>
-      <ul class="uses"><li>Smoothie</li><li>Iced tea</li><li>Lemonade</li><li>Mocktail</li><li>Soda</li></ul>
     </div>
-    <div class="colB">
-      <table class="spec">
-        <tr><th>Size</th><td>1 Liter · 33.814 fl oz</td></tr>
-        <tr><th>Dosage</th><td>1 part syrup : 8 parts</td></tr>
-        <tr><th>Per 15 ml</th><td>39 kcal · 9.5 g sugars · 0 g fat</td></tr>
-        <tr><th>Shelf life</th><td>18 months, cool &amp; dry place</td></tr>
-        <tr><th>Origin</th><td>Made in Egypt · Italian taste</td></tr>
-      </table>
-      <h4>Ingredients</h4>
-      <p class="ing">Water, Sucrose, Acidity Regulator (E331-E330), Taste Similar To Natural (E960-E626), Color Food (E102-E110), Potassium Sorbate (Preservative).</p>
-    </div>
+    <img class="minilogo" src="img/logo.png" alt="Adurio">
+  </div>
+  <div class="stage"><img src="img/mango-front.png" alt="Adurio Mango syrup 1 L"></div>
+  <div class="info">
+    <p class="tag">Sun-ripe tropical sweetness in every pour.</p>
+    <p class="desc">Juicy, ripe mango flavour with a bright golden colour. Lifts iced teas, lemonades, smoothies and tropical cocktails, and makes an easy mango soda with sparkling water.</p>
+    <h4>Perfect for</h4>
+    <ul class="uses"><li>Smoothie</li><li>Iced tea</li><li>Lemonade</li><li>Mocktail</li><li>Soda</li></ul>
+    <table class="spec">
+      <tr><th>Size</th><td>1 Liter · 33.814 fl oz</td></tr>
+      <tr><th>Dosage</th><td>1 part syrup : 8 parts</td></tr>
+      <tr><th>Per 15 ml</th><td>39 kcal · 9.5 g sugars · 0 g fat</td></tr>
+      <tr><th>Shelf life</th><td>18 months, cool &amp; dry place</td></tr>
+      <tr><th>Origin</th><td>Made in Egypt · Italian taste</td></tr>
+    </table>
+    <h4>Ingredients</h4>
+    <p class="ing">Water, Sucrose, Acidity Regulator (E331-E330), Taste Similar To Natural (E960-E626), Color Food (E102-E110), Potassium Sorbate (Preservative).</p>
+  </div>
+  <div class="views">
+    <figure><div><img src="img/mango-ingredients.png" alt=""></div><figcaption>Ingredients side</figcaption></figure>
+    <figure><div><img src="img/mango-nutrition.png" alt=""></div><figcaption>Nutrition side</figcaption></figure>
+    <figure class="nk"><div><img src="img/mango-neck.png" alt=""></div><figcaption>Neck label &amp; cap</figcaption></figure>
   </div>
   <div class="foot"><span>Adurio · Professional Bar Solutions</span><span>04 / 10</span></div>
 </section>
-<section class="page product" style="--accent:#ef3b36">
-  <div class="photo"><img src="img/strawberry-studio.jpg" alt="Adurio Strawberry syrup"></div>
-  <img class="plogo" src="img/logo.png" alt="Adurio">
-  <figure class="neck"><img src="img/strawberry-neck.jpg" alt="Neck label detail"><figcaption>Neck detail</figcaption></figure>
-  <div class="pinfo">
-    <div class="colA">
+<section class="page product" style="--accent:#ef3b36;--glow:#6e0f0d">
+  <div class="stripe"><i></i><i></i></div>
+  <div class="ptop">
+    <div>
       <div class="kicker">Syrup · Sugarcane Infusion</div>
       <h2>Strawberry</h2>
       <div class="ar" dir="rtl">شراب فراولة</div>
-      <p class="tag">Fresh-picked berry flavour, vivid red colour.</p>
-      <p class="desc">A sweet, fragrant strawberry syrup with a vivid red colour. A favourite for milkshakes, strawberry lemonade, daiquiris and mojitos, and for topping ice cream and pancakes.</p>
-      <h4>Perfect for</h4>
-      <ul class="uses"><li>Milkshake</li><li>Lemonade</li><li>Daiquiri</li><li>Mojito</li><li>Ice cream</li></ul>
     </div>
-    <div class="colB">
-      <table class="spec">
-        <tr><th>Size</th><td>1 Liter · 33.814 fl oz</td></tr>
-        <tr><th>Dosage</th><td>1 part syrup : 8 parts</td></tr>
-        <tr><th>Per 15 ml</th><td>39 kcal · 9.5 g sugars · 0 g fat</td></tr>
-        <tr><th>Shelf life</th><td>18 months, cool &amp; dry place</td></tr>
-        <tr><th>Origin</th><td>Made in Egypt · Italian taste</td></tr>
-      </table>
-      <h4>Ingredients</h4>
-      <p class="ing">Water, Sucrose, Acidity Regulators (E331-E330), Nature Identical Flavoring (E960-E626), Food Coloring (E122) and Potassium Sorbate (Preservative).</p>
-    </div>
+    <img class="minilogo" src="img/logo.png" alt="Adurio">
+  </div>
+  <div class="stage"><img src="img/strawberry-front.png" alt="Adurio Strawberry syrup 1 L"></div>
+  <div class="info">
+    <p class="tag">Fresh-picked berry flavour, vivid red colour.</p>
+    <p class="desc">A sweet, fragrant strawberry syrup with a vivid red colour. A favourite for milkshakes, strawberry lemonade, daiquiris and mojitos, and for topping ice cream and pancakes.</p>
+    <h4>Perfect for</h4>
+    <ul class="uses"><li>Milkshake</li><li>Lemonade</li><li>Daiquiri</li><li>Mojito</li><li>Ice cream</li></ul>
+    <table class="spec">
+      <tr><th>Size</th><td>1 Liter · 33.814 fl oz</td></tr>
+      <tr><th>Dosage</th><td>1 part syrup : 8 parts</td></tr>
+      <tr><th>Per 15 ml</th><td>39 kcal · 9.5 g sugars · 0 g fat</td></tr>
+      <tr><th>Shelf life</th><td>18 months, cool &amp; dry place</td></tr>
+      <tr><th>Origin</th><td>Made in Egypt · Italian taste</td></tr>
+    </table>
+    <h4>Ingredients</h4>
+    <p class="ing">Water, Sucrose, Acidity Regulators (E331-E330), Nature Identical Flavoring (E960-E626), Food Coloring (E122) and Potassium Sorbate (Preservative).</p>
+  </div>
+  <div class="views">
+    <figure><div><img src="img/strawberry-ingredients.png" alt=""></div><figcaption>Ingredients side</figcaption></figure>
+    <figure><div><img src="img/strawberry-nutrition.png" alt=""></div><figcaption>Nutrition side</figcaption></figure>
+    <figure class="nk"><div><img src="img/strawberry-neck.png" alt=""></div><figcaption>Neck label &amp; cap</figcaption></figure>
   </div>
   <div class="foot"><span>Adurio · Professional Bar Solutions</span><span>05 / 10</span></div>
 </section>
-<section class="page product" style="--accent:#ec1f86">
-  <div class="photo"><img src="img/bubblegum-studio.jpg" alt="Adurio Bubble Gum syrup"></div>
-  <img class="plogo" src="img/logo.png" alt="Adurio">
-  <figure class="neck"><img src="img/bubblegum-neck.jpg" alt="Neck label detail"><figcaption>Neck detail</figcaption></figure>
-  <div class="pinfo">
-    <div class="colA">
+<section class="page product" style="--accent:#ec1f86;--glow:#6b0a3c">
+  <div class="stripe"><i></i><i></i></div>
+  <div class="ptop">
+    <div>
       <div class="kicker">Syrup · Sugarcane Infusion</div>
       <h2>Bubble Gum</h2>
       <div class="ar" dir="rtl">شراب علكة</div>
-      <p class="tag">Playful, nostalgic and unmistakably pink.</p>
-      <p class="desc">The fun classic. A sweet bubble gum flavour with a bold pink colour that turns milkshakes, Italian sodas, slushies and kids&#x27; drinks into a talking point.</p>
-      <h4>Perfect for</h4>
-      <ul class="uses"><li>Milkshake</li><li>Italian soda</li><li>Slush</li><li>Frappé</li><li>Kids&#x27; menu</li></ul>
     </div>
-    <div class="colB">
-      <table class="spec">
-        <tr><th>Size</th><td>1 Liter · 33.814 fl oz</td></tr>
-        <tr><th>Dosage</th><td>1 part syrup : 8 parts</td></tr>
-        <tr><th>Per 15 ml</th><td>39 kcal · 9.5 g sugars · 0 g fat</td></tr>
-        <tr><th>Shelf life</th><td>18 months, cool &amp; dry place</td></tr>
-        <tr><th>Origin</th><td>Made in Egypt · Italian taste</td></tr>
-      </table>
-      <h4>Ingredients</h4>
-      <p class="ing">Water, Sugar, Natural Flavor (Gum), Acidity Regulator (E331-E330), Flavor Similar To Natural (E960-E626), Food Color (E163), Potassium Sorbate (Preservative).</p>
-    </div>
+    <img class="minilogo" src="img/logo.png" alt="Adurio">
+  </div>
+  <div class="stage"><img src="img/bubblegum-front.png" alt="Adurio Bubble Gum syrup 1 L"></div>
+  <div class="info">
+    <p class="tag">Playful, nostalgic and unmistakably pink.</p>
+    <p class="desc">The fun classic. A sweet bubble gum flavour with a bold pink colour that turns milkshakes, Italian sodas, slushies and kids&#x27; drinks into a talking point.</p>
+    <h4>Perfect for</h4>
+    <ul class="uses"><li>Milkshake</li><li>Italian soda</li><li>Slush</li><li>Frappé</li><li>Kids&#x27; menu</li></ul>
+    <table class="spec">
+      <tr><th>Size</th><td>1 Liter · 33.814 fl oz</td></tr>
+      <tr><th>Dosage</th><td>1 part syrup : 8 parts</td></tr>
+      <tr><th>Per 15 ml</th><td>39 kcal · 9.5 g sugars · 0 g fat</td></tr>
+      <tr><th>Shelf life</th><td>18 months, cool &amp; dry place</td></tr>
+      <tr><th>Origin</th><td>Made in Egypt · Italian taste</td></tr>
+    </table>
+    <h4>Ingredients</h4>
+    <p class="ing">Water, Sugar, Natural Flavor (Gum), Acidity Regulator (E331-E330), Flavor Similar To Natural (E960-E626), Food Color (E163), Potassium Sorbate (Preservative).</p>
+  </div>
+  <div class="views">
+    <figure><div><img src="img/bubblegum-ingredients.png" alt=""></div><figcaption>Ingredients side</figcaption></figure>
+    <figure><div><img src="img/bubblegum-nutrition.png" alt=""></div><figcaption>Nutrition side</figcaption></figure>
+    <figure class="nk"><div><img src="img/bubblegum-neck.png" alt=""></div><figcaption>Neck label &amp; cap</figcaption></figure>
   </div>
   <div class="foot"><span>Adurio · Professional Bar Solutions</span><span>06 / 10</span></div>
 </section>
-<section class="page product" style="--accent:#8dbb45">
-  <div class="photo"><img src="img/kiwi-studio.jpg" alt="Adurio Kiwi syrup"></div>
-  <img class="plogo" src="img/logo.png" alt="Adurio">
-  <figure class="neck"><img src="img/kiwi-neck.jpg" alt="Neck label detail"><figcaption>Neck detail</figcaption></figure>
-  <div class="pinfo">
-    <div class="colA">
+<section class="page product" style="--accent:#8dbb45;--glow:#34501a">
+  <div class="stripe"><i></i><i></i></div>
+  <div class="ptop">
+    <div>
       <div class="kicker">Syrup · Sugarcane Infusion</div>
       <h2>Kiwi</h2>
       <div class="ar" dir="rtl">شراب كيوي</div>
-      <p class="tag">Tangy, green and refreshingly bright.</p>
-      <p class="desc">A tangy-sweet kiwi profile with a fresh green colour. Great in mojitos, lemonades, iced teas and layered mocktails where colour matters as much as taste.</p>
-      <h4>Perfect for</h4>
-      <ul class="uses"><li>Mojito</li><li>Lemonade</li><li>Iced tea</li><li>Mocktail</li><li>Soda</li></ul>
     </div>
-    <div class="colB">
-      <table class="spec">
-        <tr><th>Size</th><td>1 Liter · 33.814 fl oz</td></tr>
-        <tr><th>Dosage</th><td>1 part syrup : 8 parts</td></tr>
-        <tr><th>Per 15 ml</th><td>39 kcal · 9.5 g sugars · 0 g fat</td></tr>
-        <tr><th>Shelf life</th><td>18 months, cool &amp; dry place</td></tr>
-        <tr><th>Origin</th><td>Made in Egypt · Italian taste</td></tr>
-      </table>
-      <h4>Ingredients</h4>
-      <p class="ing">Water, Sucrose, Acidity Regulators (E331-E330), Nature Identical Flavoring (E960-E626), Food Coloring (E102-E103) and Potassium Sorbate (Preservative).</p>
-    </div>
+    <img class="minilogo" src="img/logo.png" alt="Adurio">
+  </div>
+  <div class="stage"><img src="img/kiwi-front.png" alt="Adurio Kiwi syrup 1 L"></div>
+  <div class="info">
+    <p class="tag">Tangy, green and refreshingly bright.</p>
+    <p class="desc">A tangy-sweet kiwi profile with a fresh green colour. Great in mojitos, lemonades, iced teas and layered mocktails where colour matters as much as taste.</p>
+    <h4>Perfect for</h4>
+    <ul class="uses"><li>Mojito</li><li>Lemonade</li><li>Iced tea</li><li>Mocktail</li><li>Soda</li></ul>
+    <table class="spec">
+      <tr><th>Size</th><td>1 Liter · 33.814 fl oz</td></tr>
+      <tr><th>Dosage</th><td>1 part syrup : 8 parts</td></tr>
+      <tr><th>Per 15 ml</th><td>39 kcal · 9.5 g sugars · 0 g fat</td></tr>
+      <tr><th>Shelf life</th><td>18 months, cool &amp; dry place</td></tr>
+      <tr><th>Origin</th><td>Made in Egypt · Italian taste</td></tr>
+    </table>
+    <h4>Ingredients</h4>
+    <p class="ing">Water, Sucrose, Acidity Regulators (E331-E330), Nature Identical Flavoring (E960-E626), Food Coloring (E102-E103) and Potassium Sorbate (Preservative).</p>
+  </div>
+  <div class="views">
+    <figure><div><img src="img/kiwi-ingredients.png" alt=""></div><figcaption>Ingredients side</figcaption></figure>
+    <figure><div><img src="img/kiwi-nutrition.png" alt=""></div><figcaption>Nutrition side</figcaption></figure>
+    <figure class="nk"><div><img src="img/kiwi-neck.png" alt=""></div><figcaption>Neck label &amp; cap</figcaption></figure>
   </div>
   <div class="foot"><span>Adurio · Professional Bar Solutions</span><span>07 / 10</span></div>
 </section>
-<section class="page product" style="--accent:#3aa6e0">
-  <div class="photo"><img src="img/coconut-studio.jpg" alt="Adurio Coconut syrup"></div>
-  <img class="plogo" src="img/logo.png" alt="Adurio">
-  <figure class="neck"><img src="img/coconut-neck.jpg" alt="Neck label detail"><figcaption>Neck detail</figcaption></figure>
-  <div class="pinfo">
-    <div class="colA">
+<section class="page product" style="--accent:#3aa6e0;--glow:#11405c">
+  <div class="stripe"><i></i><i></i></div>
+  <div class="ptop">
+    <div>
       <div class="kicker">Syrup · Sugarcane Infusion</div>
       <h2>Coconut</h2>
       <div class="ar" dir="rtl">شراب جوز الهند</div>
-      <p class="tag">Creamy island flavour for coffee and cocktails.</p>
-      <p class="desc">Smooth, creamy coconut that pairs naturally with coffee, chocolate and pineapple. Use it in iced lattes, piña coladas, smoothies and tropical desserts.</p>
-      <h4>Perfect for</h4>
-      <ul class="uses"><li>Iced latte</li><li>Piña colada</li><li>Smoothie</li><li>Cold brew</li><li>Desserts</li></ul>
     </div>
-    <div class="colB">
-      <table class="spec">
-        <tr><th>Size</th><td>1 Liter · 33.814 fl oz</td></tr>
-        <tr><th>Dosage</th><td>1 part syrup : 8 parts</td></tr>
-        <tr><th>Per 15 ml</th><td>39 kcal · 9.5 g sugars · 0 g fat</td></tr>
-        <tr><th>Shelf life</th><td>18 months, cool &amp; dry place</td></tr>
-        <tr><th>Origin</th><td>Made in Egypt · Italian taste</td></tr>
-      </table>
-      <h4>Ingredients</h4>
-      <p class="ing">Water, Sucrose, Acidity Regulators (E331-E330), Nature Identical Flavoring (E960-E626), Food Coloring (E211-E202) and Potassium Sorbate (Preservative).</p>
-    </div>
+    <img class="minilogo" src="img/logo.png" alt="Adurio">
+  </div>
+  <div class="stage"><img src="img/coconut-front.png" alt="Adurio Coconut syrup 1 L"></div>
+  <div class="info">
+    <p class="tag">Creamy island flavour for coffee and cocktails.</p>
+    <p class="desc">Smooth, creamy coconut that pairs naturally with coffee, chocolate and pineapple. Use it in iced lattes, piña coladas, smoothies and tropical desserts.</p>
+    <h4>Perfect for</h4>
+    <ul class="uses"><li>Iced latte</li><li>Piña colada</li><li>Smoothie</li><li>Cold brew</li><li>Desserts</li></ul>
+    <table class="spec">
+      <tr><th>Size</th><td>1 Liter · 33.814 fl oz</td></tr>
+      <tr><th>Dosage</th><td>1 part syrup : 8 parts</td></tr>
+      <tr><th>Per 15 ml</th><td>39 kcal · 9.5 g sugars · 0 g fat</td></tr>
+      <tr><th>Shelf life</th><td>18 months, cool &amp; dry place</td></tr>
+      <tr><th>Origin</th><td>Made in Egypt · Italian taste</td></tr>
+    </table>
+    <h4>Ingredients</h4>
+    <p class="ing">Water, Sucrose, Acidity Regulators (E331-E330), Nature Identical Flavoring (E960-E626), Food Coloring (E211-E202) and Potassium Sorbate (Preservative).</p>
+  </div>
+  <div class="views">
+    <figure><div><img src="img/coconut-ingredients.png" alt=""></div><figcaption>Ingredients side</figcaption></figure>
+    <figure><div><img src="img/coconut-nutrition.png" alt=""></div><figcaption>Nutrition side</figcaption></figure>
+    <figure class="nk"><div><img src="img/coconut-neck.png" alt=""></div><figcaption>Neck label &amp; cap</figcaption></figure>
   </div>
   <div class="foot"><span>Adurio · Professional Bar Solutions</span><span>08 / 10</span></div>
 </section>
-<section class="page product" style="--accent:#2f9a55">
-  <div class="photo"><img src="img/pineapple-studio.jpg" alt="Adurio Pineapple syrup"></div>
-  <img class="plogo" src="img/logo.png" alt="Adurio">
-  <figure class="neck"><img src="img/pineapple-neck.jpg" alt="Neck label detail"><figcaption>Neck detail</figcaption></figure>
-  <div class="pinfo">
-    <div class="colA">
+<section class="page product" style="--accent:#2f9a55;--glow:#123d22">
+  <div class="stripe"><i></i><i></i></div>
+  <div class="ptop">
+    <div>
       <div class="kicker">Syrup · Sugarcane Infusion</div>
       <h2>Pineapple</h2>
       <div class="ar" dir="rtl">شراب أناناس</div>
-      <p class="tag">Golden, juicy and tropical.</p>
-      <p class="desc">Sweet and juicy pineapple with a sunny golden colour. Made for tropical cocktails and mocktails, iced teas, lemonades and fruit punches.</p>
-      <h4>Perfect for</h4>
-      <ul class="uses"><li>Piña colada</li><li>Punch</li><li>Iced tea</li><li>Lemonade</li><li>Mocktail</li></ul>
     </div>
-    <div class="colB">
-      <table class="spec">
-        <tr><th>Size</th><td>1 Liter · 33.814 fl oz</td></tr>
-        <tr><th>Dosage</th><td>1 part syrup : 8 parts</td></tr>
-        <tr><th>Per 15 ml</th><td>39 kcal · 9.5 g sugars · 0 g fat</td></tr>
-        <tr><th>Shelf life</th><td>18 months, cool &amp; dry place</td></tr>
-        <tr><th>Origin</th><td>Made in Egypt · Italian taste</td></tr>
-      </table>
-      <h4>Ingredients</h4>
-      <p class="ing">Water, Sucrose, Acidity Regulators (E331-E330), Nature Identical Flavoring (E960-E626), Food Coloring (E110-E102) and Potassium Sorbate (Preservative).</p>
-    </div>
+    <img class="minilogo" src="img/logo.png" alt="Adurio">
+  </div>
+  <div class="stage"><img src="img/pineapple-front.png" alt="Adurio Pineapple syrup 1 L"></div>
+  <div class="info">
+    <p class="tag">Golden, juicy and tropical.</p>
+    <p class="desc">Sweet and juicy pineapple with a sunny golden colour. Made for tropical cocktails and mocktails, iced teas, lemonades and fruit punches.</p>
+    <h4>Perfect for</h4>
+    <ul class="uses"><li>Piña colada</li><li>Punch</li><li>Iced tea</li><li>Lemonade</li><li>Mocktail</li></ul>
+    <table class="spec">
+      <tr><th>Size</th><td>1 Liter · 33.814 fl oz</td></tr>
+      <tr><th>Dosage</th><td>1 part syrup : 8 parts</td></tr>
+      <tr><th>Per 15 ml</th><td>39 kcal · 9.5 g sugars · 0 g fat</td></tr>
+      <tr><th>Shelf life</th><td>18 months, cool &amp; dry place</td></tr>
+      <tr><th>Origin</th><td>Made in Egypt · Italian taste</td></tr>
+    </table>
+    <h4>Ingredients</h4>
+    <p class="ing">Water, Sucrose, Acidity Regulators (E331-E330), Nature Identical Flavoring (E960-E626), Food Coloring (E110-E102) and Potassium Sorbate (Preservative).</p>
+  </div>
+  <div class="views">
+    <figure><div><img src="img/pineapple-ingredients.png" alt=""></div><figcaption>Ingredients side</figcaption></figure>
+    <figure><div><img src="img/pineapple-nutrition.png" alt=""></div><figcaption>Nutrition side</figcaption></figure>
+    <figure class="nk"><div><img src="img/pineapple-neck.png" alt=""></div><figcaption>Neck label &amp; cap</figcaption></figure>
   </div>
   <div class="foot"><span>Adurio · Professional Bar Solutions</span><span>09 / 10</span></div>
 </section>

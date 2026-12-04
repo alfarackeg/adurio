@@ -13,9 +13,8 @@ studio backdrop and drink colour per flavour live in the `FLAVORS` table in `ind
 - `<flavour>-front.png` – single bottle, front
 - `<flavour>-hero.png` – three bottles: ingredients side, front, nutrition side
 - `bubblegum-side-*.png` – single bottle side panels
-- `<flavour>-studio.png` – catalog-style studio shot (seamless backdrop, podiums, mixed drink)
-- `<flavour>-neck.png` – close-up of cap and neck label
-- `studio-lineup.png` – all seven on a studio set
+- `transparent/` – cut-outs with transparent background (PNG): `<flavour>-front`, `-ingredients`,
+  `-nutrition`, `-neck` (cap and neck label close-up) and `lineup`
 
 ## Scene parameters (`index.html`)
 - `?flavor=<name>` – flavour (default bubblegum)
@@ -23,6 +22,7 @@ studio backdrop and drink colour per flavour live in the `FLAVORS` table in `ind
 - `?scene=hero` – three-bottle composition
 - `?scene=lineup&flavors=a,b,c` – row of flavours
 - `?scene=studio` (+ `&shot=neck` for the neck close-up), `?scene=studio-lineup&flavors=...` – studio set
+- `?bg=none` – transparent background (cut-out); `&shot=neck` – neck close-up
 - `?orbit` – drag to rotate (interactive)
 
 ## Re-rendering
