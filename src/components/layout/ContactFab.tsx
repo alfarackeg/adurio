@@ -16,21 +16,21 @@ export async function ContactFab({ whatsappHref, telHref }: { whatsappHref: stri
           target="_blank"
           rel="noopener"
           aria-label={t("orderWhatsApp")}
-          className="group fixed end-5 bottom-5 z-30 hidden size-14 place-items-center rounded-pill bg-whatsapp text-white shadow-pop transition-transform hover:scale-105 md:grid"
+          className="group fixed end-6 bottom-6 z-30 hidden size-15 place-items-center rounded-pill border border-gold/50 bg-[#0D0907]/80 text-whatsapp shadow-[0_18px_40px_-12px_rgb(0_0_0/.9),0_0_30px_-6px_rgb(37_211_102/.45)] backdrop-blur-md transition-transform duration-500 hover:scale-110 hover:rotate-[-8deg] md:grid"
         >
-          <span className="absolute inset-0 animate-ping rounded-pill bg-whatsapp opacity-30 motion-reduce:hidden" aria-hidden />
+          <span className="absolute -inset-1 animate-ping rounded-pill border border-whatsapp/40 motion-reduce:hidden" aria-hidden />
           <WhatsAppIcon className="relative size-7" />
         </a>
       )}
-      <div className="fixed inset-x-0 bottom-0 z-30 grid grid-flow-col gap-2 border-t border-line bg-surface/95 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-30 grid grid-flow-col gap-2 border-t border-gold/20 bg-[#0D0907]/90 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden">
         {telHref && (
-          <a href={telHref} className="flex h-12 items-center justify-center gap-2 rounded-pill border-2 border-primary font-semibold text-primary">
+          <a href={telHref} className="flex h-12 items-center justify-center gap-2 rounded-pill border border-gold/50 font-semibold text-ink">
             <PhoneIcon className="size-5" />
             {t("call")}
           </a>
         )}
         {whatsappHref && (
-          <a href={whatsappHref} target="_blank" rel="noopener" className="flex h-12 items-center justify-center gap-2 rounded-pill bg-whatsapp font-semibold text-whatsapp-ink">
+          <a href={whatsappHref} target="_blank" rel="noopener" className="flex h-12 items-center justify-center gap-2 rounded-pill bg-primary font-semibold text-white shadow-[0_10px_30px_-10px_rgb(235_84_53/.8)]">
             <WhatsAppIcon className="size-5" />
             {t("whatsapp")}
           </a>

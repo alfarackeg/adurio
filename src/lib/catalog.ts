@@ -7,7 +7,7 @@ import { CONTENT_TAG } from "./cache";
 
 const L = (ar: string, en: string): Localized => ({ ar, en });
 // Each deployment re-runs the seed, so its cache entries must not be shared with older deployments.
-const BUILD = process.env.VERCEL_DEPLOYMENT_ID || process.env.VERCEL_GIT_COMMIT_SHA || "local";
+const BUILD = process.env.VERCEL_DEPLOYMENT_ID || process.env.VERCEL_GIT_COMMIT_SHA || `local-${process.pid}`;
 const cached = <A extends unknown[], R>(fn: (...a: A) => Promise<R>, key: string) =>
   unstable_cache(fn, [key, BUILD], { tags: [CONTENT_TAG], revalidate: 3600 });
 
@@ -65,7 +65,11 @@ export type CategoryDTO = {
   showcase: { slug: string; name: Localized; color: string; image: ImageDTO | null }[];
 };
 export type TasteDTO = { slug: string; name: Localized };
-export type RecipeCardDTO = { id: string; slug: string; kind: "DRINK" | "DESSERT"; title: Localized; summary: Localized; image: string | null; prepMinutes: number | null; servings: number | null; updatedAt: string };
+export type RecipeCardDTO = {
+  id: string; slug: string; kind: "DRINK" | "DESSERT"; title: Localized; summary: Localized; image: string | null; prepMinutes: number | null; servings: number | null; updatedAt: string;
+  /** Adurio products used in the recipe (first ones first) — their photos dress the card when the recipe has no photo. */
+  products: { name: Localized; color: string; image: ImageDTO | null }[];
+};
 export type RecipeDTO = RecipeCardDTO & {
   steps: Localized;
   notes: Localized;
@@ -105,8 +109,10 @@ function mapCard(p: ProductRow): ProductCardDTO {
   };
 }
 
-const mapRecipeCard = (r: { id: string; slug: string; kind: "DRINK" | "DESSERT"; titleAr: string; titleEn: string; summaryAr: string; summaryEn: string; image: string | null; prepMinutes: number | null; servings: number | null; updatedAt: Date }): RecipeCardDTO => ({
+type RecipeProductRow = { nameAr: string; nameEn: string; brandColor: string; images: ProductRow["images"] } | null;
+const mapRecipeCard = (r: { id: string; slug: string; kind: "DRINK" | "DESSERT"; titleAr: string; titleEn: string; summaryAr: string; summaryEn: string; image: string | null; prepMinutes: number | null; servings: number | null; updatedAt: Date; ingredients?: { product: RecipeProductRow }[] }): RecipeCardDTO => ({
   id: r.id, slug: r.slug, kind: r.kind, title: L(r.titleAr, r.titleEn), summary: L(r.summaryAr, r.summaryEn), image: r.image, prepMinutes: r.prepMinutes, servings: r.servings, updatedAt: r.updatedAt.toISOString(),
+  products: (r.ingredients ?? []).flatMap((i) => (i.product ? [{ name: L(i.product.nameAr, i.product.nameEn), color: i.product.brandColor, image: i.product.images[0] ? mapImage(i.product.images[0]) : null }] : [])),
 });
 
 // ---------------- Queries ----------------
@@ -197,7 +203,11 @@ export const getProduct = cached(
 export const getRecipes = cached(
   () =>
     safe("recipes", [] as RecipeCardDTO[], async () =>
-      (await db.recipe.findMany({ where: { published: true }, orderBy: { createdAt: "desc" } })).map(mapRecipeCard),
+      (await db.recipe.findMany({
+        where: { published: true },
+        orderBy: { createdAt: "desc" },
+        include: { ingredients: { orderBy: { sortOrder: "asc" }, include: { product: { select: { nameAr: true, nameEn: true, brandColor: true, images: { orderBy: [{ isMain: "desc" }, { sortOrder: "asc" }], take: 1 } } } } } },
+      })).map(mapRecipeCard),
     ),
   "recipes",
 );
@@ -269,7 +279,7 @@ export const getPage = cached(
 
 /** Home section keys in default order (admin can toggle & reorder). */
 export const HOME_SECTIONS = [
-  "hero", "lines", "marquee", "bestSellers", "kit", "why", "video", "recipes", "wholesale", "reviews", "social", "newsletter",
+  "hero", "story", "showcase", "lines", "marquee", "bestSellers", "kit", "why", "video", "recipes", "wholesale", "reviews", "social", "newsletter",
 ] as const;
 export type HomeSectionKey = (typeof HOME_SECTIONS)[number];
 

@@ -7,13 +7,13 @@ export type ButtonVariant = "primary" | "secondary" | "outline" | "outlineLight"
 export type ButtonSize = "sm" | "md" | "lg";
 
 const variants: Record<ButtonVariant, string> = {
-  primary: "bg-primary text-on-primary hover:bg-primary-ink shadow-card",
-  secondary: "bg-secondary text-white hover:brightness-95 shadow-card",
+  primary: "bg-primary text-on-primary hover:brightness-110 shadow-[0_14px_34px_-12px_rgb(235_84_53/.7)]",
+  secondary: "bg-secondary text-[#1A120B] hover:brightness-110 shadow-card",
   outline: "border-2 border-primary text-primary hover:bg-primary hover:text-on-primary",
-  outlineLight: "border-2 border-on-primary text-on-primary hover:bg-on-primary hover:text-primary-ink",
+  outlineLight: "border border-gold/60 text-ink hover:bg-gold/15 hover:border-gold",
   ghost: "text-ink hover:bg-muted",
   whatsapp: "bg-whatsapp text-whatsapp-ink hover:brightness-95 shadow-card",
-  light: "bg-surface text-primary-ink hover:bg-primary-soft shadow-card",
+  light: "bg-ink text-background hover:bg-gold-soft shadow-card",
 };
 const sizes: Record<ButtonSize, string> = {
   sm: "h-9 px-4 text-sm gap-1.5",

@@ -26,6 +26,7 @@ const parsers: Partial<Record<SettingsGroup, (fd: FormData) => unknown>> = {
     return {
       name: locObj(fd, "name", 100),
       tagline: locObj(fd, "tagline", 200),
+      since: locObj(fd, "since", 100),
       logo: {
         light: { ar: logo("logoLightAr", "/brand/logo-ar.svg"), en: logo("logoLightEn", "/brand/logo-en.svg") },
         dark: { ar: logo("logoDarkAr", "/brand/logo-ar-dark.svg"), en: logo("logoDarkEn", "/brand/logo-en-dark.svg") },
@@ -58,7 +59,7 @@ const parsers: Partial<Record<SettingsGroup, (fd: FormData) => unknown>> = {
   }),
   orders: (fd) => ({ note: locObj(fd, "note", 2000), currency: locObj(fd, "currency", 20) }),
   homeText: (fd) => {
-    const keys = ["linesTitle", "linesSubtitle", "bestSellersTitle", "kitTitle", "kitText", "whyTitle", "videoTitle", "recipesTitle", "wholesaleTitle", "wholesaleText", "reviewsTitle", "socialTitle", "newsletterTitle", "newsletterText", "aboutBlurb"];
+    const keys = ["storyTitle", "storyText", "showcaseTitle", "showcaseSubtitle", "linesTitle", "linesSubtitle", "bestSellersTitle", "kitTitle", "kitText", "whyTitle", "videoTitle", "recipesTitle", "wholesaleTitle", "wholesaleText", "reviewsTitle", "socialTitle", "newsletterTitle", "newsletterText", "aboutBlurb"];
     return Object.fromEntries(keys.map((k) => [k, locObj(fd, k, 600)]));
   },
   seo: (fd) => ({ title: locObj(fd, "title", 200), description: locObj(fd, "description", 400) }),

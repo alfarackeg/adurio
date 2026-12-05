@@ -6,8 +6,8 @@ export function PromoBar({ promo, locale, href }: { promo: SiteSettings["promo"]
   if (!promo.enabled || !text) return null;
   const link = promo.href || href;
   return (
-    <div className="bg-primary-ink text-on-primary">
-      <p className="container-page py-2 text-center text-sm font-medium">
+    <div className="relative z-50 border-b border-gold/15 bg-[#080504] text-gold-soft">
+      <p className="container-page py-2 text-center text-xs font-medium tracking-[0.18em] uppercase rtl:tracking-normal rtl:text-sm">
         {link ? (
           <a href={link} target={link.startsWith("http") ? "_blank" : undefined} rel="noopener" className="underline-offset-4 hover:underline">
             {text}

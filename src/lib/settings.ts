@@ -30,4 +30,4 @@ export async function readSettingsFromDb(): Promise<SiteSettings> {
   return base;
 }
 
-export const getSiteSettings = unstable_cache(readSettingsFromDb, ["site-settings", process.env.VERCEL_DEPLOYMENT_ID || process.env.VERCEL_GIT_COMMIT_SHA || "local"], { tags: [CONTENT_TAG], revalidate: 3600 });
+export const getSiteSettings = unstable_cache(readSettingsFromDb, ["site-settings", process.env.VERCEL_DEPLOYMENT_ID || process.env.VERCEL_GIT_COMMIT_SHA || `local-${process.pid}`], { tags: [CONTENT_TAG], revalidate: 3600 });

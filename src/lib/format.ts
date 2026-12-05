@@ -11,4 +11,4 @@ export function fromPrice(variants: { price: number | null }[]) {
   return prices.length ? Math.min(...prices) : null;
 }
 
-export const L = (v: Localized, locale: string) => (locale === "ar" ? v.ar : v.en) || v.ar;
+export const L = (v: Localized | null | undefined, locale: string) => (v ? (locale === "ar" ? v.ar : v.en) || v.ar || "" : "");

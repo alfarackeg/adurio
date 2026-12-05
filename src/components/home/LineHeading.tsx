@@ -11,16 +11,18 @@ export function LineHeading({ eyebrow, title, subtitle }: { eyebrow: string; tit
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const scale = useTransform(scrollYProgress, [0, 0.45, 1], [0.55, 1.05, 1.25]);
-  const rotate = useTransform(scrollYProgress, [0, 1], [-6, 6]);
+  const scale = useTransform(scrollYProgress, [0, 0.45, 1], [0.7, 1, 1.1]);
+  const rotate = useTransform(scrollYProgress, [0, 1], [0, 0]);
   return (
     <div ref={ref} className="mx-auto mb-8 max-w-3xl px-4 text-center sm:mb-11">
       {eyebrow && (
         <motion.span
           style={reduce ? undefined : { scale, rotate }}
-          className="mb-5 inline-block rounded-pill border-2 border-ink bg-accent-soft px-4 py-1.5 text-xs font-extrabold tracking-wide text-ink shadow-[3px_3px_0_var(--color-ink)]"
+          className="mb-6 inline-flex items-center gap-3"
         >
-          {eyebrow}
+          <span className="h-px w-10 bg-gradient-to-r from-transparent to-gold" />
+          <span className="eyebrow">{eyebrow}</span>
+          <span className="h-px w-10 bg-gradient-to-l from-transparent to-gold" />
         </motion.span>
       )}
       <motion.h2
@@ -29,7 +31,7 @@ export function LineHeading({ eyebrow, title, subtitle }: { eyebrow: string; tit
         viewport={{ once: true, amount: 0.2, margin: "0px 0px -5% 0px" }}
         transition={{ duration: 0.8, ease: [0.2, 0.6, 0.25, 1] }}
         style={{ transformOrigin: "50% 100%" }}
-        className="text-4xl font-black leading-tight text-balance sm:text-6xl"
+        className="text-5xl leading-tight text-balance sm:text-7xl"
       >
         {title}
       </motion.h2>

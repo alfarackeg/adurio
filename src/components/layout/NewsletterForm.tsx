@@ -33,10 +33,10 @@ export function NewsletterForm({ source = "footer", tone = "dark" }: { source?: 
           autoComplete="email"
           placeholder={t("footer.newsletterPlaceholder")}
           aria-label={t("footer.newsletterPlaceholder")}
-          className={clsx("h-11 w-full min-w-0 flex-1 rounded-pill px-4 text-ink outline-none placeholder:text-ink-muted", tone === "dark" ? "bg-surface" : "border border-line bg-surface")}
+          className={clsx("h-11 w-full min-w-0 flex-1 rounded-pill px-4 text-ink outline-none placeholder:text-ink-muted", tone === "dark" ? "border border-white/10 bg-black/40" : "border border-white/10 bg-black/40")}
         />
         <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
-        <button type="submit" disabled={pending} className={buttonClass(tone === "dark" ? "secondary" : "primary", "md")}>
+        <button type="submit" disabled={pending} className={buttonClass("primary", "md")}>
           {pending ? t("common.sending") : t("footer.subscribe")}
         </button>
       </div>

@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing, localeDir } from "@/i18n/routing";
-import { alexandria, outfit } from "@/theme/fonts";
-import { colors, tokensToCss } from "@/theme/tokens";
+import { alexandria, amiri, cormorant, outfit } from "@/theme/fonts";
+import { tokensToCss } from "@/theme/tokens";
 import { getSiteSettings } from "@/lib/settings";
 import { loc, siteUrl } from "@/config/site";
 import { getCategories, getPublishedPageSlugs, getTasteGroups } from "@/lib/catalog";
@@ -19,6 +20,9 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { PromoBar } from "@/components/layout/PromoBar";
 import { ContactFab } from "@/components/layout/ContactFab";
+import { SmoothScroll } from "@/components/luxe/SmoothScroll";
+import { Intro, introScript } from "@/components/luxe/Intro";
+import { CursorGlow } from "@/components/luxe/CursorGlow";
 import "../globals.css";
 
 export function generateStaticParams() {
@@ -55,7 +59,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
 }
 
 export const viewport: Viewport = {
-  themeColor: colors.primary,
+  themeColor: "#0D0907",
   width: "device-width",
   initialScale: 1,
 };
@@ -77,9 +81,10 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   };
 
   return (
-    <html lang={locale} dir={localeDir(locale)} className={`${alexandria.variable} ${outfit.variable}`}>
+    <html lang={locale} dir={localeDir(locale)} className={`${alexandria.variable} ${outfit.variable} ${cormorant.variable} ${amiri.variable} luxe`} suppressHydrationWarning>
       <head>
-        <style id="brand-tokens" dangerouslySetInnerHTML={{ __html: tokensToCss(settings.brand.colors) }} />
+        <Script id="intro-seen" strategy="beforeInteractive">{introScript}</Script>
+        <style id="brand-tokens" dangerouslySetInnerHTML={{ __html: tokensToCss(settings.brand.colors, "luxe") }} />
       </head>
       <body className="flex min-h-dvh flex-col">
         <NextIntlClientProvider>
@@ -106,6 +111,9 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
             pages={pages}
           />
           <ContactFab whatsappHref={whatsappHref} telHref={telHref} />
+          <SmoothScroll />
+          <CursorGlow />
+          <Intro logo={<Logo logo={settings.brand.logo} locale={locale} tone="dark" alt="" />} since={loc(settings.brand.since, locale)} />
           <Tracker />
           </NavDataProvider>
         </NextIntlClientProvider>

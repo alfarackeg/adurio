@@ -11,6 +11,8 @@ export type SiteSettings = {
   brand: {
     name: Localized;
     tagline: Localized;
+    /** Heritage line shown in the intro, hero and footer, e.g. "Since 1882". */
+    since: Localized;
     /** Logo files (placeholder SVGs until a real logo is uploaded in the admin). */
     logo: { light: Localized; dark: Localized; mark: string; markDark: string };
     ogImage: string;
@@ -45,6 +47,10 @@ export type SiteSettings = {
     currency: Localized;
   };
   homeText: {
+    storyTitle: Localized;
+    storyText: Localized;
+    showcaseTitle: Localized;
+    showcaseSubtitle: Localized;
     linesTitle: Localized;
     linesSubtitle: Localized;
     bestSellersTitle: Localized;
@@ -82,6 +88,7 @@ export function defaultSettings(): SiteSettings {
     brand: {
       name: L("أدوريو", "Adurio"),
       tagline: L("تذوق سحر الطبيعة", "Moments of Nature"),
+      since: L("منذ ١٨٨٢", "Since 1882"),
       logo: {
         light: L("/brand/logo-ar.svg", "/brand/logo-en.svg"),
         dark: L("/brand/logo-ar-dark.svg", "/brand/logo-en-dark.svg"),
@@ -92,10 +99,10 @@ export function defaultSettings(): SiteSettings {
       colors: {},
     },
     contact: {
-      phone: env("CONTACT_PHONE"),
-      whatsapp: env("CONTACT_WHATSAPP").replace(/\D/g, ""),
+      phone: env("CONTACT_PHONE") || "01101075493",
+      whatsapp: (env("CONTACT_WHATSAPP") || "201101075493").replace(/\D/g, ""),
       email: env("CONTACT_EMAIL"),
-      address: L("", ""),
+      address: L("العبور، جمعية المهندسين العرب، طريق ٦ تقاطع طريق ١١", "Al-Obour, Arab Engineers Association, Road 6, intersection with Road 11"),
       hours: L("", ""),
       mapEmbedUrl: "",
     },
@@ -122,6 +129,10 @@ export function defaultSettings(): SiteSettings {
       linesTitle: L("اختار الخط بتاعك", "Pick your line"),
       linesSubtitle: L("أربع خطوط منتجات لكل مشروب وكل حلو", "Four product lines for every drink and every dessert"),
       bestSellersTitle: L("الأكثر طلبًا", "Best sellers"),
+      storyTitle: L("منذ ١٨٨٢ وشغفنا واحد: نكهة تحوّل كل كوباية للحظة من سحر الطبيعة.", "Since 1882, one obsession: flavour that turns every cup into a moment of nature."),
+      storyText: L("سيرب وصوص فواكه وتوبينج وفرابيه ميكس، معمولين للكافيهات والمطاعم والبيت.", "Syrups, pure fruit sauces, toppings and frappé mixes, made for cafés, restaurants and home."),
+      showcaseTitle: L("اختار نكهتك", "Choose your flavour"),
+      showcaseSubtitle: L("اضغط على أي نكهة وشوفها بتنور", "Tap a flavour and watch it come alive"),
       kitTitle: L("جهّز طقم الكافيه بتاعك", "Build your café kit"),
       kitText: L(
         "اختار النكهات والكميات وابعت القائمة كلها في رسالة واتساب واحدة.",

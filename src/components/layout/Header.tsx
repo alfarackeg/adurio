@@ -91,7 +91,7 @@ export function Header({ logo, whatsappHref, telHref }: Props) {
     <header
       className={clsx(
         "sticky top-0 z-40 transition-[background-color,box-shadow,backdrop-filter] duration-300",
-        scrolled ? "bg-surface/90 shadow-header backdrop-blur-md" : "bg-background",
+        scrolled ? "border-b border-gold/15 bg-[#0D0907]/75 shadow-header backdrop-blur-xl" : "border-b border-transparent bg-transparent",
       )}
       onMouseLeave={closeMegaSoon}
     >
@@ -130,7 +130,7 @@ export function Header({ logo, whatsappHref, telHref }: Props) {
             type="button"
             className={clsx(
               "flex h-10 items-center gap-1 rounded-pill px-4 font-medium transition-colors",
-              megaOpen ? "bg-primary-soft text-primary-ink" : "hover:bg-muted",
+              megaOpen ? "bg-white/10 text-gold-soft" : "hover:bg-white/5",
             )}
             aria-expanded={megaOpen}
             aria-controls={megaId}
@@ -191,14 +191,14 @@ export function Header({ logo, whatsappHref, telHref }: Props) {
               href={whatsappHref}
               target="_blank"
               rel="noopener"
-              className={buttonClass("whatsapp", "sm", "ms-1 hidden md:inline-flex")}
+              className={buttonClass("outline", "sm", "ms-1 hidden border border-gold/50 text-ink hover:border-gold hover:bg-gold/10 hover:text-gold-soft md:inline-flex [&_svg]:text-whatsapp")}
             >
               <WhatsAppIcon className="size-4" />
               {t("common.whatsapp")}
             </a>
           )}
           {telHref && (
-            <a href={telHref} className={buttonClass("outline", "sm", "hidden xl:inline-flex")}>
+            <a href={telHref} className={buttonClass("primary", "sm", "hidden xl:inline-flex")}>
               <PhoneIcon className="size-4" />
               {t("common.call")}
             </a>

@@ -26,47 +26,39 @@ export function ProductVisual({
   return <Placeholder line={line} color={color} label={name} className={className} />;
 }
 
+/** Until a photo is uploaded: a smoked-glass silhouette of the bottle/can, tinted with the flavour, with a light sweep. */
 function Placeholder({ line, color, label, className }: { line: string; color: string; label: string; className?: string }) {
   const id = `g${color.replace(/\W/g, "")}${line.length}`;
-  const short = label.length > 14 ? `${label.slice(0, 13)}…` : label;
-  const shape =
-    line === "frappe-mix" ? (
-      <>
-        <rect x="58" y="40" width="84" height="150" rx="14" fill={`url(#${id})`} />
-        <rect x="58" y="40" width="84" height="16" rx="8" fill="#000" opacity=".12" />
-        <rect x="58" y="174" width="84" height="16" rx="8" fill="#000" opacity=".12" />
-        <rect x="66" y="92" width="68" height="44" rx="8" fill="#fff" opacity=".92" />
-      </>
-    ) : line === "syrups" ? (
-      <>
-        <rect x="88" y="14" width="24" height="16" rx="3" fill="#1f1a17" opacity=".85" />
-        <path d="M90 30h20v22c0 6 24 14 24 34v96a10 10 0 0 1-10 10H76a10 10 0 0 1-10-10V86c0-20 24-28 24-34Z" fill={`url(#${id})`} />
-        <rect x="72" y="104" width="56" height="50" rx="6" fill="#fff" opacity=".92" />
-      </>
-    ) : (
-      <>
-        <path d="M94 8h12l4 18H90Z" fill="#1f1a17" opacity=".85" />
-        <rect x="84" y="24" width="32" height="18" rx="4" fill="#1f1a17" opacity=".75" />
-        <path d="M76 42h48c10 0 16 8 16 18v124a10 10 0 0 1-10 10H70a10 10 0 0 1-10-10V60c0-10 6-18 16-18Z" fill={`url(#${id})`} />
-        <rect x="68" y="100" width="64" height="50" rx="8" fill="#fff" opacity=".92" />
-      </>
-    );
-  const labelY = line === "frappe-mix" ? 118 : line === "syrups" ? 133 : 129;
+  const body =
+    line === "frappe-mix"
+      ? "M58 40h84a8 8 0 0 1 8 8v138a8 8 0 0 1-8 8H58a8 8 0 0 1-8-8V48a8 8 0 0 1 8-8Z"
+      : line === "syrups"
+        ? "M88 12h24v20h-2v20c0 6 26 14 26 36v94a10 10 0 0 1-10 10H74a10 10 0 0 1-10-10V88c0-22 26-30 26-36V32h-2Z"
+        : line === "toppings"
+          ? "M96 6h8l6 24h12v14c10 2 16 10 16 20v118a10 10 0 0 1-10 10H72a10 10 0 0 1-10-10V64c0-10 6-18 16-20V30h12Z"
+          : "M94 6h12l4 18v18h6c12 0 20 8 20 18v124a10 10 0 0 1-10 10H74a10 10 0 0 1-10-10V60c0-10 8-18 20-18h6V24Z";
   return (
-    <svg viewBox="0 0 200 200" className={clsx("absolute inset-0 m-auto h-full w-full", className)} role="img" aria-label={label}>
+    <svg viewBox="0 0 200 200" className={clsx("coming-soon absolute inset-0 m-auto h-full w-full", className)} role="img" aria-label={label}>
       <defs>
         <linearGradient id={id} x1="0" x2="1">
-          <stop offset="0" stopColor={color} />
-          <stop offset=".35" stopColor={`color-mix(in oklab, ${color} 70%, white)`} />
-          <stop offset="1" stopColor={`color-mix(in oklab, ${color} 75%, black)`} />
+          <stop offset="0" stopColor={`color-mix(in oklab, ${color} 45%, #120C08)`} />
+          <stop offset=".45" stopColor={`color-mix(in oklab, ${color} 75%, #120C08)`} />
+          <stop offset="1" stopColor={`color-mix(in oklab, ${color} 25%, #080504)`} />
         </linearGradient>
+        <linearGradient id={`${id}s`} x1="0" x2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity="0" />
+          <stop offset=".5" stopColor="#fff" stopOpacity=".35" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+        <clipPath id={`${id}c`}><path d={body} /></clipPath>
       </defs>
-      <ellipse cx="100" cy="194" rx="48" ry="5" fill="#000" opacity=".08" />
-      {shape}
-      <text x="100" y={labelY} textAnchor="middle" fontSize="11" fontWeight="700"
-        {...(short.length > 7 ? { textLength: line === "syrups" ? 48 : 56, lengthAdjust: "spacingAndGlyphs" } : {})} fill="#1f1a17" style={{ fontFamily: "var(--font-alexandria), var(--font-outfit), sans-serif" }}>
-        {short}
-      </text>
+      <ellipse cx="100" cy="194" rx="46" ry="5" fill="#000" opacity=".5" />
+      <path d={body} fill={`url(#${id})`} />
+      <g clipPath={`url(#${id}c)`}>
+        <rect className="coming-soon-sweep" x="-60" y="0" width="50" height="200" fill={`url(#${id}s)`} transform="skewX(-18)" />
+        <path d="M70 80c3-10 8-16 14-20" stroke="#fff" strokeOpacity=".3" strokeWidth="4" strokeLinecap="round" fill="none" />
+      </g>
+      <path d={body} fill="none" stroke="#D4A35A" strokeOpacity=".55" strokeWidth="1" />
     </svg>
   );
 }

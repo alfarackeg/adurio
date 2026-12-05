@@ -117,7 +117,12 @@
     "next": "Next",
     "linesEyebrow": "Adurio lines",
     "lineFlavors": "<b>{count}</b> {count, plural, one {flavor} other {flavors}}",
-    "lineCta": "View products"
+    "lineCta": "View products",
+    "statSince": "Established",
+    "statFlavours": "Flavours",
+    "statLines": "Product lines",
+    "showcaseCta": "Discover this flavour",
+    "comingSoon": "Photo coming soon"
   },
   "footer": {
     "about": "Adurio makes flavor syrups, fruit pure sauces, toppings and frappé mixes for cafés, restaurants and home.",

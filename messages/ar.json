@@ -117,7 +117,12 @@
     "next": "التالي",
     "linesEyebrow": "خطوط أدوريو",
     "lineFlavors": "<b>{count}</b> {count, plural, one {نكهة} two {نكهة} few {نكهات} other {نكهة}}",
-    "lineCta": "شوف المنتجات"
+    "lineCta": "شوف المنتجات",
+    "statSince": "سنة التأسيس",
+    "statFlavours": "نكهة",
+    "statLines": "خطوط منتجات",
+    "showcaseCta": "اكتشف النكهة دي",
+    "comingSoon": "الصورة قريبًا"
   },
   "footer": {
     "about": "أدوريو: سيرب نكهات وصوص فواكه وتوبينج وفرابيه ميكس للكافيهات والمطاعم والبيت.",

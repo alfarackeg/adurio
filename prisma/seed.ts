@@ -112,9 +112,26 @@ async function seedOwner() {
   console.log(`✓ owner admin: ${email} (must change password on first login)`);
 }
 
+/** Fills contact fields that were saved empty in the admin; anything typed there is kept. */
+async function fillContactBlanks() {
+  const row = await db.siteSetting.findUnique({ where: { key: "contact" } });
+  if (!row || typeof row.value !== "object" || row.value === null) return;
+  const v = row.value as Record<string, unknown>;
+  const addr = (v.address ?? {}) as { ar?: string; en?: string };
+  const next = { ...v };
+  if (!v.phone) next.phone = "01101075493";
+  if (!v.whatsapp) next.whatsapp = "201101075493";
+  if (!addr.ar && !addr.en) next.address = { ar: "العبور، جمعية المهندسين العرب، طريق ٦ تقاطع طريق ١١", en: "Al-Obour, Arab Engineers Association, Road 6, intersection with Road 11" };
+  if (JSON.stringify(next) !== JSON.stringify(v)) {
+    await db.siteSetting.update({ where: { key: "contact" }, data: { value: next as object } });
+    console.log("✓ contact blanks filled");
+  }
+}
+
 async function main() {
   await seedCatalogue();
   await seedProductPhotos();
+  await fillContactBlanks();
   await seedRecipes();
   await seedContent();
   await seedOwner();

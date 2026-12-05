@@ -31,6 +31,7 @@ export function SettingsForms({ settings }: { settings: SiteSettings }) {
           <input type="hidden" name="_group" value="brand" />
           <LocalizedInput label="Brand name" name="name" values={s.brand.name} />
           <LocalizedInput label="Tagline" name="tagline" values={s.brand.tagline} />
+          <LocalizedInput label="Heritage line (e.g. Since 1882)" name="since" values={s.brand.since} />
           <div className="grid gap-4 md:grid-cols-2">
             <ImageInput kind="logo" label={`${t("Logo (light background)")} — ${t("Arabic")}`} name="logoLightAr" defaultValue={s.brand.logo.light.ar} aspect="aspect-[3/1]" />
             <ImageInput kind="logo" label={`${t("Logo (light background)")} — ${t("English")}`} name="logoLightEn" defaultValue={s.brand.logo.light.en} aspect="aspect-[3/1]" />
