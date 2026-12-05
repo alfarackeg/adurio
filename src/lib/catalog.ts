@@ -6,8 +6,10 @@ import type { Prisma } from "@/generated/prisma/client";
 import { CONTENT_TAG } from "./cache";
 
 const L = (ar: string, en: string): Localized => ({ ar, en });
+// Each deployment re-runs the seed, so its cache entries must not be shared with older deployments.
+const BUILD = process.env.VERCEL_DEPLOYMENT_ID || process.env.VERCEL_GIT_COMMIT_SHA || "local";
 const cached = <A extends unknown[], R>(fn: (...a: A) => Promise<R>, key: string) =>
-  unstable_cache(fn, [key], { tags: [CONTENT_TAG], revalidate: 3600 });
+  unstable_cache(fn, [key, BUILD], { tags: [CONTENT_TAG], revalidate: 3600 });
 
 /** Never let a DB outage take the whole site down: log and return a fallback. */
 async function safe<T>(label: string, fallback: T, run: () => Promise<T>): Promise<T> {

@@ -52,16 +52,26 @@ async function seedCatalogue() {
 
 /** Attach the bundled cut-out photos to products that still have no images (admin uploads are never touched). */
 async function seedProductPhotos() {
-  let added = 0;
+  let added = 0, refreshed = 0;
   for (const ph of productPhotos) {
-    const p = await db.product.findFirst({ where: { slug: ph.slug, category: { slug: ph.line } }, include: { _count: { select: { images: true } } } });
-    if (!p || p._count.images > 0) continue;
+    const p = await db.product.findFirst({ where: { slug: ph.slug, category: { slug: ph.line } }, include: { images: { select: { id: true, url: true, width: true, height: true, blur: true } } } });
+    if (!p) continue;
+    // Bundled photos live under /products/<line>/; when a file is renamed, the old link is moved to it.
+    const own = p.images.find((i) => i.url === ph.url) ?? p.images.find((i) => i.url === `/products/${ph.line}/${ph.slug}.png`);
+    if (own) {
+      if (own.url !== ph.url || own.width !== ph.width || own.height !== ph.height || own.blur !== ph.blur) {
+        await db.productImage.update({ where: { id: own.id }, data: { url: ph.url, width: ph.width, height: ph.height, blur: ph.blur } });
+        refreshed++;
+      }
+      continue;
+    }
+    if (p.images.length > 0) continue; // the admin uploaded its own photos
     await db.productImage.create({
       data: { productId: p.id, url: ph.url, altAr: p.nameAr, altEn: p.nameEn, kind: "CUTOUT", isMain: true, width: ph.width, height: ph.height, blur: ph.blur, sortOrder: 0 },
     });
     added++;
   }
-  console.log(`✓ product photos: ${added} attached`);
+  console.log(`✓ product photos: ${added} attached, ${refreshed} refreshed`);
 }
 
 async function seedRecipes() {
@@ -85,6 +95,8 @@ async function seedContent() {
   }
   if ((await db.valueCard.count()) === 0) for (const [i, v] of d.valueCards.entries()) await db.valueCard.create({ data: { ...v, sortOrder: i } });
   if ((await db.heroSlide.count()) === 0) for (const [i, s] of d.heroSlides.entries()) await db.heroSlide.create({ data: { ...s, sortOrder: i } });
+  // Earlier seeds used blue and brown slide colors; move only those untouched values to the brand palette.
+  for (const [from, to] of [["#1565C0", "#8E2E17"], ["#4E2A1E", "#3B2418"]]) await db.heroSlide.updateMany({ where: { bgColor: from }, data: { bgColor: to } });
   if ((await db.faqItem.count()) === 0) for (const [i, f] of d.faq.entries()) await db.faqItem.create({ data: { ...f, sortOrder: i } });
   for (const p of d.pages) await db.page.upsert({ where: { slug: p.slug }, update: {}, create: { isDraft: true, ...p } });
   console.log("✓ home sections, value cards, hero slides, FAQ, pages");

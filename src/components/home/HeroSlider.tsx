@@ -8,11 +8,18 @@ import { clsx } from "clsx";
 import { Link } from "@/i18n/navigation";
 import { buttonClass } from "@/components/ui/Button";
 import { ArrowIcon } from "@/components/ui/icons";
-import { HeroVisual } from "./HeroVisual";
+import { HeroVisual, type HeroPhoto } from "./HeroVisual";
 
-export type Slide = { id: string; image: string | null; title: string; subtitle: string; buttonText: string; buttonHref: string; animated: boolean; bgColor: string };
+export type Slide = { id: string; image: string | null; title: string; subtitle: string; buttonText: string; buttonHref: string; animated: boolean; bgColor: string; photos?: HeroPhoto[] };
 
 const isExternal = (h: string) => /^https?:\/\//.test(h);
+
+/** Every slide gets the same lit-from-the-corner gradient, built from its own color (the brand orange by default). */
+function heroBackground(color: string) {
+  const c = /^#[0-9a-fA-F]{3,8}$/.test(color) ? color : "var(--color-primary)";
+  const deep = color ? `color-mix(in oklab, ${c} 62%, black)` : "var(--color-primary-ink)";
+  return `radial-gradient(120% 120% at 20% 10%, color-mix(in oklab, ${c} 82%, white) 0%, ${c} 38%, ${deep} 100%)`;
+}
 
 /** Admin-managed hero slider. Autoplays every 7s (paused on hover/focus or reduced motion); swipe on touch. */
 export function HeroSlider({ slides, rtl, secondary }: { slides: Slide[]; rtl: boolean; secondary: { label: string; href: string } }) {
@@ -35,7 +42,7 @@ export function HeroSlider({ slides, rtl, secondary }: { slides: Slide[]; rtl: b
     <section className="container-page pt-2 sm:pt-4" aria-roledescription="carousel" aria-label={s.title}>
       <div
         className="relative overflow-hidden rounded-lg text-on-primary"
-        style={{ background: s.bgColor || "radial-gradient(120% 120% at 20% 10%, var(--color-primary) 0%, var(--color-primary-ink) 70%)" }}
+        style={{ background: heroBackground(s.bgColor), transition: "background 0.6s ease" }}
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
         onFocus={() => setPaused(true)}
@@ -48,12 +55,9 @@ export function HeroSlider({ slides, rtl, secondary }: { slides: Slide[]; rtl: b
           touchX.current = null;
         }}
       >
-        {!s.bgColor && (
-          <>
-            <div className="pointer-events-none absolute -end-24 -top-24 size-72 rounded-full bg-secondary/80 blur-2xl" aria-hidden />
-            <div className="pointer-events-none absolute -start-16 -bottom-20 size-64 rounded-full bg-accent/60 blur-2xl" aria-hidden />
-          </>
-        )}
+        {/* Soft glows in the brand colors, on every slide */}
+        <div className={clsx("pointer-events-none absolute -end-24 -top-24 size-72 rounded-full blur-2xl", s.bgColor ? "bg-primary/70" : "bg-secondary/80")} aria-hidden />
+        <div className="pointer-events-none absolute -start-16 -bottom-20 size-64 rounded-full bg-accent/55 blur-2xl" aria-hidden />
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={s.id}
@@ -90,10 +94,10 @@ export function HeroSlider({ slides, rtl, secondary }: { slides: Slide[]; rtl: b
                   <Image src={s.image} alt="" fill priority={i === 0} sizes="(min-width: 768px) 40vw, 1px" className="object-cover" />
                 </div>
               ) : (
-                <HeroVisual />
+                <HeroVisual photos={s.photos} />
               )}
             </div>
-            {s.animated && <div className="relative flex justify-center md:hidden"><HeroVisual /></div>}
+            {s.animated && <div className="relative flex justify-center md:hidden"><HeroVisual photos={s.photos} /></div>}
           </motion.div>
         </AnimatePresence>
 

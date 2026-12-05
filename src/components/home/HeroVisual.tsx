@@ -1,12 +1,14 @@
 "use client";
 
 import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
+import Image from "next/image";
 import { useEffect } from "react";
 
 /**
- * Floating bottles + drifting fruit with mouse and scroll parallax.
- * PLACEHOLDER SHAPES: phase 2 swaps these SVG bottles for the real background-removed product cut-outs.
+ * Floating products + drifting fruit with mouse and scroll parallax.
+ * Shows the real cut-out photos when given (centre, left, right); drawn bottles otherwise.
  */
+export type HeroPhoto = { url: string; width: number; height: number };
 const bottles = [
   { color: "#1E88E5", label: "#0D47A1", x: "50%", y: "50%", h: 300, depth: 1, rot: -4, delay: 0 },
   { color: "#E53935", label: "#8E0000", x: "22%", y: "60%", h: 240, depth: 0.6, rot: -10, delay: 0.4 },
@@ -21,7 +23,7 @@ const fruits = [
   { kind: "berry", x: "36%", y: "88%", s: 34, depth: 1.4, delay: 0.9 },
 ] as const;
 
-export function HeroVisual() {
+export function HeroVisual({ photos = [] }: { photos?: HeroPhoto[] }) {
   const reduce = useReducedMotion();
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
@@ -41,7 +43,7 @@ export function HeroVisual() {
   }, [mx, my, reduce]);
 
   return (
-    <div className="relative aspect-square w-full max-w-[34rem]" aria-hidden>
+    <div className="@container relative aspect-square w-full max-w-[34rem]" aria-hidden>
       <div className="absolute inset-[8%] rounded-full bg-on-primary/10" />
       <div className="absolute inset-[22%] rounded-full bg-on-primary/10" />
       {fruits.map((f, i) => (
@@ -66,7 +68,7 @@ export function HeroVisual() {
               transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut", delay: b.delay }}
               style={{ rotate: b.rot }}
             >
-              <Bottle color={b.color} label={b.label} height={b.h} />
+              {photos[i] ? <Photo photo={photos[i]} height={b.h * 1.12} /> : <Bottle color={b.color} label={b.label} height={b.h} />}
             </motion.div>
           </motion.div>
         </Parallax>
@@ -83,6 +85,18 @@ function Parallax({ x, y, depth, scroll, style, children, reduce }: { x: MV; y: 
     <motion.div className="absolute -translate-x-1/2 -translate-y-1/2" style={{ ...style, x: reduce ? 0 : tx, y: reduce ? 0 : ty }}>
       {children}
     </motion.div>
+  );
+}
+
+/** Sized in container units, so the line-up shrinks with the visual on small screens (544px = full size). */
+function Photo({ photo, height }: { photo: HeroPhoto; height: number }) {
+  const w = Math.round((height * photo.width) / photo.height);
+  return (
+    <Image
+      src={photo.url} alt="" width={w} height={Math.round(height)} sizes={`${w}px`} priority
+      className="max-w-none drop-shadow-[0_24px_24px_rgba(0,0,0,0.3)]"
+      style={{ width: "auto", height: `${((height / 544) * 100).toFixed(2)}cqw` }}
+    />
   );
 }
 

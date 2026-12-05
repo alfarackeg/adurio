@@ -16,12 +16,11 @@ Everything below can be added from the admin dashboard (`/admin`) once the site 
 - [ ] Facebook, Instagram, TikTok, YouTube links
 
 ## Catalogue
-- [x] Cut-out photos for 15 products (from the photos you sent): syrups — strawberry, almond, cherry, raspberry, blueberry; pure sauces — blueberry, strawberry, kiwi, peach, watermelon; toppings — chocolate, caramel, cinnamon biscuit; frappé — vanilla, chocolate.
+- [x] Cut-out photos for 24 products (from the photos you sent): syrups — strawberry, almond, cherry, raspberry, blueberry, sugar cane, toasted marshmallow, white mint; pure sauces — blueberry, strawberry, kiwi, peach, watermelon, passion fruit, green apple, mango, cherry, coconut; toppings — chocolate, caramel, cinnamon biscuit; frappé — vanilla, chocolate, coffee.
 - [ ] **Photos for the other products** — they still show a drawn bottle in their flavor color. Clear, front-facing photos (one bottle each, plain background) are enough; I cut out the background. Upload per product in Admin → Products, or send them.
-  - Syrups: blue curaçao, pomegranate, peach, passion fruit, watermelon, mojito, green mint, white mint, triple sec, hazelnut, café coffee, toasted marshmallow, sugar cane, sweet & sour, piña colada, coconut, cola, vanilla, energy, pistachio, mango, pineapple
-  - Pure sauces: mixberry, mango, green apple, coconut, passion fruit, cherry
+  - Syrups: blue curaçao, pomegranate, peach, passion fruit, watermelon, mojito, green mint, triple sec, hazelnut, café coffee, sweet & sour, piña colada, coconut, cola, vanilla, energy, pistachio, mango, pineapple
+  - Pure sauces: mixberry
   - Toppings: white chocolate, strawberry, blueberry, pistachio, borio
-  - Frappé: coffee
 - [ ] Is **caramel syrup** a product? One photo shows an Adurio caramel syrup bottle, but it is not in the catalogue yet.
 - [ ] Confirm the **frappé price** seen on the price list (245 EGP per 1 kg can, carton of 6) before it is published.
 - [ ] **Prices and sizes** — Admin → Bulk prices (empty = “Ask for price”).

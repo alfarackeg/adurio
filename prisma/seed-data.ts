@@ -170,8 +170,8 @@ export const valueCards = [
 
 export const heroSlides = [
   { titleAr: "تذوق سحر الطبيعة", titleEn: "Moments of Nature", subtitleAr: "سيرب نكهات وصوص فواكه وتوبينج وفرابيه ميكس، لمشروبات وحلويات الكافيه والبيت.", subtitleEn: "Flavor syrups, fruit pure sauces, toppings and frappé mixes for café and home drinks and desserts.", buttonTextAr: "تصفح المنتجات", buttonTextEn: "Browse products", buttonHref: "/products", animated: true },
-  { titleAr: "صيفك منعش مع أدوريو", titleEn: "A fresh summer with Adurio", subtitleAr: "موهيتو، ليمونادة، سموزي… كل اللي محتاجه نكهة.", subtitleEn: "Mojitos, lemonades, smoothies — all they need is a flavor.", buttonTextAr: "شوف الوصفات", buttonTextEn: "See recipes", buttonHref: "/recipes", animated: true, bgColor: "#1565C0" },
-  { titleAr: "من غيره الحلو.. مايحلاش", titleEn: "Desserts need a finishing touch", subtitleAr: "صوص توبينج شوكولاتة وكراميل وفستق وأكتر للآيس كريم والوافل.", subtitleEn: "Chocolate, caramel, pistachio and more toppings for ice cream and waffles.", buttonTextAr: "صوص التوبينج", buttonTextEn: "Shop toppings", buttonHref: "/products/toppings", animated: true, bgColor: "#4E2A1E" },
+  { titleAr: "صيفك منعش مع أدوريو", titleEn: "A fresh summer with Adurio", subtitleAr: "موهيتو، ليمونادة، سموزي… كل اللي محتاجه نكهة.", subtitleEn: "Mojitos, lemonades, smoothies — all they need is a flavor.", buttonTextAr: "شوف الوصفات", buttonTextEn: "See recipes", buttonHref: "/recipes", animated: true, bgColor: "#8E2E17" },
+  { titleAr: "من غيره الحلو.. مايحلاش", titleEn: "Desserts need a finishing touch", subtitleAr: "صوص توبينج شوكولاتة وكراميل وفستق وأكتر للآيس كريم والوافل.", subtitleEn: "Chocolate, caramel, pistachio and more toppings for ice cream and waffles.", buttonTextAr: "صوص التوبينج", buttonTextEn: "Shop toppings", buttonHref: "/products/toppings", animated: true, bgColor: "#3B2418" },
 ];
 
 export const faq = [
