@@ -56,8 +56,9 @@ async function seedProductPhotos() {
   for (const ph of productPhotos) {
     const p = await db.product.findFirst({ where: { slug: ph.slug, category: { slug: ph.line } }, include: { images: { select: { id: true, url: true, width: true, height: true, blur: true } } } });
     if (!p) continue;
-    // Bundled photos live under /products/<line>/; when a file is renamed, the old link is moved to it.
-    const own = p.images.find((i) => i.url === ph.url) ?? p.images.find((i) => i.url === `/products/${ph.line}/${ph.slug}.png`);
+    // Bundled photos live under /products/<line>/<slug>[-v2|-can].png; when a file is replaced, the old link is moved to it.
+    const earlier = new RegExp(`^/products/${ph.line}/${ph.slug}(-v\\d+|-can)?\\.png$`);
+    const own = p.images.find((i) => i.url === ph.url) ?? p.images.find((i) => earlier.test(i.url));
     if (own) {
       if (own.url !== ph.url || own.width !== ph.width || own.height !== ph.height || own.blur !== ph.blur) {
         await db.productImage.update({ where: { id: own.id }, data: { url: ph.url, width: ph.width, height: ph.height, blur: ph.blur } });
