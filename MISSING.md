@@ -10,12 +10,19 @@ Everything below can be added from the admin dashboard (`/admin`) once the site 
 
 ## Contact (Admin → Brand & settings → Contact)
 - [ ] **WhatsApp number** — until it is set, every WhatsApp button is hidden and orders are only saved to the inbox.
-- [ ] Phone number (call buttons are hidden until set)
-- [ ] Email, address, working hours, Google Maps embed
+- [ ] Phone number (call buttons are hidden until set) — the price list shows 01101075493; confirm it, and whether it is also the WhatsApp number.
+- [ ] Email, address, working hours, Google Maps embed — the price list shows “AL-OBOUR – First Industrial Area”; confirm it.
 - [ ] Facebook, Instagram, TikTok, YouTube links
 
 ## Catalogue
-- [ ] **Product photos** — not reachable from the cloud build session (they are on your PC). Upload them per product in Admin → Products (cut-out PNGs look best on the colored cards). Until then each product shows a drawn bottle in its flavor color.
+- [x] Cut-out photos for 15 products (from the photos you sent): syrups — strawberry, almond, cherry, raspberry, blueberry; pure sauces — blueberry, strawberry, kiwi, peach, watermelon; toppings — chocolate, caramel, cinnamon biscuit; frappé — vanilla, chocolate.
+- [ ] **Photos for the other products** — they still show a drawn bottle in their flavor color. Clear, front-facing photos (one bottle each, plain background) are enough; I cut out the background. Upload per product in Admin → Products, or send them.
+  - Syrups: blue curaçao, pomegranate, peach, passion fruit, watermelon, mojito, green mint, white mint, triple sec, hazelnut, café coffee, toasted marshmallow, sugar cane, sweet & sour, piña colada, coconut, cola, vanilla, energy, pistachio, mango, pineapple
+  - Pure sauces: mixberry, mango, green apple, coconut, passion fruit, cherry
+  - Toppings: white chocolate, strawberry, blueberry, pistachio, borio
+  - Frappé: coffee
+- [ ] Is **caramel syrup** a product? One photo shows an Adurio caramel syrup bottle, but it is not in the catalogue yet.
+- [ ] Confirm the **frappé price** seen on the price list (245 EGP per 1 kg can, carton of 6) before it is published.
 - [ ] **Prices and sizes** — Admin → Bulk prices (empty = “Ask for price”).
 - [ ] Check every product description — they are starter text; correct anything that isn't accurate for your products.
 - [ ] Are flavors like Mojito, Blue Curaçao, Triple Sec and Piña Colada **alcohol-free**? Customers often ask. The site makes no claim either way until you confirm — then add it to the descriptions and as an FAQ entry.
@@ -30,7 +37,7 @@ Everything below can be added from the admin dashboard (`/admin`) once the site 
 - [ ] Café-kit discount tiers, if you offer them — hidden until added.
 
 ## Accounts & services (need your decision — nothing has been bought)
-- [ ] Vercel project with a **Neon Postgres** database and a **Blob** store (both have free tiers).
-- [ ] `AUTH_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` in Vercel environment variables.
+- [x] Vercel project with a Neon Postgres database and a Blob store (free tiers) — live at https://adurio.vercel.app.
+- [x] `AUTH_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` set in Vercel. Change the temporary admin password after your first login.
 - [ ] Custom domain (when you're ready — not connected).
 - [ ] Meta Pixel / TikTok Pixel / GA4 IDs and Google Search Console verification code (optional).
