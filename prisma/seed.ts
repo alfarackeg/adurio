@@ -8,6 +8,7 @@ import bcrypt from "bcryptjs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
 import * as d from "./seed-data";
+import { productPhotos } from "./product-photos";
 
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
 const HOME_SECTIONS = ["hero", "lines", "marquee", "bestSellers", "kit", "why", "video", "recipes", "wholesale", "reviews", "social", "newsletter"];
@@ -49,6 +50,20 @@ async function seedCatalogue() {
   console.log(`✓ catalogue: ${all.length} products`);
 }
 
+/** Attach the bundled cut-out photos to products that still have no images (admin uploads are never touched). */
+async function seedProductPhotos() {
+  let added = 0;
+  for (const ph of productPhotos) {
+    const p = await db.product.findFirst({ where: { slug: ph.slug, category: { slug: ph.line } }, include: { _count: { select: { images: true } } } });
+    if (!p || p._count.images > 0) continue;
+    await db.productImage.create({
+      data: { productId: p.id, url: ph.url, altAr: p.nameAr, altEn: p.nameEn, kind: "CUTOUT", isMain: true, width: ph.width, height: ph.height, blur: ph.blur, sortOrder: 0 },
+    });
+    added++;
+  }
+  console.log(`✓ product photos: ${added} attached`);
+}
+
 async function seedRecipes() {
   if ((await db.recipe.count()) > 0) return console.log("· recipes exist, skipped");
   for (const r of d.recipes) {
@@ -86,6 +101,7 @@ async function seedOwner() {
 
 async function main() {
   await seedCatalogue();
+  await seedProductPhotos();
   await seedRecipes();
   await seedContent();
   await seedOwner();

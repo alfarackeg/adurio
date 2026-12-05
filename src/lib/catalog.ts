@@ -59,6 +59,8 @@ export type CategoryDTO = {
   seoTitle: Localized;
   seoDesc: Localized;
   count: number;
+  /** Up to three products shown on the line's card — products with a photo first. */
+  showcase: { slug: string; name: Localized; color: string; image: ImageDTO | null }[];
 };
 export type TasteDTO = { slug: string; name: Localized };
 export type RecipeCardDTO = { id: string; slug: string; kind: "DRINK" | "DESSERT"; title: Localized; summary: Localized; image: string | null; prepMinutes: number | null; servings: number | null; updatedAt: string };
@@ -113,12 +115,28 @@ export const getCategories = cached(
       const rows = await db.category.findMany({
         where: { active: true },
         orderBy: { sortOrder: "asc" },
-        include: { _count: { select: { products: { where: { active: true } } } } },
+        include: {
+          _count: { select: { products: { where: { active: true } } } },
+          products: {
+            where: { active: true },
+            orderBy: [{ featured: "desc" }, { sortOrder: "asc" }],
+            take: 40,
+            select: { slug: true, nameAr: true, nameEn: true, brandColor: true, images: { where: { isMain: true }, take: 1 } },
+          },
+        },
       });
-      return rows.map((c) => ({
-        id: c.id, slug: c.slug, name: L(c.nameAr, c.nameEn), blurb: L(c.blurbAr, c.blurbEn), intro: L(c.introAr, c.introEn),
-        image: c.image, color: c.color, seoTitle: L(c.seoTitleAr, c.seoTitleEn), seoDesc: L(c.seoDescAr, c.seoDescEn), count: c._count.products,
-      }));
+      return rows.map((c) => {
+        const withPhoto = c.products.filter((p) => p.images.length);
+        // Real photos only once any exist; drawn bottles only for a line with no photos at all.
+        const showcase = (withPhoto.length ? withPhoto : c.products).slice(0, 3).map((p) => ({
+          slug: p.slug, name: L(p.nameAr, p.nameEn), color: p.brandColor, image: p.images[0] ? mapImage(p.images[0]) : null,
+        }));
+        return {
+          id: c.id, slug: c.slug, name: L(c.nameAr, c.nameEn), blurb: L(c.blurbAr, c.blurbEn), intro: L(c.introAr, c.introEn),
+          image: c.image, color: c.color, seoTitle: L(c.seoTitleAr, c.seoTitleEn), seoDesc: L(c.seoDescAr, c.seoDescEn), count: c._count.products,
+          showcase,
+        };
+      });
     }),
   "categories",
 );

@@ -9,6 +9,8 @@ import { Reveal } from "@/components/ui/Reveal";
 import { ButtonLink } from "@/components/ui/Button";
 import { ProductCard, ProductGrid } from "@/components/product/ProductCard";
 import { RecipeCard } from "@/components/recipe/RecipeCard";
+import { ProductVisual } from "@/components/product/ProductVisual";
+import { LineHeading } from "./LineHeading";
 import { NewsletterForm } from "@/components/layout/NewsletterForm";
 import {
   ArrowIcon, CupIcon, DropIcon, HeartIcon, InstagramIcon, LeafIcon, ListIcon, PlayIcon, SparkIcon, StarIcon, StoreIcon, TruckIcon,
@@ -34,47 +36,52 @@ function SectionTitle({ title, subtitle, cta }: { title: string; subtitle?: stri
 
 // ---------- Lines ----------
 
+const BOTTLE_SLOTS: Record<number, string[]> = { 1: ["b-center"], 2: ["b-pair-l", "b-pair-r"], 3: ["b-center", "b-left", "b-right"] };
+
 export async function LinesSection({ categories, text }: { categories: CategoryDTO[]; text: Text }) {
   if (!categories.length) return null;
-  const [locale, t] = await Promise.all([getLocale(), getTranslations("products")]);
+  const [locale, t] = await Promise.all([getLocale(), getTranslations("home")]);
   return (
-    <section className="container-page mt-20">
-      <SectionTitle title={L(text.linesTitle, locale)} subtitle={L(text.linesSubtitle, locale)} />
-      <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-        {categories.map((c, i) => (
-          <Reveal key={c.id} delay={i * 0.08}>
-            <Link
-              href={`/products/${c.slug}`}
-              className="group relative flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-card p-4 text-white shadow-card transition-transform duration-300 hover:-translate-y-1 sm:p-6"
-              style={{ background: `linear-gradient(160deg, color-mix(in oklab, ${c.color} 70%, white) 0%, ${c.color} 55%, color-mix(in oklab, ${c.color} 70%, black) 100%)` }}
-            >
-              {c.image && (
-                <>
-                  <Image src={c.image} alt="" fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
-                  <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" aria-hidden />
-                </>
-              )}
-              {c.slug === "toppings" && !c.image && <Drip />}
-              <span className="absolute end-4 top-4 grid size-10 place-items-center rounded-pill bg-white/20 backdrop-blur transition-transform group-hover:scale-110">
-                <ArrowIcon className="size-5 rtl:-scale-x-100" />
-              </span>
-              <span className="relative text-xl font-black sm:text-2xl">{L(c.name, locale)}</span>
-              {L(c.blurb, locale) && <span className="relative mt-1 line-clamp-2 text-sm text-white/85">{L(c.blurb, locale)}</span>}
-              {c.count > 0 && <span className="relative mt-3 text-xs font-semibold text-white/80">{t("productsInLine", { count: c.count })}</span>}
-            </Link>
-          </Reveal>
-        ))}
+    <section className="mt-20 overflow-hidden py-4">
+      <LineHeading eyebrow={t("linesEyebrow")} title={L(text.linesTitle, locale)} subtitle={L(text.linesSubtitle, locale)} />
+      <div className="container-page !px-0 lg:!px-6">
+        <div className="line-strip">
+          {categories.map((c) => {
+            const name = L(c.name, locale);
+            return (
+              <Link
+                key={c.id}
+                href={`/products/${c.slug}`}
+                className="line-card"
+                style={{ background: `color-mix(in oklab, ${c.color} 42%, #FFF3E0)` }}
+                aria-label={name}
+              >
+                {c.count > 0 && (
+                  <span className="line-card-count">{t.rich("lineFlavors", { count: c.count, b: (chunks) => <strong>{chunks}</strong> })}</span>
+                )}
+                <span className="line-card-bottles" aria-hidden>
+                  {c.showcase.map((p, i) => {
+                    const ratio = p.image?.width && p.image.height ? p.image.width / p.image.height : 0.42;
+                    return (
+                      <span key={p.slug} className={`line-card-bot ${BOTTLE_SLOTS[c.showcase.length][i]}`} style={{ aspectRatio: String(ratio) }}>
+                        <ProductVisual image={p.image} line={c.slug} color={p.color} name={L(p.name, locale)} sizes="(min-width: 1024px) 12vw, 30vw" />
+                      </span>
+                    );
+                  })}
+                </span>
+                <span className="line-card-info">
+                  <span className="line-card-name">{name}</span>
+                  <span className="line-card-cta" style={{ background: c.color }}>
+                    {t("lineCta")}
+                    <ArrowIcon />
+                  </span>
+                </span>
+              </Link>
+            );
+          })}
+        </div>
       </div>
     </section>
-  );
-}
-
-/** Chocolate drip along the toppings tile's top edge; extends on hover. */
-function Drip() {
-  return (
-    <svg className="absolute inset-x-0 top-0 h-20 w-full origin-top scale-y-60 transition-transform duration-700 ease-out group-hover:scale-y-100" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden>
-      <path fill="#3E2014" d="M0 0h200v14c-6 0-8 4-8 12s-3 12-7 12-7-4-7-12-3-10-8-10-8 4-8 22-4 18-8 18-8-4-8-18-3-20-9-20-8 6-8 14-4 10-7 10-6-3-6-10-4-12-10-12-9 8-9 26-4 24-8 24-8-6-8-24-4-26-10-26-8 4-8 10-3 8-6 8-6-3-6-8-4-6-8-6V0Z" />
-    </svg>
   );
 }
 
