@@ -5,7 +5,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { submitWholesale } from "@/lib/public-actions";
 import { attribution, track } from "@/lib/track";
 import { governorates } from "@/data/governorates";
-import { buttonClass } from "@/components/ui/Button";
 import { WhatsAppIcon } from "@/components/ui/icons";
 import { FormField, Honeypot, fieldCls } from "@/components/forms/fields";
 
@@ -21,12 +20,12 @@ export function WholesaleForm() {
 
   if (done) {
     return (
-      <div className="rounded-lg border border-line bg-surface p-8 text-center shadow-card">
-        <span className="mx-auto grid size-16 place-items-center rounded-pill bg-primary-soft text-3xl">✓</span>
+      <div className="lux-form p-10 text-center">
+        <span className="mx-auto grid size-16 place-items-center rounded-full border border-gold/50 text-3xl text-gold shadow-[0_0_40px_-8px_rgb(212_163_90/.7)]">✓</span>
         <h2 className="mt-4 text-2xl font-black">{t("wholesale.thanksTitle")}</h2>
         <p className="mt-3 text-ink-muted">{t("wholesale.thanksText", { ref: done.ref })}</p>
-        <p className="mt-4 inline-block rounded-md bg-muted px-4 py-2 font-mono font-bold" dir="ltr">{done.ref}</p>
-        {done.waUrl && <div className="mt-6"><a href={done.waUrl} target="_blank" rel="noopener" className={buttonClass("whatsapp", "lg")}><WhatsAppIcon className="size-5" />{t("order.openWhatsApp")}</a></div>}
+        <p className="mt-4 inline-block rounded-xl border border-gold/30 bg-gold/10 px-4 py-2 font-mono font-bold text-gold-soft" dir="ltr">{done.ref}</p>
+        {done.waUrl && <div className="mt-6"><a href={done.waUrl} target="_blank" rel="noopener" className="lux-btn"><WhatsAppIcon className="size-5" />{t("order.openWhatsApp")}</a></div>}
       </div>
     );
   }
@@ -34,7 +33,7 @@ export function WholesaleForm() {
   return (
     <form
       noValidate
-      className="space-y-4 rounded-lg border border-line bg-surface p-6 shadow-card"
+      className="lux-form space-y-5 p-6 sm:p-8"
       onSubmit={(e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
@@ -83,7 +82,7 @@ export function WholesaleForm() {
       <FormField label={t("order.notes")}><textarea name="notes" rows={3} maxLength={2000} className={fieldCls()} /></FormField>
       <Honeypot />
       {formError && <p className="rounded-md bg-danger/10 p-3 text-sm font-semibold text-danger" role="alert">{formError}</p>}
-      <button type="submit" disabled={pending} className={buttonClass("primary", "lg", "w-full sm:w-auto")}>{pending ? t("common.sending") : t("wholesale.submit")}</button>
+      <button type="submit" disabled={pending} className="lux-btn w-full justify-center disabled:opacity-60 sm:w-auto">{pending ? t("common.sending") : t("wholesale.submit")}</button>
     </form>
   );
 }

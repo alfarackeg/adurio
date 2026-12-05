@@ -2,7 +2,7 @@
 
 import { createContext, useContext, type ReactNode } from "react";
 
-export type NavLine = { slug: string; name: string; blurb: string; color: string };
+export type NavLine = { slug: string; name: string; blurb: string; color: string; image?: string };
 export type NavTaste = { slug: string; name: string };
 export type NavData = { lines: NavLine[]; tastes: NavTaste[] };
 

@@ -82,6 +82,8 @@
     letter-spacing: -0.01em;
   }
   html.luxe[lang="en"] :where(h1, h2) { line-height: 1.02; }
+  /* Cormorant defaults to old-style figures; numbers (phones, steps, counters) read better lining. */
+  html.luxe :where(h1, h2, h3, .font-display) { font-variant-numeric: lining-nums; }
   html.luxe[lang="ar"] :where(h1, h2) { line-height: 1.45; }
   :focus-visible {
     outline: 3px solid var(--color-secondary);
@@ -124,6 +126,15 @@
 .prose-adurio a { color: var(--color-primary); text-decoration: underline; text-underline-offset: 3px; }
 .prose-adurio blockquote { border-inline-start: 4px solid var(--color-accent); padding-inline-start: 1em; color: var(--color-ink-muted); }
 .prose-adurio strong { color: var(--color-ink); }
+html.luxe .prose-adurio h2 { font-family: var(--font-display-stack); font-size: 2.1rem; font-weight: 700; line-height: 1.15; }
+html.luxe .prose-adurio h3 { font-family: var(--font-display-stack); font-size: 1.5rem; }
+html.luxe .prose-adurio a { color: var(--color-gold-soft); text-decoration-color: color-mix(in oklab, var(--color-gold) 50%, transparent); }
+html.luxe .prose-adurio blockquote { border-color: var(--color-gold); font-family: var(--font-display-stack); font-size: 1.35em; font-style: italic; color: var(--color-ink); }
+html.luxe .prose-adurio li::marker { color: var(--color-gold); }
+/* Long-form pages: the first paragraph opens large in the serif. */
+.prose-luxe > div > p:first-child { font-family: var(--font-display-stack); font-size: 1.6em; line-height: 1.45; color: var(--color-ink); }
+/* Form cards on the dark site */
+.lux-form { background: color-mix(in oklab, var(--color-surface) 72%, transparent); backdrop-filter: blur(18px); border: 1px solid color-mix(in oklab, var(--color-gold) 20%, transparent); border-radius: 1.6rem; box-shadow: 0 40px 80px -40px rgb(0 0 0 / .7); }
 
 /* ---------- Product-line cards (home) ----------
    Dark lit plinths: the line's colour glows up from below, bottles fan out on hover, gold hairline frame. */

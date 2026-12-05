@@ -6,6 +6,8 @@ import { siteUrl } from "@/config/site";
 import { L } from "@/lib/format";
 import { ProductBrowser } from "@/components/product/ProductBrowser";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
+import { BottleFan, PageHero } from "@/components/luxe/PageHero";
+import { fanImages } from "@/lib/fan";
 import { JsonLd, breadcrumbLd } from "@/components/seo/JsonLd";
 import { renderMarkdown } from "@/lib/markdown";
 
@@ -35,16 +37,16 @@ export default async function LinePage({ params, searchParams }: PageProps<"/[lo
   const products = all.filter((p) => p.line === line);
   const intro = L(c.intro, locale);
   const base = siteUrl();
+  const fan = fanImages(products, locale);
   return (
     <>
-      <section className="relative overflow-hidden" style={{ background: `linear-gradient(180deg, color-mix(in oklab, ${c.color} 16%, white), transparent)` }}>
-        <div className="container-page py-8">
-          <Breadcrumbs items={[{ label: t("common.home"), href: "/" }, { label: t("nav.products"), href: "/products" }, { label: L(c.name, locale) }]} />
-          <h1 className="mt-4 text-4xl font-black sm:text-5xl">{L(c.name, locale)}</h1>
-          {L(c.blurb, locale) && <p className="mt-2 text-lg text-ink-muted">{L(c.blurb, locale)}</p>}
-        </div>
-      </section>
-      <div className="container-page pb-8">
+      <PageHero
+        crumbs={<Breadcrumbs items={[{ label: t("common.home"), href: "/" }, { label: t("nav.products"), href: "/products" }, { label: L(c.name, locale) }]} />}
+        eyebrow={t("products.productsInLine", { count: products.length })} title={L(c.name, locale)} subtitle={L(c.blurb, locale) || undefined}
+        ghost={c.name.en || L(c.name, locale)} color={c.color}
+        aside={fan.length ? <BottleFan images={fan} color={c.color} /> : undefined}
+      />
+      <div className="container-page py-12">
         <ProductBrowser products={products} categories={categories} tastes={tastes} basePath={`/products/${line}`} showLines={false}
           query={{ taste: one(sp.taste), q: one(sp.q), sort: one(sp.sort) }} />
         {intro && <div className="prose-adurio mt-14 max-w-3xl text-ink-muted" dangerouslySetInnerHTML={{ __html: renderMarkdown(intro) }} />}

@@ -76,7 +76,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   const telHref = telLink(settings.contact.phone);
   const name = loc(settings.brand.name, locale);
   const nav = {
-    lines: categories.map((c) => ({ slug: c.slug, name: loc(c.name, locale), blurb: loc(c.blurb, locale), color: c.color })),
+    lines: categories.map((c) => ({ slug: c.slug, name: loc(c.name, locale), blurb: loc(c.blurb, locale), color: c.color, image: c.showcase.find((x) => x.image?.kind === "CUTOUT")?.image?.url })),
     tastes: tastes.map((g) => ({ slug: g.slug, name: loc(g.name, locale) })),
   };
 

@@ -8,7 +8,6 @@ import { orderList, useOrderList } from "@/lib/order-list";
 import { submitOrder } from "@/lib/public-actions";
 import { attribution, track } from "@/lib/track";
 import { governorates } from "@/data/governorates";
-import { buttonClass } from "@/components/ui/Button";
 import { CloseIcon, ListIcon, WhatsAppIcon } from "@/components/ui/icons";
 import { FormField, Honeypot, fieldCls } from "@/components/forms/fields";
 
@@ -30,14 +29,14 @@ export function OrderClient({ currency, note, telHref }: Props) {
 
   if (done) {
     return (
-      <div className="mx-auto max-w-xl rounded-lg border border-line bg-surface p-8 text-center shadow-card">
-        <span className="mx-auto grid size-16 place-items-center rounded-pill bg-primary-soft text-3xl">✓</span>
+      <div className="lux-form mx-auto max-w-xl p-10 text-center">
+        <span className="mx-auto grid size-16 place-items-center rounded-full border border-gold/50 text-3xl text-gold shadow-[0_0_40px_-8px_rgb(212_163_90/.7)]">✓</span>
         <h2 className="mt-4 text-3xl font-black">{t("order.thanksTitle")}</h2>
         <p className="mt-3 text-ink-muted">{t("order.thanksText", { ref: done.ref })}</p>
-        <p className="mt-4 inline-block rounded-md bg-muted px-4 py-2 font-mono text-lg font-bold" dir="ltr">{done.ref}</p>
+        <p className="mt-4 inline-block rounded-xl border border-gold/30 bg-gold/10 px-4 py-2 font-mono text-lg font-bold text-gold-soft" dir="ltr">{done.ref}</p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
-          {done.waUrl && <a href={done.waUrl} target="_blank" rel="noopener" className={buttonClass("whatsapp", "lg")}><WhatsAppIcon className="size-5" />{t("order.openWhatsApp")}</a>}
-          <Link href="/products" className={buttonClass("outline", "lg")}>{t("order.continue")}</Link>
+          {done.waUrl && <a href={done.waUrl} target="_blank" rel="noopener" className="lux-btn"><WhatsAppIcon className="size-5" />{t("order.openWhatsApp")}</a>}
+          <Link href="/products" className="lux-btn-ghost">{t("order.continue")}</Link>
         </div>
       </div>
     );
@@ -48,7 +47,7 @@ export function OrderClient({ currency, note, telHref }: Props) {
       <div className="rounded-lg border border-dashed border-line p-12 text-center">
         <ListIcon className="mx-auto size-12 text-ink-muted" />
         <p className="mt-4 text-lg font-semibold">{t("order.empty")}</p>
-        <Link href="/products" className={buttonClass("primary", "lg", "mt-6")}>{t("order.emptyCta")}</Link>
+        <Link href="/products" className="lux-btn mt-8">{t("order.emptyCta")}</Link>
       </div>
     );
   }
@@ -86,12 +85,12 @@ export function OrderClient({ currency, note, telHref }: Props) {
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_26rem]">
       <section>
-        <ul className="divide-y divide-line rounded-card border border-line bg-surface">
+        <ul className="lux-form divide-y divide-white/[0.06] overflow-hidden">
           {items.map((i) => {
             const key = { productId: i.productId, variantId: i.variantId };
             return (
               <li key={`${i.productId}-${i.variantId ?? ""}`} className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
-                <Link href={`/products/${i.line}/${i.slug}`} className="relative size-16 shrink-0 overflow-hidden rounded-md bg-muted">
+                <Link href={`/products/${i.line}/${i.slug}`} className="relative size-18 shrink-0 overflow-hidden rounded-2xl bg-[radial-gradient(circle_at_50%_70%,rgb(235_84_53/.35),#120C08_75%)]">
                   {i.image ? <Image src={i.image} alt="" fill sizes="64px" className="object-contain p-1" /> : <ListIcon className="absolute inset-0 m-auto size-6 text-ink-muted" />}
                 </Link>
                 <div className="min-w-0 flex-1">
@@ -103,7 +102,7 @@ export function OrderClient({ currency, note, telHref }: Props) {
                   <span className="w-8 text-center font-bold" aria-live="polite">{i.qty}</span>
                   <button type="button" className="size-10 font-bold" onClick={() => orderList.setQty(key, Math.min(999, i.qty + 1))} aria-label="+">+</button>
                 </div>
-                <button type="button" onClick={() => orderList.remove(key)} className="grid size-9 place-items-center rounded-pill text-ink-muted hover:bg-muted hover:text-danger" aria-label={t("order.remove")}>
+                <button type="button" onClick={() => orderList.remove(key)} className="grid size-9 place-items-center rounded-pill text-ink-muted hover:bg-white/5 hover:text-danger" aria-label={t("order.remove")}>
                   <CloseIcon className="size-4" />
                 </button>
               </li>
@@ -121,10 +120,10 @@ export function OrderClient({ currency, note, telHref }: Props) {
             <p className="text-xs text-ink-muted">{t("order.totalNote")}</p>
           </div>
         </div>
-        {note && <p className="mt-6 rounded-card bg-accent-soft p-4 text-sm">{note}</p>}
+        {note && <p className="glass mt-6 rounded-[1.2rem] p-4 text-sm">{note}</p>}
       </section>
 
-      <form onSubmit={onSubmit} noValidate className="h-fit space-y-4 rounded-card border border-line bg-surface p-5 lg:sticky lg:top-28">
+      <form onSubmit={onSubmit} noValidate className="lux-form h-fit space-y-5 p-6 lg:sticky lg:top-28">
         <h2 className="text-xl font-black">{t("order.yourDetails")}</h2>
         <FormField label={t("order.name")} required error={errors.name}>
           <input name="name" autoComplete="name" required maxLength={100} className={fieldCls(!!errors.name)} />
@@ -150,7 +149,7 @@ export function OrderClient({ currency, note, telHref }: Props) {
             {(["HOME", "CAFE"] as const).map((v) => (
               <label key={v} className="cursor-pointer">
                 <input type="radio" name="customerType" value={v} defaultChecked={v === "HOME"} className="peer sr-only" />
-                <span className="flex h-11 items-center justify-center rounded-md border-2 border-line px-2 text-center text-sm font-semibold peer-checked:border-primary peer-checked:bg-primary-soft peer-focus-visible:ring-2 peer-focus-visible:ring-primary">
+                <span className="flex h-11 items-center justify-center rounded-xl border border-white/10 bg-black/20 px-2 text-center text-sm font-semibold text-ink-muted transition peer-checked:border-gold peer-checked:bg-gold/15 peer-checked:text-gold-soft peer-focus-visible:ring-2 peer-focus-visible:ring-gold">
                   {t(v === "HOME" ? "order.typeHome" : "order.typeCafe")}
                 </span>
               </label>
@@ -162,10 +161,10 @@ export function OrderClient({ currency, note, telHref }: Props) {
         </FormField>
         <Honeypot />
         {formError && <p className="rounded-md bg-danger/10 p-3 text-sm font-semibold text-danger" role="alert">{formError}</p>}
-        <button type="submit" disabled={pending} className={buttonClass("whatsapp", "lg", "w-full")}>
+        <button type="submit" disabled={pending} className="lux-btn w-full justify-center !bg-[linear-gradient(135deg,#2BD46C,#1FAF55_50%,#168A43)] !shadow-[0_18px_40px_-14px_rgb(31_175_85/.7)] disabled:opacity-60">
           <WhatsAppIcon className="size-5" />{pending ? t("common.sending") : t("order.submit")}
         </button>
-        {telHref && <a href={telHref} className={buttonClass("ghost", "md", "w-full")}>{t("common.callToOrder")}</a>}
+        {telHref && <a href={telHref} className="lux-btn-ghost w-full justify-center">{t("common.callToOrder")}</a>}
       </form>
     </div>
   );

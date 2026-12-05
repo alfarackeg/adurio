@@ -3,6 +3,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getCategories, getProducts, getTasteGroups } from "@/lib/catalog";
 import { ProductBrowser } from "@/components/product/ProductBrowser";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
+import { BottleFan, PageHero } from "@/components/luxe/PageHero";
+import { fanImages } from "@/lib/fan";
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)?.slice(0, 100) || undefined;
 
@@ -24,15 +26,20 @@ export default async function ProductsPage({ params, searchParams }: PageProps<"
   setRequestLocale(locale);
   const sp = await searchParams;
   const [t, products, categories, tastes] = await Promise.all([getTranslations(), getProducts(), getCategories(), getTasteGroups()]);
+  // one bottle from each of up to three lines, so the header shows the range
+  const picks = categories.flatMap((c) => products.filter((p) => p.line === c.slug && p.image?.kind === "CUTOUT").slice(0, 1));
+  const fan = fanImages(picks.length >= 2 ? picks : products, locale);
   return (
-    <div className="container-page py-8">
-      <Breadcrumbs items={[{ label: t("common.home"), href: "/" }, { label: t("products.title") }]} />
-      <h1 className="mt-4 text-4xl font-black">{t("products.title")}</h1>
-      <p className="mt-2 text-ink-muted">{t("products.subtitle")}</p>
-      <div className="mt-8">
+    <>
+      <PageHero
+        crumbs={<Breadcrumbs items={[{ label: t("common.home"), href: "/" }, { label: t("products.title") }]} />}
+        eyebrow={t("eyebrow.collection")} title={t("products.title")} subtitle={t("products.subtitle")} ghost="Adurio"
+        aside={fan.length ? <BottleFan images={fan} color="#EB5435" /> : undefined}
+      />
+      <div className="container-page py-12">
         <ProductBrowser products={products} categories={categories} tastes={tastes} basePath="/products"
           query={{ line: one(sp.line), taste: one(sp.taste), q: one(sp.q), sort: one(sp.sort) }} />
       </div>
-    </div>
+    </>
   );
 }

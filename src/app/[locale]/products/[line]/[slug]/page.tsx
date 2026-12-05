@@ -14,6 +14,8 @@ import { BuyBox } from "@/components/product/BuyBox";
 import { ProductCard, ProductGrid } from "@/components/product/ProductCard";
 import { RecipeCard } from "@/components/recipe/RecipeCard";
 import { JsonLd, breadcrumbLd } from "@/components/seo/JsonLd";
+import { fruitsFor } from "@/components/luxe/Fruit";
+import { Reveal } from "@/components/ui/Reveal";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/products/[line]/[slug]">): Promise<Metadata> {
   const { locale, line, slug } = await params;
@@ -63,21 +65,30 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
 
   return (
     <div data-track-product={p.id}>
-      <section style={{ background: `linear-gradient(180deg, color-mix(in oklab, ${p.color} 14%, white) 0%, transparent 70%)` }}>
-        <div className="container-page py-6">
+      <section className="relative isolate -mt-[var(--header-h)] overflow-hidden pt-[var(--header-h)]">
+        <div aria-hidden className="absolute inset-0 -z-20" style={{ background: `radial-gradient(55% 70% at 28% 40%, color-mix(in oklab, ${p.color} 34%, transparent), transparent 70%), radial-gradient(40% 50% at 90% 10%, rgb(212 163 90 / .08), transparent 70%)` }} />
+        <p aria-hidden className="text-outline pointer-events-none absolute end-0 bottom-4 -z-10 font-display text-[clamp(6rem,16vw,15rem)] leading-none whitespace-nowrap italic opacity-40 select-none">{p.name.en || name}</p>
+        <div className="container-page pt-8 pb-16">
           <Breadcrumbs items={[{ label: t("common.home"), href: "/" }, { label: t("nav.products"), href: "/products" }, { label: L(p.lineName, locale), href: `/products/${line}` }, { label: name }]} />
-          <div className="mt-6 grid gap-8 lg:grid-cols-2 lg:gap-14">
-            <ProductGallery images={p.images} line={line} color={p.color} name={name} locale={locale} />
+          <div className="mt-8 grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+            <Reveal y={40}>
+              <ProductGallery images={p.images} line={line} color={p.color} name={name} locale={locale} fruits={fruitsFor(`${p.slug} ${p.name.en}`, line)} />
+            </Reveal>
             <div>
-              <Link href={`/products/${line}`} className="text-sm font-semibold" style={{ color: `color-mix(in oklab, ${p.color} 80%, black)` }}>{L(p.lineName, locale)}</Link>
-              <h1 className="mt-1 text-4xl font-black leading-tight sm:text-5xl">{name}</h1>
+              <Reveal>
+                <Link href={`/products/${line}`} className="eyebrow inline-flex items-center gap-4 hover:text-gold-soft"><span className="h-px w-10 bg-gold/70" />{L(p.lineName, locale)}</Link>
+                <h1 className="mt-4 text-[clamp(3rem,6vw,5.5rem)] leading-[1.02]">{name}</h1>
+              </Reveal>
               {(productTastes.length > 0 || p.sugarFree) && (
-                <ul className="mt-4 flex flex-wrap gap-2">
-                  {p.sugarFree && <li className="rounded-pill bg-primary-soft px-3 py-1 text-xs font-semibold text-primary">{t("common.sugarFree")}</li>}
-                  {productTastes.map((g) => <li key={g.slug}><Link href={`/products?taste=${g.slug}`} className="inline-block rounded-pill bg-muted px-3 py-1 text-xs font-semibold hover:bg-primary-soft">{L(g.name, locale)}</Link></li>)}
-                </ul>
+                <Reveal delay={0.1}>
+                  <ul className="mt-5 flex flex-wrap gap-2">
+                    {p.sugarFree && <li className="rounded-pill border border-primary/40 bg-primary/10 px-3.5 py-1 text-xs font-semibold text-primary">{t("common.sugarFree")}</li>}
+                    {productTastes.map((g) => <li key={g.slug}><Link href={`/products?taste=${g.slug}`} className="inline-block rounded-pill border border-gold/30 bg-gold/5 px-3.5 py-1 text-xs font-semibold text-gold-soft transition hover:border-gold hover:bg-gold/15">{L(g.name, locale)}</Link></li>)}
+                  </ul>
+                </Reveal>
               )}
-              <div className="mt-6">
+              <div className="hairline mt-8" />
+              <Reveal delay={0.15} className="mt-8">
                 <BuyBox
                   product={{ id: p.id, slug: p.slug, line, name: p.name, image: p.image?.url }}
                   variants={p.variants}
@@ -88,40 +99,41 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
                   url={url}
                   amazonUrl={p.amazonUrl}
                 />
-              </div>
+              </Reveal>
               {bestUsedIn && (
-                <div className="mt-8 rounded-card border border-line bg-surface p-5">
-                  <h2 className="font-bold">{t("product.bestUsedIn")}</h2>
-                  <p className="mt-1 text-ink-muted">{bestUsedIn}</p>
-                </div>
+                <Reveal delay={0.2} className="glass mt-8 rounded-[1.4rem] p-6">
+                  <h2 className="eyebrow">{t("product.bestUsedIn")}</h2>
+                  <p className="mt-2 font-display text-xl text-ink">{bestUsedIn}</p>
+                </Reveal>
               )}
             </div>
           </div>
         </div>
+        <div className="hairline absolute inset-x-0 bottom-0" />
       </section>
 
-      <div className="container-page">
+      <div className="container-page pb-8">
         {description && (
-          <section className="mt-12 max-w-3xl">
-            <h2 className="text-2xl font-black">{t("product.description")}</h2>
-            <div className="prose-adurio mt-3 text-ink-muted" dangerouslySetInnerHTML={{ __html: renderMarkdown(description) }} />
-          </section>
+          <Reveal className="mt-20 grid gap-6 lg:grid-cols-[18rem_1fr]">
+            <h2 className="text-4xl">{t("product.description")}</h2>
+            <div className="prose-adurio max-w-3xl text-lg text-ink-muted" dangerouslySetInnerHTML={{ __html: renderMarkdown(description) }} />
+          </Reveal>
         )}
         {p.pairsWith.length > 0 && (
-          <section className="mt-16">
-            <h2 className="mb-6 text-2xl font-black">{t("product.pairsWith")}</h2>
+          <section className="mt-24">
+            <SubTitle>{t("product.pairsWith")}</SubTitle>
             <ProductGrid>{p.pairsWith.slice(0, 4).map((x) => <ProductCard key={x.id} p={x} />)}</ProductGrid>
           </section>
         )}
         {p.recipes.length > 0 && (
-          <section className="mt-16">
-            <h2 className="mb-6 text-2xl font-black">{t("product.usedInRecipes")}</h2>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{p.recipes.slice(0, 3).map((r) => <RecipeCard key={r.id} r={r} />)}</div>
+          <section className="mt-24">
+            <SubTitle>{t("product.usedInRecipes")}</SubTitle>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{p.recipes.slice(0, 3).map((r) => <RecipeCard key={r.id} r={r} />)}</div>
           </section>
         )}
         {related.length > 0 && (
-          <section className="mt-16">
-            <h2 className="mb-6 text-2xl font-black">{t("product.related")}</h2>
+          <section className="mt-24">
+            <SubTitle>{t("product.related")}</SubTitle>
             <ProductGrid>{related.map((x) => <ProductCard key={x.id} p={x} />)}</ProductGrid>
           </section>
         )}
@@ -133,6 +145,15 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
         { name: category ? L(category.name, locale) : L(p.lineName, locale), url: `${base}/${locale}/products/${line}` },
         { name, url },
       ])} />
+    </div>
+  );
+}
+
+function SubTitle({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="mb-8 flex items-center gap-6">
+      <h2 className="shrink-0 text-4xl sm:text-5xl">{children}</h2>
+      <span className="hairline flex-1" />
     </div>
   );
 }

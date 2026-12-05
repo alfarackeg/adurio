@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { orderList, type OrderItem } from "@/lib/order-list";
 import { track } from "@/lib/track";
-import { buttonClass } from "@/components/ui/Button";
 import { ListIcon } from "@/components/ui/icons";
 
 export function AddAllButton({ items }: { items: Omit<OrderItem, "qty">[] }) {
@@ -14,7 +13,7 @@ export function AddAllButton({ items }: { items: Omit<OrderItem, "qty">[] }) {
   return (
     <button
       type="button"
-      className={buttonClass("primary", "lg", "w-full sm:w-auto")}
+      className="lux-btn w-full justify-center sm:w-auto"
       onClick={() => {
         // Adds one of each product (increases the quantity if it is already in the list).
         for (const it of items) {

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
@@ -90,7 +91,7 @@ export function Header({ logo, whatsappHref, telHref }: Props) {
   return (
     <header
       className={clsx(
-        "sticky top-0 z-40 transition-[background-color,box-shadow,backdrop-filter] duration-300",
+        "sticky top-0 z-50 transition-[background-color,box-shadow,backdrop-filter] duration-300",
         scrolled ? "border-b border-gold/15 bg-[#0D0907]/75 shadow-header backdrop-blur-xl" : "border-b border-transparent bg-transparent",
       )}
       onMouseLeave={closeMegaSoon}
@@ -103,7 +104,7 @@ export function Header({ logo, whatsappHref, telHref }: Props) {
       >
         <button
           type="button"
-          className="-ms-2 grid size-10 place-items-center rounded-pill text-ink hover:bg-muted lg:hidden"
+          className="-ms-2 grid size-10 place-items-center rounded-pill text-ink hover:bg-white/[0.06] lg:hidden"
           aria-label={t("common.openMenu")}
           aria-expanded={drawerOpen}
           onClick={() => setDrawerOpen(true)}
@@ -147,7 +148,7 @@ export function Header({ logo, whatsappHref, telHref }: Props) {
               href={l.href}
               onMouseEnter={closeMegaSoon}
               className={clsx(
-                "flex h-10 items-center rounded-pill px-4 font-medium transition-colors hover:bg-muted",
+                "flex h-10 items-center rounded-pill px-4 font-medium transition-colors hover:bg-white/[0.06]",
                 pathname.startsWith(l.href) && "text-primary",
               )}
             >
@@ -159,7 +160,7 @@ export function Header({ logo, whatsappHref, telHref }: Props) {
         <div className="ms-auto flex items-center gap-1 sm:gap-2">
           <button
             type="button"
-            className="grid size-10 place-items-center rounded-pill hover:bg-muted"
+            className="grid size-10 place-items-center rounded-pill hover:bg-white/[0.06]"
             aria-label={t("common.search")}
             onClick={() => setSearchOpen(true)}
           >
@@ -168,7 +169,7 @@ export function Header({ logo, whatsappHref, telHref }: Props) {
           <LanguageSwitch />
           <Link
             href="/order"
-            className="relative grid size-10 place-items-center rounded-pill hover:bg-muted"
+            className="relative grid size-10 place-items-center rounded-pill hover:bg-white/[0.06]"
             aria-label={t("common.orderListCount", { count })}
           >
             <ListIcon className="size-5" />
@@ -214,7 +215,7 @@ export function Header({ logo, whatsappHref, telHref }: Props) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2 }}
-            className="absolute inset-x-0 top-full hidden border-t border-line bg-surface shadow-pop lg:block"
+            className="absolute inset-x-0 top-full hidden border-y border-gold/15 bg-[#0D0907]/92 shadow-[0_40px_80px_-30px_rgb(0_0_0/.9)] backdrop-blur-2xl lg:block"
             onMouseEnter={openMega}
             onMouseLeave={closeMegaSoon}
           >
@@ -235,18 +236,21 @@ function MegaMenuContent() {
   return (
     <div className="container-page grid grid-cols-12 gap-8 py-8">
       <div className="col-span-8">
-        <p className="mb-4 text-sm font-semibold text-ink-muted">{t("nav.byLine")}</p>
+        <p className="eyebrow mb-5">{t("nav.byLine")}</p>
         <ul className="grid grid-cols-2 gap-3">
           {productLines.map((line) => (
             <li key={line.slug}>
               <Link
                 href={`/products/${line.slug}`}
-                className="group flex items-center gap-4 rounded-card border border-line p-4 transition-all hover:-translate-y-0.5 hover:border-transparent hover:shadow-card"
+                className="group relative flex items-center gap-4 overflow-hidden rounded-[1.2rem] border border-white/[0.07] bg-white/[0.02] p-3 transition-all duration-500 hover:-translate-y-0.5 hover:border-gold/40"
                 style={{ ["--tile" as string]: line.color }}
               >
-                <span className="size-12 shrink-0 rounded-md bg-(--tile) opacity-90 transition-transform group-hover:scale-110" aria-hidden />
-                <span>
-                  <span className="block font-bold">{line.name}</span>
+                <span aria-hidden className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100" style={{ background: `radial-gradient(80% 120% at 10% 50%, color-mix(in oklab, ${line.color} 30%, transparent), transparent 70%)` }} />
+                <span className="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl" style={{ background: `radial-gradient(circle at 50% 80%, color-mix(in oklab, ${line.color} 60%, transparent), #120C08 75%)` }} aria-hidden>
+                  {line.image ? <Image src={line.image} alt="" width={40} height={64} className="h-[86%] w-auto object-contain transition-transform duration-500 group-hover:-translate-y-1 group-hover:scale-110" /> : <span className="size-6 rounded-full bg-(--tile)" />}
+                </span>
+                <span className="relative">
+                  <span className="block font-display text-xl font-bold transition-colors group-hover:text-gold-soft">{line.name}</span>
                   <span className="block text-sm text-ink-muted">{line.blurb}</span>
                 </span>
               </Link>
@@ -255,20 +259,20 @@ function MegaMenuContent() {
         </ul>
       </div>
       <div className="col-span-4">
-        <p className="mb-4 text-sm font-semibold text-ink-muted">{t("nav.byTaste")}</p>
+        <p className="eyebrow mb-5">{t("nav.byTaste")}</p>
         <ul className="flex flex-wrap gap-2">
           {tasteGroups.map((g) => (
             <li key={g.slug}>
               <Link
                 href={`/products?taste=${g.slug}`}
-                className="inline-flex h-10 items-center rounded-pill bg-muted px-4 text-sm font-medium transition-colors hover:bg-primary hover:text-on-primary"
+                className="inline-flex h-10 items-center rounded-pill border border-white/10 bg-white/[0.03] px-4 text-sm font-medium text-ink-muted transition hover:border-gold/60 hover:text-gold-soft"
               >
                 {g.name}
               </Link>
             </li>
           ))}
         </ul>
-        <Link href="/products" className="mt-6 inline-flex items-center gap-2 font-semibold text-primary hover:underline">
+        <Link href="/products" className="lux-btn-ghost mt-8">
           {t("nav.allProducts")}
           <ArrowIcon className="size-4 rtl:-scale-x-100" />
         </Link>
@@ -287,7 +291,7 @@ function LanguageSwitch() {
     <button
       type="button"
       onClick={() => router.replace(pathname, { locale: next, scroll: false })}
-      className="grid h-10 min-w-10 place-items-center rounded-pill px-2 text-sm font-bold hover:bg-muted"
+      className="grid h-10 min-w-10 place-items-center rounded-pill px-2 text-sm font-bold hover:bg-white/[0.06]"
       lang={next}
       aria-label={t("language")}
       title={t("language")}
@@ -324,7 +328,7 @@ function SearchOverlay({ open, onClose }: { open: boolean; onClose: () => void }
               router.push(query ? `/products?q=${encodeURIComponent(query)}` : "/products");
             }}
           >
-            <div className="mx-auto flex max-w-2xl items-center gap-2 rounded-pill bg-surface p-2 shadow-pop">
+            <div className="glass mx-auto flex max-w-2xl items-center gap-2 rounded-pill p-2 shadow-[0_30px_80px_-20px_rgb(0_0_0/.9)]">
               <SearchIcon className="ms-3 size-5 shrink-0 text-ink-muted" />
               <input
                 autoFocus
@@ -335,7 +339,7 @@ function SearchOverlay({ open, onClose }: { open: boolean; onClose: () => void }
                 aria-label={t("search")}
                 className="h-11 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-ink-muted"
               />
-              <button type="button" onClick={onClose} className="grid size-11 place-items-center rounded-pill hover:bg-muted" aria-label={t("close")}>
+              <button type="button" onClick={onClose} className="grid size-11 place-items-center rounded-pill hover:bg-white/[0.06]" aria-label={t("close")}>
                 <CloseIcon className="size-5" />
               </button>
             </div>
@@ -357,7 +361,7 @@ function MobileDrawer({
     <AnimatePresence>
       {open && (
         <>
-          <motion.div className="fixed inset-0 z-50 bg-ink/40 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
+          <motion.div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
           <motion.aside
             role="dialog"
             aria-modal="true"
@@ -366,18 +370,18 @@ function MobileDrawer({
             animate={{ x: 0 }}
             exit={{ x: offscreen }}
             transition={{ type: "spring", damping: 30, stiffness: 300 }}
-            className="fixed inset-y-0 start-0 z-50 flex w-[86vw] max-w-sm flex-col bg-surface shadow-pop lg:hidden"
+            className="fixed inset-y-0 start-0 z-50 flex w-[86vw] max-w-sm flex-col border-e border-gold/15 bg-[#0D0907] bg-[radial-gradient(80%_40%_at_0%_0%,rgb(235_84_53/.18),transparent_70%)] shadow-[0_0_80px_rgb(0_0_0/.8)] lg:hidden"
           >
             <div className="flex h-(--header-h) items-center justify-between border-b border-line px-4 [&_img]:h-9">
               {logo}
-              <button type="button" onClick={onClose} className="grid size-10 place-items-center rounded-pill hover:bg-muted" aria-label={t("common.close")}>
+              <button type="button" onClick={onClose} className="grid size-10 place-items-center rounded-pill hover:bg-white/[0.06]" aria-label={t("common.close")}>
                 <CloseIcon />
               </button>
             </div>
             <nav className="flex-1 overflow-y-auto px-4 py-4">
               <button
                 type="button"
-                className="flex w-full items-center justify-between py-3 text-lg font-bold"
+                className="flex w-full items-center justify-between py-3 font-display text-2xl font-bold"
                 aria-expanded={productsOpen}
                 onClick={() => setProductsOpen((v) => !v)}
               >
@@ -391,7 +395,7 @@ function MobileDrawer({
                       <li key={line.slug}>
                         <Link
                           href={`/products/${line.slug}`}
-                          className="flex items-center gap-2 rounded-md bg-muted p-3 text-sm font-semibold"
+                          className="flex items-center gap-2 rounded-xl border border-white/[0.07] bg-white/[0.03] p-3 text-sm font-semibold"
                         >
                           <span className="size-3 shrink-0 rounded-pill" style={{ background: line.color }} aria-hidden />
                           {line.name}
@@ -399,45 +403,45 @@ function MobileDrawer({
                       </li>
                     ))}
                   </ul>
-                  <p className="mt-4 mb-2 text-xs font-semibold text-ink-muted">{t("nav.byTaste")}</p>
+                  <p className="eyebrow mt-5 mb-3">{t("nav.byTaste")}</p>
                   <ul className="flex flex-wrap gap-2">
                     {tasteGroups.map((g) => (
                       <li key={g.slug}>
-                        <Link href={`/products?taste=${g.slug}`} className="inline-flex h-9 items-center rounded-pill border border-line px-3 text-sm">
+                        <Link href={`/products?taste=${g.slug}`} className="inline-flex h-9 items-center rounded-pill border border-white/10 px-3 text-sm text-ink-muted">
                           {g.name}
                         </Link>
                       </li>
                     ))}
                   </ul>
-                  <Link href="/products" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary">
+                  <Link href="/products" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-gold">
                     {t("nav.allProducts")} <ArrowIcon className="size-4 rtl:-scale-x-100" />
                   </Link>
                 </div>
               )}
-              <ul className="border-t border-line pt-2">
+              <ul className="border-t border-gold/15 pt-2">
                 {navLinks.map((l) => (
                   <li key={l.href}>
-                    <Link href={l.href} className="block py-3 text-lg font-bold">
+                    <Link href={l.href} className="block py-3 font-display text-2xl font-bold transition hover:text-gold-soft">
                       {t(`nav.${l.key}`)}
                     </Link>
                   </li>
                 ))}
                 <li>
-                  <Link href="/faq" className="block py-3 text-lg font-bold">
+                  <Link href="/faq" className="block py-3 font-display text-2xl font-bold transition hover:text-gold-soft">
                     {t("nav.faq")}
                   </Link>
                 </li>
               </ul>
             </nav>
             {(whatsappHref || telHref) && (
-              <div className="grid gap-2 border-t border-line p-4">
+              <div className="grid gap-2 border-t border-gold/15 p-4">
                 {whatsappHref && (
-                  <a href={whatsappHref} target="_blank" rel="noopener" className={buttonClass("whatsapp", "md", "w-full")}>
+                  <a href={whatsappHref} target="_blank" rel="noopener" className="lux-btn w-full justify-center !bg-[linear-gradient(135deg,#2BD46C,#1FAF55_50%,#168A43)] !shadow-[0_18px_40px_-14px_rgb(31_175_85/.7)]">
                     <WhatsAppIcon className="size-5" /> {t("common.orderWhatsApp")}
                   </a>
                 )}
                 {telHref && (
-                  <a href={telHref} className={buttonClass("outline", "md", "w-full")}>
+                  <a href={telHref} className="lux-btn-ghost w-full justify-center">
                     <PhoneIcon className="size-5" /> {t("common.callToOrder")}
                   </a>
                 )}

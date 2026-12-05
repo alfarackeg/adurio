@@ -8,15 +8,15 @@ import { buttonClass, type ButtonSize, type ButtonVariant } from "@/components/u
 import { ListIcon } from "@/components/ui/icons";
 
 /** Adds an item to the local order list and shows a short "Added" confirmation. */
-export function AddToOrderButton({ item, variant = "primary", size = "sm", className, label }: {
-  item: Omit<OrderItem, "qty"> & { qty?: number }; variant?: ButtonVariant; size?: ButtonSize; className?: string; label?: string;
+export function AddToOrderButton({ item, variant = "primary", size = "sm", className, label, lux }: {
+  item: Omit<OrderItem, "qty"> & { qty?: number }; variant?: ButtonVariant; size?: ButtonSize; className?: string; label?: string; lux?: boolean;
 }) {
   const t = useTranslations("common");
   const [added, setAdded] = useState(false);
   return (
     <button
       type="button"
-      className={buttonClass(variant, size, className)}
+      className={lux ? `lux-btn justify-center ${className ?? ""}` : buttonClass(variant, size, className)}
       onClick={() => {
         orderList.add({ ...item, qty: item.qty ?? 1 });
         track("add_to_order", { productId: item.productId });

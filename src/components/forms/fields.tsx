@@ -4,13 +4,13 @@ import { clsx } from "clsx";
 import type { ReactNode } from "react";
 
 export const fieldCls = (invalid?: boolean) =>
-  clsx("w-full rounded-md border bg-surface px-4 py-3 text-ink outline-none transition focus:ring-2 focus:ring-primary/20",
-    invalid ? "border-danger focus:border-danger" : "border-line focus:border-primary");
+  clsx("w-full rounded-xl border bg-black/30 px-4 py-3 text-ink outline-none transition placeholder:text-ink-muted/60 focus:shadow-[0_0_0_4px_rgb(212_163_90/.12)]",
+    invalid ? "border-danger focus:border-danger" : "border-white/10 hover:border-white/20 focus:border-gold");
 
 export function FormField({ label, hint, error, required, children }: { label: string; hint?: string; error?: string; required?: boolean; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-sm font-semibold">{label}{required && <span className="text-danger"> *</span>}</span>
+      <span className="mb-2 block text-xs font-semibold tracking-[0.18em] text-gold-soft/90 uppercase rtl:text-sm rtl:tracking-normal">{label}{required && <span className="text-danger"> *</span>}</span>
       {children}
       {error ? <span className="mt-1 block text-sm text-danger" role="alert">{error}</span> : hint && <span className="mt-1 block text-xs text-ink-muted">{hint}</span>}
     </label>

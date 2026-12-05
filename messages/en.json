@@ -284,5 +284,16 @@
     "thanks": "Done! We'll send you our new offers.",
     "invalid": "Please enter a valid mobile number or email.",
     "name": "Name (optional)"
+  },
+  "eyebrow": {
+    "collection": "The Adurio collection",
+    "recipes": "From our kitchen",
+    "faq": "Good to know",
+    "contact": "We are here for you",
+    "wholesale": "For professionals",
+    "order": "Your selection",
+    "about": "Our story",
+    "steps": "Step",
+    "ingredientsCount": "{count, plural, one {# ingredient} other {# ingredients}}"
   }
 }

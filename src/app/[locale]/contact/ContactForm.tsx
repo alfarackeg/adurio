@@ -4,7 +4,6 @@ import { useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { submitContact } from "@/lib/public-actions";
 import { track } from "@/lib/track";
-import { buttonClass } from "@/components/ui/Button";
 import { FormField, Honeypot, fieldCls } from "@/components/forms/fields";
 
 export function ContactForm() {
@@ -14,11 +13,11 @@ export function ContactForm() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState("");
   const [done, setDone] = useState(false);
-  if (done) return <p className="rounded-lg border border-line bg-primary-soft p-8 text-center text-lg font-bold" role="status">{t("contact.thanks")}</p>;
+  if (done) return <p className="lux-form p-10 text-center font-display text-2xl font-bold" role="status">{t("contact.thanks")}</p>;
   return (
     <form
       noValidate
-      className="space-y-4 rounded-lg border border-line bg-surface p-6 shadow-card"
+      className="lux-form space-y-5 p-6 sm:p-8"
       onSubmit={(e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
@@ -52,7 +51,7 @@ export function ContactForm() {
       <FormField label={t("contact.message")} required error={errors.message}><textarea name="message" rows={5} maxLength={5000} className={fieldCls(!!errors.message)} /></FormField>
       <Honeypot />
       {formError && <p className="rounded-md bg-danger/10 p-3 text-sm font-semibold text-danger" role="alert">{formError}</p>}
-      <button type="submit" disabled={pending} className={buttonClass("primary", "lg")}>{pending ? t("common.sending") : t("contact.submit")}</button>
+      <button type="submit" disabled={pending} className="lux-btn disabled:opacity-60">{pending ? t("common.sending") : t("contact.submit")}</button>
     </form>
   );
 }
