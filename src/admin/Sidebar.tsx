@@ -39,7 +39,7 @@ export function Sidebar({ items, footer, locked }: { items: { href: string; labe
             <Link key={i.href} href={i.href} onClick={() => setOpen(false)} className={clsx("flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-semibold transition", active(i.href) ? "bg-primary-soft text-primary-ink" : "text-ink hover:bg-muted")}>
               <svg viewBox="0 0 24 24" className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={icons[i.icon]} /></svg>
               <span className="flex-1">{i.label}</span>
-              {!!i.badge && <span className="rounded-pill bg-secondary px-2 text-xs leading-5 font-bold text-ink">{i.badge}</span>}
+              {!!i.badge && <span className="rounded-pill bg-secondary px-2 text-xs leading-5 font-bold text-white">{i.badge}</span>}
             </Link>
           ))}
         </nav>

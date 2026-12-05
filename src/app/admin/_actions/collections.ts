@@ -39,7 +39,7 @@ function parse(fields: FieldDef[], fd: FormData): { data: Record<string, unknown
         data[f.name] = bool(fd, f.name);
         break;
       case "color":
-        data[f.name] = color(fd, f.name, f.default ?? "#0E7C4A");
+        data[f.name] = color(fd, f.name, f.default ?? "#EB5435");
         break;
       case "image":
       case "video":

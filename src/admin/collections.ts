@@ -30,7 +30,7 @@ export const collections = {
       { name: "buttonHref", type: "text", label: "Button link", dir: "ltr", hint: "/products, /recipes, /wholesale or https://…" },
       { name: "image", type: "image", label: "Image" },
       { name: "animated", type: "toggle", label: "Use animated bottles", default: true },
-      { name: "bgColor", type: "color", label: "Background color", default: "#0E7C4A" },
+      { name: "bgColor", type: "color", label: "Background color", default: "#EB5435" },
       { name: "active", type: "toggle", label: "Active", default: true },
     ],
   },

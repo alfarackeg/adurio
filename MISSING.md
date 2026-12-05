@@ -3,8 +3,9 @@
 Everything below can be added from the admin dashboard (`/admin`) once the site is live — no code changes needed.
 
 ## Brand
-- [ ] **Final logo** — the current wordmark is a placeholder. Upload in Admin → Brand & settings → Logo (SVG or PNG; light and dark versions).
-- [ ] **Final brand colors** — the palette is provisional (the reference site blocks automated access, so its colors could not be sampled). Set them in Admin → Brand & settings → Colors, or send the hex values.
+- [x] Logo — English script lettering from the neck-label artwork, Arabic “أدوريو” in Mirza Bold, in Adurio orange (#EB5435), with white versions, a round icon and a share image. Replaceable in Admin → Brand & settings → Logo.
+- [x] Main color — Adurio orange #EB5435 (with deep burnt orange #8E2E17 for dark sections). The other accent colors are still provisional; change them in Admin → Brand & settings → Colors.
+- [ ] Should “Since 1882” and the ® from the neck label appear anywhere? Left out until confirmed.
 - [ ] Confirm fonts (Arabic: Alexandria, English: Outfit — provisional).
 - [ ] Social sharing image (1200×630) — Admin → Brand & settings.
 

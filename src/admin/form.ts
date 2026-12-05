@@ -19,7 +19,7 @@ export const price = (v: unknown): number | null => {
   const n = Number(s);
   return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : null;
 };
-export const color = (fd: FormData, k: string, fallback = "#0E7C4A") => {
+export const color = (fd: FormData, k: string, fallback = "#EB5435") => {
   const v = str(fd, k);
   return /^#[0-9a-fA-F]{6}$/.test(v) ? v : fallback;
 };

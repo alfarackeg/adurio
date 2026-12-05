@@ -114,7 +114,9 @@ export function Header({ logo, whatsappHref, telHref }: Props) {
         <Link
           href="/"
           className={clsx(
-            "flex shrink-0 items-center transition-transform duration-300 [&_img]:h-9 sm:[&_img]:h-10",
+            "flex shrink-0 items-center transition-transform duration-300",
+            // the English script logo is lighter than the Arabic one, so it is drawn taller
+            rtl ? "[&_img]:h-9 sm:[&_img]:h-10" : "[&_img]:h-12 sm:[&_img]:h-14",
             scrolled && "scale-90",
             rtl ? "origin-right" : "origin-left",
           )}
@@ -177,7 +179,7 @@ export function Header({ logo, whatsappHref, telHref }: Props) {
                   initial={reduce ? false : { scale: 0.4, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
                   exit={{ scale: 0.4, opacity: 0 }}
-                  className="absolute -end-0.5 -top-0.5 grid min-w-5 place-items-center rounded-pill bg-secondary px-1 text-[0.7rem] leading-5 font-bold text-ink"
+                  className="absolute -end-0.5 -top-0.5 grid min-w-5 place-items-center rounded-pill bg-secondary px-1 text-[0.7rem] leading-5 font-bold text-white"
                 >
                   {count}
                 </motion.span>

@@ -71,7 +71,7 @@ export function ProductForm({ initial, defaultCategory, categories, tastes, prod
           <TextInput label="Slug (URL)" name="slug" defaultValue={p?.slug} dir="ltr" hint="Lowercase English letters, numbers and dashes." />
           <TextInput label="Name (Arabic)" name="nameAr" defaultValue={p?.nameAr} required dir="rtl" />
           <TextInput label="Name (English)" name="nameEn" defaultValue={p?.nameEn} required dir="ltr" />
-          <ColorInput label="Flavor color" name="brandColor" defaultValue={p?.brandColor ?? "#0E7C4A"} />
+          <ColorInput label="Flavor color" name="brandColor" defaultValue={p?.brandColor ?? "#EB5435"} />
           <TextInput label="Amazon.eg link" name="amazonUrl" defaultValue={p?.amazonUrl ?? ""} dir="ltr" placeholder="https://www.amazon.eg/…" />
         </div>
         <div className="mt-4 flex flex-wrap gap-6">

@@ -18,7 +18,7 @@ export default async function OgImage({ params }: { params: Promise<{ locale: st
   ]);
   const name = p ? (locale === "ar" ? p.name.ar : p.name.en) : settings.brand.name.en;
   const lineName = p ? (locale === "ar" ? p.lineName.ar : p.lineName.en) : "";
-  const color = p?.color ?? "#0E7C4A";
+  const color = p?.color ?? "#EB5435";
   const img = p?.images[0]?.url;
   const imgSrc = img && !img.endsWith(".svg") ? (img.startsWith("http") ? img : `${siteUrl()}${img}`) : null;
   const brand = locale === "ar" ? settings.brand.name.ar : settings.brand.name.en;

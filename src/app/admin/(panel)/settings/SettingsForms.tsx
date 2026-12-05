@@ -68,7 +68,7 @@ export function SettingsForms({ settings }: { settings: SiteSettings }) {
             <p className="mb-3 text-sm font-semibold text-ink-muted">{t("Live preview")}</p>
             <div className="flex flex-wrap items-center gap-3">
               <span className="rounded-pill bg-primary px-5 py-2 font-semibold text-on-primary">Primary</span>
-              <span className="rounded-pill bg-secondary px-5 py-2 font-semibold text-ink">Secondary</span>
+              <span className="rounded-pill bg-secondary px-5 py-2 font-semibold text-white">Secondary</span>
               <span className="rounded-pill border-2 border-primary px-5 py-2 font-semibold text-primary">Outline</span>
               <span className="rounded-pill bg-whatsapp px-5 py-2 font-semibold text-whatsapp-ink">WhatsApp</span>
               <span className="rounded-md bg-primary-ink px-4 py-2 text-on-primary">Footer</span>

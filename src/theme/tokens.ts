@@ -6,21 +6,21 @@
  * The admin "Brand" settings (phase 5) can override any color at runtime;
  * the values below are the defaults.
  *
- * PLACEHOLDER PALETTE: these colors are provisional until the final brand
- * colors are confirmed. Change them here (or later in the admin) — no
+ * Primary is the Adurio orange (#EB5435) from the brand roundel; the other
+ * colors are still provisional. Change them here (or later in the admin) — no
  * component needs editing.
  */
 
 export const colors = {
   /** Main brand color: buttons, links, logo */
-  primary: "#0E7C4A",
+  primary: "#EB5435",
   /** Darker shade for hover states, dark sections, footer */
-  primaryInk: "#0A3D2A",
+  primaryInk: "#8E2E17",
   /** Very light tint of primary for soft backgrounds */
-  primarySoft: "#E3F3EA",
-  /** Second brand color: highlights, drops, badges */
-  secondary: "#F2622E",
-  secondarySoft: "#FDE8DF",
+  primarySoft: "#FDE9E3",
+  /** Second brand color (espresso): highlights, drops, badges */
+  secondary: "#3B2418",
+  secondarySoft: "#F1E6DE",
   /** Warm accent (mango) */
   accent: "#E9B824",
   accentSoft: "#FBF1D3",

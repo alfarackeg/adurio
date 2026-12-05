@@ -24,7 +24,7 @@ export async function Footer({ settings, locale, logo, whatsappHref, telHref, li
     <footer className="mt-24 bg-primary-ink text-on-primary">
       <div className="container-page grid grid-cols-1 gap-10 py-14 md:grid-cols-2 lg:grid-cols-12">
         <div className="lg:col-span-4">
-          <div className="[&_img]:h-11">{logo}</div>
+          <div className={locale === "ar" ? "[&_img]:h-11" : "[&_img]:h-16"}>{logo}</div>
           <p className="mt-4 max-w-sm leading-relaxed text-on-primary/80">{loc(settings.homeText.aboutBlurb) || t("footer.about")}</p>
           {socials.length > 0 && (
             <div className="mt-6">

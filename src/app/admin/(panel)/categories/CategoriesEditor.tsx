@@ -21,7 +21,7 @@ export function CategoriesEditor({ categories, tastes }: { categories: Cat[]; ta
         <TextInput label="Name (Arabic)" name="nameAr" defaultValue={c?.nameAr} required dir="rtl" />
         <TextInput label="Name (English)" name="nameEn" defaultValue={c?.nameEn} required dir="ltr" />
         <TextInput label="Slug (URL)" name="slug" defaultValue={c?.slug} dir="ltr" hint="Lowercase English letters, numbers and dashes." />
-        <ColorInput label="Tile color" name="color" defaultValue={c?.color ?? "#0E7C4A"} />
+        <ColorInput label="Tile color" name="color" defaultValue={c?.color ?? "#EB5435"} />
       </div>
       <Toggle label="Active" name="active" defaultChecked={c ? c.active : true} />
       <LocalizedInput label="Short description" name="blurb" values={{ ar: c?.blurbAr, en: c?.blurbEn }} />
