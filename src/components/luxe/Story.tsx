@@ -82,9 +82,8 @@ export function Story({ eyebrow, title, text, stats }: {
 function Word({ children, progress, range, reduce, gold }: { children: string; progress: MotionValue<number>; range: [number, number]; reduce: boolean | null; gold?: boolean }) {
   const opacity = useTransform(progress, range, [0.2, 1]);
   const y = useTransform(progress, range, [12, 0]);
-  const blur = useTransform(progress, range, ["blur(6px)", "blur(0px)"]);
   return (
-    <motion.span style={reduce ? undefined : { opacity, y, filter: blur }} className={`me-[0.26em] inline-block ${gold ? "gold-text italic" : ""}`}>
+    <motion.span style={reduce ? undefined : { opacity, y }} className={`me-[0.26em] inline-block ${gold ? "gold-text italic" : ""}`}>
       {children}
     </motion.span>
   );

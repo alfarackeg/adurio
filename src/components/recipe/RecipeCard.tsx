@@ -45,7 +45,7 @@ export async function RecipeCard({ r }: { r: RecipeCardDTO }) {
             ))}
           </span>
         )}
-        <span className="absolute start-4 top-4 rounded-pill border border-white/15 bg-black/40 px-3 py-1 text-xs font-semibold tracking-[0.15em] text-gold-soft uppercase backdrop-blur rtl:tracking-normal">
+        <span className="absolute start-4 top-4 rounded-pill border border-white/15 bg-black/40 px-3 py-1 text-xs font-semibold tracking-[0.15em] text-gold-soft uppercase rtl:tracking-normal">
           {t(r.kind === "DESSERT" ? "recipes.desserts" : "recipes.drinks")}
         </span>
       </div>

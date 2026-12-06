@@ -36,7 +36,7 @@ export function RecipeStage({ image, title, shots, colors, fruits }: { image: st
               <div key={s.url} className="absolute bottom-[8%] -translate-x-1/2" style={{ left: `${50 + p * 26}%`, height: centre || list.length === 1 ? "80%" : "64%", aspectRatio: String(s.width / s.height), zIndex: centre ? 2 : 1 }}>
                 <motion.div className="relative size-full"
                   initial={reduce ? false : { opacity: 0, y: 90, rotate: p * 25, filter: "blur(10px)" }}
-                  animate={{ opacity: 1, y: 0, rotate: p * 8, filter: "blur(0px)" }}
+                  animate={{ opacity: 1, y: 0, rotate: p * 8, filter: "blur(0px)", transitionEnd: { filter: "none" } }}
                   transition={{ delay: 0.2 + k * 0.14, type: "spring", stiffness: 70, damping: 13 }}>
                   <motion.div className="relative size-full" animate={reduce ? undefined : { y: [0, -10, 0] }} transition={{ duration: 4.2 + k, repeat: Infinity, ease: "easeInOut" }}>
                     <Image src={s.url} alt="" fill priority={k === 0} sizes="(min-width: 1024px) 18vw, 40vw" className="object-contain drop-shadow-[0_26px_24px_rgba(0,0,0,0.6)]" />

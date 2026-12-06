@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { ArrowIcon } from "@/components/ui/icons";
 import { Fruit, type FruitKind } from "./Fruit";
+import { useLite } from "./useLite";
 
 export type ShowcaseItem = {
   id: string;
@@ -29,6 +30,7 @@ const ease = [0.22, 1, 0.36, 1] as const;
  */
 export function Showcase({ title, subtitle, items, cta, rtl }: { title: string; subtitle: string; items: ShowcaseItem[]; cta: string; rtl: boolean }) {
   const reduce = useReducedMotion();
+  const lite = useLite();
   const [i, setI] = useState(0);
   const [hold, setHold] = useState(false);
   const ref = useRef<HTMLElement>(null);
@@ -100,7 +102,7 @@ export function Showcase({ title, subtitle, items, cta, rtl }: { title: string; 
                 </motion.p>
                 <h3 className="mt-3 font-display text-[clamp(3rem,8vw,7.5rem)] leading-[0.95] font-bold text-ink" aria-label={it.name}>
                   {rtl ? (
-                    <motion.span initial={reduce ? false : { opacity: 0, y: 40, filter: "blur(12px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 0.8, ease }} className="inline-block">
+                    <motion.span initial={reduce ? false : { opacity: 0, y: 40, filter: "blur(12px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)", transitionEnd: { filter: "none" } }} transition={{ duration: 0.8, ease }} className="inline-block">
                       {it.name}
                     </motion.span>
                   ) : (
@@ -132,9 +134,9 @@ export function Showcase({ title, subtitle, items, cta, rtl }: { title: string; 
                 <motion.div
                   className="absolute bottom-[6%] left-1/2 h-[86%] -translate-x-1/2"
                   style={{ aspectRatio: String(it.image.width / it.image.height) }}
-                  initial={reduce ? false : { opacity: 0, rotate: rtl ? -35 : 35, x: rtl ? -160 : 160, scale: 0.7, filter: "blur(14px)" }}
-                  animate={{ opacity: 1, rotate: 0, x: 0, scale: 1, filter: "blur(0px)" }}
-                  exit={{ opacity: 0, rotate: rtl ? 30 : -30, x: rtl ? 160 : -160, scale: 0.75, filter: "blur(14px)", transition: { duration: 0.45, ease: [0.55, 0, 0.75, 0] } }}
+                  initial={reduce ? false : { opacity: 0, rotate: rtl ? -35 : 35, x: rtl ? -160 : 160, scale: 0.7, ...(lite ? {} : { filter: "blur(14px)" }) }}
+                  animate={lite ? { opacity: 1, rotate: 0, x: 0, scale: 1 } : { opacity: 1, rotate: 0, x: 0, scale: 1, filter: "blur(0px)", transitionEnd: { filter: "none" } }}
+                  exit={{ opacity: 0, rotate: rtl ? 30 : -30, x: rtl ? 160 : -160, scale: 0.75, ...(lite ? {} : { filter: "blur(14px)" }), transition: { duration: 0.45, ease: [0.55, 0, 0.75, 0] } }}
                   transition={{ type: "spring", stiffness: 80, damping: 14 }}
                 >
                   <motion.div className="relative size-full" animate={reduce ? undefined : { y: [0, -12, 0] }} transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}>

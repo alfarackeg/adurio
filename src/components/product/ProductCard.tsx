@@ -30,10 +30,10 @@ export async function ProductCard({ p, priority }: { p: ProductCardDTO; priority
           </div>
           {soon && (
             <span className="absolute inset-x-0 bottom-3 text-center">
-              <span className="inline-block rounded-pill border border-gold/40 bg-black/50 px-3 py-1 text-[0.65rem] font-semibold tracking-[0.2em] text-gold-soft uppercase backdrop-blur rtl:text-xs rtl:tracking-normal">{tHome("comingSoon")}</span>
+              <span className="inline-block rounded-pill border border-gold/40 bg-black/50 px-3 py-1 text-[0.65rem] font-semibold tracking-[0.2em] text-gold-soft uppercase rtl:text-xs rtl:tracking-normal">{tHome("comingSoon")}</span>
             </span>
           )}
-          {p.sugarFree && <span className="absolute start-2 top-2 rounded-pill border border-white/15 bg-black/40 px-2 py-0.5 text-xs font-semibold backdrop-blur">{t("sugarFree")}</span>}
+          {p.sugarFree && <span className="absolute start-2 top-2 rounded-pill border border-white/15 bg-black/40 px-2 py-0.5 text-xs font-semibold">{t("sugarFree")}</span>}
         </div>
         <p className="mt-4 text-[0.65rem] font-semibold tracking-[0.22em] text-gold uppercase rtl:text-xs rtl:tracking-normal">{L(p.lineName, locale)}</p>
         <h3 className="mt-1 line-clamp-2 font-display text-2xl leading-tight font-bold">{name}</h3>

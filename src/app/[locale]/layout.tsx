@@ -22,7 +22,6 @@ import { PromoBar } from "@/components/layout/PromoBar";
 import { ContactFab } from "@/components/layout/ContactFab";
 import { SmoothScroll } from "@/components/luxe/SmoothScroll";
 import { Intro, introScript } from "@/components/luxe/Intro";
-import { CursorGlow } from "@/components/luxe/CursorGlow";
 import "../globals.css";
 
 export function generateStaticParams() {
@@ -112,7 +111,6 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
           />
           <ContactFab whatsappHref={whatsappHref} telHref={telHref} />
           <SmoothScroll />
-          <CursorGlow />
           <Intro logo={<Logo logo={settings.brand.logo} locale={locale} tone="dark" alt="" />} since={loc(settings.brand.since, locale)} />
           <Tracker />
           </NavDataProvider>

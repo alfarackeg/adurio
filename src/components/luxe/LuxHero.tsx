@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { AnimatePresence, motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
+import { AnimatePresence, motion, useInView, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
+import { useLite } from "./useLite";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { ArrowIcon } from "@/components/ui/icons";
@@ -51,11 +52,6 @@ export function LuxHero({ scenes, since, secondary, rtl, labels }: {
   const go = useCallback((d: number) => setI((x) => (x + d + n) % n), [n]);
   const s = scenes[i];
 
-  useEffect(() => {
-    if (n < 2 || paused || reduce) return;
-    const id = setTimeout(() => go(1), DURATION);
-    return () => clearTimeout(id);
-  }, [i, n, paused, reduce, go]);
 
   // Mouse parallax
   const mx = useMotionValue(0);
@@ -73,8 +69,22 @@ export function LuxHero({ scenes, since, secondary, rtl, labels }: {
 
   // Scroll: the stage zooms in and the copy lifts away
   const ref = useRef<HTMLElement>(null);
+  // Autoplay only while the hero is on screen and the tab is visible: scene changes are the heaviest animation on the page.
+  const inView = useInView(ref, { amount: 0.25 });
+  const [tabHidden, setTabHidden] = useState(false);
+  useEffect(() => {
+    const on = () => setTabHidden(document.hidden);
+    document.addEventListener("visibilitychange", on);
+    return () => document.removeEventListener("visibilitychange", on);
+  }, []);
+  const hold = paused || !inView || tabHidden;
+  useEffect(() => {
+    if (n < 2 || hold || reduce) return;
+    const id = setTimeout(() => go(1), DURATION);
+    return () => clearTimeout(id);
+  }, [i, n, hold, reduce, go]);
+  const lite = useLite();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const stageScale = useTransform(scrollYProgress, [0, 1], [1, 1.25]);
   const stageY = useTransform(scrollYProgress, [0, 1], [0, 140]);
   const copyY = useTransform(scrollYProgress, [0, 1], [0, -160]);
   const copyOpacity = useTransform(scrollYProgress, [0, 0.6], [1, 0]);
@@ -98,7 +108,7 @@ export function LuxHero({ scenes, since, secondary, rtl, labels }: {
         transition={{ duration: 1.2, ease }}
       />
       <AnimatePresence initial={false}>
-        <motion.div
+        {!lite && <motion.div
           key={`wash-${s.id}`}
           aria-hidden
           className="absolute inset-0 -z-10"
@@ -106,7 +116,7 @@ export function LuxHero({ scenes, since, secondary, rtl, labels }: {
           initial={{ clipPath: `circle(0% at ${rtl ? 32 : 68}% 55%)`, opacity: 0.95 }}
           animate={{ clipPath: `circle(150% at ${rtl ? 32 : 68}% 55%)`, opacity: [0.95, 0.95, 0] }}
           transition={{ duration: 1.6, ease: [0.65, 0, 0.35, 1], opacity: { duration: 1.6, times: [0, 0.45, 1] } }}
-        />
+        />}
       </AnimatePresence>
       {/* spotlight cone + vignette */}
       <div aria-hidden className="absolute inset-0 -z-10 bg-[conic-gradient(from_180deg_at_var(--spot-x)_-10%,transparent_42%,rgb(255_236_210/.10)_50%,transparent_58%)] [--spot-x:68%] rtl:[--spot-x:32%]" />
@@ -120,7 +130,7 @@ export function LuxHero({ scenes, since, secondary, rtl, labels }: {
           <motion.div
             key={`name-${s.id}`}
             initial={{ opacity: 0, filter: "blur(20px)", y: 40 }}
-            animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
+            animate={{ opacity: 1, filter: "blur(0px)", y: 0, transitionEnd: { filter: "none" } }}
             exit={{ opacity: 0, filter: "blur(20px)", y: -40 }}
             transition={{ duration: 0.9, ease }}
           >
@@ -139,7 +149,7 @@ export function LuxHero({ scenes, since, secondary, rtl, labels }: {
 
       <div className="container-page relative grid min-h-[max(42rem,calc(100svh-2.25rem))] items-center gap-4 pt-[calc(var(--header-h)+2.5rem)] pb-28 md:grid-cols-[1fr_1.05fr] md:pb-20">
         {/* ---------- Copy ---------- */}
-        <motion.div style={reduce ? undefined : { y: copyY, opacity: copyOpacity }} className="relative z-10 text-center md:text-start">
+        <motion.div style={reduce ? undefined : { y: copyY, opacity: copyOpacity }} className="relative z-10 will-change-transform text-center md:text-start">
           <motion.div
             initial={reduce ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -195,7 +205,7 @@ export function LuxHero({ scenes, since, secondary, rtl, labels }: {
         </motion.div>
 
         {/* ---------- Stage ---------- */}
-        <motion.div style={reduce ? undefined : { scale: stageScale, y: stageY }} className="relative h-[52svh] min-h-[22rem] md:h-[78svh] md:max-h-[46rem]">
+        <motion.div style={reduce ? undefined : { y: stageY }} className="relative will-change-transform h-[52svh] min-h-[22rem] md:h-[78svh] md:max-h-[46rem]">
           <motion.div className="absolute inset-0 [perspective:1400px]" style={reduce ? undefined : { rotateY: tiltY, rotateX: tiltX }}>
             {/* halo ring */}
             <motion.div
@@ -213,9 +223,9 @@ export function LuxHero({ scenes, since, secondary, rtl, labels }: {
 
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.div key={`stage-${s.id}`} className="absolute inset-0">
-                {side1 && <Bottle photo={side1} cls="start-[6%] bottom-[12%] h-[58%] opacity-60 blur-[1.5px]" from={{ x: rtl ? 80 : -80, rotate: -18 }} to={{ rotate: -10 }} delay={0.35} reduce={reduce} />}
-                {side2 && <Bottle photo={side2} cls="end-[6%] bottom-[12%] h-[58%] opacity-60 blur-[1.5px]" from={{ x: rtl ? -80 : 80, rotate: 18 }} to={{ rotate: 10 }} delay={0.45} reduce={reduce} />}
-                {main && <Bottle photo={main} cls="left-1/2 bottom-[6%] h-[86%] -translate-x-1/2 z-10" from={{ y: 160, rotate: -14, scale: 0.8 }} to={{ rotate: 0 }} delay={0.1} reduce={reduce} reflect />}
+                {side1 && <Bottle photo={side1} cls="start-[6%] bottom-[12%] h-[58%] opacity-60 md:blur-[1.5px]" from={{ x: rtl ? 80 : -80, rotate: -18 }} to={{ rotate: -10 }} delay={0.35} reduce={reduce} lite={lite} />}
+                {side2 && <Bottle photo={side2} cls="end-[6%] bottom-[12%] h-[58%] opacity-60 md:blur-[1.5px]" from={{ x: rtl ? -80 : 80, rotate: 18 }} to={{ rotate: 10 }} delay={0.45} reduce={reduce} lite={lite} />}
+                {main && <Bottle photo={main} cls="left-1/2 bottom-[6%] h-[86%] -translate-x-1/2 z-10" from={{ y: 160, rotate: -14, scale: 0.8 }} to={{ rotate: 0 }} delay={0.1} reduce={reduce} lite={lite} reflect />}
 
                 {s.fruits.map((f, k) => {
                   const p = SPOTS[k % SPOTS.length];
@@ -248,11 +258,11 @@ export function LuxHero({ scenes, since, secondary, rtl, labels }: {
                   <span className="absolute inset-x-0 bottom-0 h-px bg-white/15">
                     {k === i && (
                       <motion.span
-                        key={`bar-${i}-${paused}`}
-                        className="absolute inset-y-0 start-0 bg-gold"
-                        initial={{ width: "0%" }}
-                        animate={{ width: paused || reduce ? "100%" : "100%" }}
-                        transition={{ duration: paused || reduce ? 0.3 : DURATION / 1000, ease: "linear" }}
+                        key={`bar-${i}-${hold}`}
+                        className="absolute inset-0 origin-left bg-gold rtl:origin-right"
+                        initial={{ scaleX: 0 }}
+                        animate={{ scaleX: 1 }}
+                        transition={{ duration: hold || reduce ? 0.3 : DURATION / 1000, ease: "linear" }}
                       />
                     )}
                   </span>
@@ -275,22 +285,22 @@ export function LuxHero({ scenes, since, secondary, rtl, labels }: {
   );
 }
 
-function Bottle({ photo, cls, from, to, delay, reduce, reflect }: {
-  photo: HeroScene["photos"][number]; cls: string; from: Record<string, number>; to: Record<string, number>; delay: number; reduce: boolean | null; reflect?: boolean;
+function Bottle({ photo, cls, from, to, delay, reduce, reflect, lite }: {
+  photo: HeroScene["photos"][number]; cls: string; from: Record<string, number>; to: Record<string, number>; delay: number; reduce: boolean | null; reflect?: boolean; lite?: boolean;
 }) {
   const ratio = photo.width / photo.height;
   return (
     <motion.div
       className={`absolute ${cls}`}
       style={{ aspectRatio: String(ratio) }}
-      initial={reduce ? false : { opacity: 0, filter: "blur(16px)", ...from }}
-      animate={{ opacity: 1, filter: "blur(0px)", x: 0, y: 0, scale: 1, ...to }}
-      exit={{ opacity: 0, y: -90, scale: 1.08, filter: "blur(18px)", transition: { duration: 0.55, ease: [0.55, 0, 0.75, 0] } }}
+      initial={reduce ? false : lite ? { opacity: 0, ...from } : { opacity: 0, filter: "blur(16px)", ...from }}
+      animate={lite ? { opacity: 1, x: 0, y: 0, scale: 1, ...to } : { opacity: 1, filter: "blur(0px)", x: 0, y: 0, scale: 1, ...to, transitionEnd: { filter: "none" } }}
+      exit={lite ? { opacity: 0, y: -60, transition: { duration: 0.4 } } : { opacity: 0, y: -90, scale: 1.08, filter: "blur(18px)", transition: { duration: 0.55, ease: [0.55, 0, 0.75, 0] } }}
       transition={{ delay, type: "spring", stiffness: 70, damping: 15, mass: 1.1 }}
     >
-      <motion.div className="relative size-full" animate={reduce ? undefined : { y: [0, -14, 0] }} transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: delay * 3 }}>
+      <motion.div className="relative size-full will-change-transform" animate={reduce ? undefined : { y: [0, -14, 0] }} transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: delay * 3 }}>
         <Image src={photo.url} alt="" fill priority sizes="(min-width: 768px) 22vw, 40vw" className="object-contain drop-shadow-[0_40px_40px_rgba(0,0,0,0.65)]" />
-        {reflect && (
+        {reflect && !lite && (
           <div aria-hidden className="absolute inset-x-0 top-full h-[38%] overflow-hidden opacity-30 [mask-image:linear-gradient(to_bottom,black,transparent_80%)]">
             <div className="relative h-[263%] -scale-y-100">
               <Image src={photo.url} alt="" fill sizes="(min-width: 768px) 22vw, 40vw" className="object-contain object-bottom blur-[1px]" />
@@ -310,7 +320,7 @@ function FruitBit({ kind, color, spot, index, rtl, sx, sy, reduce }: {
   const py = useTransform(sy, (v) => v * spot.d);
   const left = rtl ? 100 - spot.x : spot.x;
   return (
-    <motion.div className="absolute z-20" style={{ left: `${left}%`, top: `${spot.y}%`, x: reduce ? 0 : px, y: reduce ? 0 : py }}>
+    <motion.div className="absolute z-20 will-change-transform" style={{ left: `${left}%`, top: `${spot.y}%`, x: reduce ? 0 : px, y: reduce ? 0 : py }}>
       <motion.div
         className="-translate-x-1/2 -translate-y-1/2"
         initial={reduce ? false : { x: `${(50 - left) * 6}%`, y: `${(55 - spot.y) * 6}%`, scale: 0, rotate: -120, opacity: 0 }}
@@ -321,7 +331,7 @@ function FruitBit({ kind, color, spot, index, rtl, sx, sy, reduce }: {
         <motion.div
           animate={reduce ? undefined : { y: [0, -12, 0], rotate: [0, 10, 0] }}
           transition={{ duration: 4 + index * 0.7, repeat: Infinity, ease: "easeInOut" }}
-          className="drop-shadow-[0_14px_18px_rgba(0,0,0,0.5)]"
+          className="will-change-transform drop-shadow-[0_14px_18px_rgba(0,0,0,0.5)]"
           style={{ filter: index === 4 ? "blur(1.5px)" : undefined }}
         >
           <Fruit kind={kind} size={spot.s} color={color} />

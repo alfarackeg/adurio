@@ -29,7 +29,7 @@ export function Intro({ logo, since }: { logo: ReactNode; since: string }) {
         <div className="flex flex-col items-center gap-5">
           <motion.div
             initial={{ opacity: 0, y: 30, filter: "blur(12px)", scale: 0.9 }}
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)", scale: 1 }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)", scale: 1, transitionEnd: { filter: "none" } }}
             transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
             className="[&_img]:!h-20 sm:[&_img]:!h-24"
           >

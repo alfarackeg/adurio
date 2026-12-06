@@ -91,8 +91,8 @@ export function Header({ logo, whatsappHref, telHref }: Props) {
   return (
     <header
       className={clsx(
-        "sticky top-0 z-50 transition-[background-color,box-shadow,backdrop-filter] duration-300",
-        scrolled ? "border-b border-gold/15 bg-[#0D0907]/75 shadow-header backdrop-blur-xl" : "border-b border-transparent bg-transparent",
+        "sticky top-0 z-50 transition-[background-color,box-shadow] duration-300",
+        scrolled ? "border-b border-gold/15 bg-[#0D0907]/95 shadow-header" : "border-b border-transparent bg-transparent",
       )}
       onMouseLeave={closeMegaSoon}
     >
@@ -215,7 +215,7 @@ export function Header({ logo, whatsappHref, telHref }: Props) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2 }}
-            className="absolute inset-x-0 top-full hidden border-y border-gold/15 bg-[#0D0907]/92 shadow-[0_40px_80px_-30px_rgb(0_0_0/.9)] backdrop-blur-2xl lg:block"
+            className="absolute inset-x-0 top-full hidden border-y border-gold/15 bg-[#0D0907]/[0.98] shadow-[0_40px_80px_-30px_rgb(0_0_0/.9)] lg:block"
             onMouseEnter={openMega}
             onMouseLeave={closeMegaSoon}
           >
@@ -309,7 +309,7 @@ function SearchOverlay({ open, onClose }: { open: boolean; onClose: () => void }
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm"
+          className="fixed inset-0 z-50 bg-black/75"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -361,7 +361,7 @@ function MobileDrawer({
     <AnimatePresence>
       {open && (
         <>
-          <motion.div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
+          <motion.div className="fixed inset-0 z-50 bg-black/70 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
           <motion.aside
             role="dialog"
             aria-modal="true"
