@@ -285,3 +285,10 @@ html.intro-seen .intro-curtain { display: none; }
 /* "Photo coming soon" silhouettes: a slow light sweep across the glass */
 .coming-soon-sweep { animation: cs-sweep 3.6s cubic-bezier(.45,0,.2,1) infinite; }
 @keyframes cs-sweep { 0% { transform: skewX(-18deg) translateX(0); } 60%, 100% { transform: skewX(-18deg) translateX(320px); } }
+
+/* Flavour hero: cap for the giant name behind the bottle */
+.flavour-hero { --word-max: 9rem; }
+@media (width >= 48rem) {
+  .flavour-hero { --word-max: 40svh; }
+  [dir="rtl"] .flavour-hero { --word-max: 26svh; }
+}

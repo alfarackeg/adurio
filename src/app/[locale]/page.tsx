@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { getCategories, getHomeData, getProducts, getRecipes, HOME_SECTIONS, type HomeSectionKey } from "@/lib/catalog";
 import { getSiteSettings } from "@/lib/settings";
 import { L } from "@/lib/format";
-import { LuxHero, type HeroScene } from "@/components/luxe/LuxHero";
+import { FlavourHero, type FlavourScene } from "@/components/luxe/FlavourHero";
 import { fruitsFor } from "@/components/luxe/Fruit";
 import { Story } from "@/components/luxe/Story";
 import { Showcase, type ShowcaseItem } from "@/components/luxe/Showcase";
@@ -28,7 +28,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   ]);
   const text = settings.homeText;
 
-  // Each admin slide becomes a hero scene, lit in the colour of its centre product (photos chosen to match the slide's link).
+  // The hero swipes between flavours. Each one carries the copy of an admin slide, with products chosen to match the slide's link.
   const withPhoto = (key: string) => {
     const [line, slug] = key.split("/");
     const p = products.find((x) => x.line === line && x.slug === slug);
@@ -39,20 +39,29 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
     const keys = HERO_SETS[href] ?? (line ? products.filter((p) => p.line === line).map((p) => `${line}/${p.slug}`) : HERO_SETS.default);
     return keys.map(withPhoto).filter((x): x is NonNullable<typeof x> => !!x).slice(0, 3);
   };
-  const toScene = (id: string, title: string, subtitle: string, buttonText: string, buttonHref: string): HeroScene => {
-    const ps = sceneProducts(buttonHref);
-    const lead = ps[0];
-    return {
-      id, title, subtitle, buttonText, buttonHref,
-      color: lead?.color || "#EB5435",
-      flavour: lead ? L(lead.name, locale) : L(settings.brand.name, locale),
-      photos: ps.map((p) => ({ url: p.image!.url, width: p.image!.width!, height: p.image!.height! })),
-      fruits: lead ? fruitsFor(lead.slug, lead.line) : fruitsFor(""),
-    };
-  };
-  const scenes: HeroScene[] = home.slides.length
-    ? home.slides.map((s) => toScene(s.id, L(s.title, locale), L(s.subtitle, locale), L(s.buttonText, locale), s.buttonHref))
-    : [toScene("default", L(settings.brand.tagline, locale), t("home.heroSubtitle"), t("common.browseProducts"), "/products")];
+  const slides = home.slides.length
+    ? home.slides.map((s) => ({ id: s.id, title: L(s.title, locale), subtitle: L(s.subtitle, locale), buttonText: L(s.buttonText, locale), buttonHref: s.buttonHref }))
+    : [{ id: "default", title: L(settings.brand.tagline, locale), subtitle: t("home.heroSubtitle"), buttonText: t("common.browseProducts"), buttonHref: "/products" }];
+  // Two flavours per slide, taken in turns (slide 1, 2, 3, 1, 2, 3) so the colour changes strongly on every swipe.
+  const used = new Set<string>();
+  const scenes: FlavourScene[] = [];
+  for (let turn = 0; turn < 2; turn++) {
+    for (const slide of slides) {
+      const p = sceneProducts(slide.buttonHref).find((x) => !used.has(x.id));
+      if (!p && turn > 0) continue;
+      if (p) used.add(p.id);
+      scenes.push({
+        ...slide,
+        id: `${slide.id}-${turn}`,
+        flavour: L(p ? p.name : settings.brand.name, locale),
+        lineName: p ? L(p.lineName, locale) : "",
+        productHref: p ? `/products/${p.line}/${p.slug}` : "",
+        color: p?.color || "#EB5435",
+        photo: p ? { url: p.image!.url, width: p.image!.width!, height: p.image!.height! } : null,
+        fruits: fruitsFor(p?.slug ?? "", p?.line),
+      });
+    }
+  }
 
   // Flavour showcase: every product with a cut-out photo, one per flavour and line.
   const showcaseItems: ShowcaseItem[] = products
@@ -64,11 +73,11 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
   const render: Record<HomeSectionKey, () => ReactNode> = {
     hero: () => (
-      <LuxHero
+      <FlavourHero
         scenes={scenes}
         since={L(settings.brand.since, locale)}
         rtl={locale === "ar"}
-        secondary={{ label: t("common.wholesaleCta"), href: "/wholesale" }}
+        productCta={t("home.showcaseCta")}
         labels={{ prev: t("home.prev"), next: t("home.next"), slide: t.raw("home.slide") as string }}
       />
     ),
