@@ -16,7 +16,7 @@ import {
 const HERO_SETS: Record<string, string[]> = {
   default: ["syrups/strawberry", "pure-sauces/kiwi", "frappe-mix/coffee"],
   "/products": ["syrups/strawberry", "pure-sauces/kiwi", "frappe-mix/coffee"],
-  "/recipes": ["syrups/white-mint", "syrups/mango", "pure-sauces/passion-fruit"],
+  "/recipes": ["syrups/white-mint", "pure-sauces/mango", "pure-sauces/passion-fruit"],
   "/products/toppings": ["toppings/chocolate", "toppings/caramel", "toppings/cinnamon-biscuit"],
 };
 

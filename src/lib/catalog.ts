@@ -4,7 +4,6 @@ import type { Localized } from "@/config/site";
 import { db } from "./db";
 import type { Prisma } from "@/generated/prisma/client";
 import { CONTENT_TAG } from "./cache";
-import { newPhotos, replacementFor } from "./new-photos";
 
 const L = (ar: string, en: string): Localized => ({ ar, en });
 // Each deployment re-runs the seed, so its cache entries must not be shared with older deployments.
@@ -89,19 +88,11 @@ const productInclude = {
 type ProductRow = Prisma.ProductGetPayload<{ include: typeof productInclude }>;
 
 const mapImage = (i: ProductRow["images"][number]): ImageDTO => ({
-  id: i.id, url: i.url, alt: L(i.altAr, i.altEn), kind: i.kind, width: i.width, height: i.height, blur: i.blur, ...replacementFor(i.url),
+  id: i.id, url: i.url, alt: L(i.altAr, i.altEn), kind: i.kind, width: i.width, height: i.height, blur: i.blur,
 });
 
-/** A product's photos, with a new bundled photo standing in when it has none. */
-function mapImages(p: ProductRow): ImageDTO[] {
-  if (p.images.length) return p.images.map(mapImage);
-  const photo = newPhotos[`${p.category.slug}/${p.slug}`];
-  return photo ? [{ id: `new-${p.id}`, alt: L(p.nameAr, p.nameEn), kind: "CUTOUT", ...photo }] : [];
-}
-
 function mapCard(p: ProductRow): ProductCardDTO {
-  const images = mapImages(p);
-  const main = images.find((i) => i.kind === "CUTOUT") ?? images[0];
+  const main = p.images.find((i) => i.kind === "CUTOUT") ?? p.images[0];
   return {
     id: p.id,
     slug: p.slug,
@@ -109,7 +100,7 @@ function mapCard(p: ProductRow): ProductCardDTO {
     lineName: L(p.category.nameAr, p.category.nameEn),
     name: L(p.nameAr, p.nameEn),
     color: p.brandColor,
-    image: main ?? null,
+    image: main ? mapImage(main) : null,
     variants: p.variants.map((v) => ({ id: v.id, label: L(v.labelAr, v.labelEn), price: v.price === null ? null : Number(v.price), sku: v.sku })),
     featured: p.featured,
     sugarFree: p.sugarFree,
@@ -200,7 +191,7 @@ export const getProduct = cached(
         amazonUrl: p.amazonUrl,
         seoTitle: L(p.seoTitleAr, p.seoTitleEn),
         seoDesc: L(p.seoDescAr, p.seoDescEn),
-        images: mapImages(p),
+        images: p.images.map(mapImage),
         pairsWith: p.pairsWith.map(mapCard),
         recipes: [...recipes.values()],
         updatedAt: p.updatedAt.toISOString(),
