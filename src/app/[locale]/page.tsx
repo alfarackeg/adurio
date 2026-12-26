@@ -113,6 +113,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const saved = new Map(home.sections.map((s, i) => [s.key, { enabled: s.enabled, i }]));
   // Sections never saved in the admin (new ones) slot in right after the section they follow in the default order.
   const rank = (k: HomeSectionKey): number => {
+    if (k === "hero") return -2; // the hero runs under the site header, so it always opens the page
     const s = saved.get(k);
     if (s) return s.i;
     const at = HOME_SECTIONS.indexOf(k);
