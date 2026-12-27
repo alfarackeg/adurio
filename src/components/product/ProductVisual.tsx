@@ -12,7 +12,7 @@ export function ProductVisual({
     return (
       <Image
         src={image.url}
-        alt={image.alt.ar || name}
+        alt={name}
         fill
         sizes={sizes}
         priority={priority}

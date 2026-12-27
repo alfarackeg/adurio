@@ -19,7 +19,7 @@ export default async function RecipesPage({ params }: PageProps<"/[locale]/recip
   return (
     <>
       <PageHero crumbs={<Breadcrumbs items={[{ label: t("common.home"), href: "/" }, { label: t("recipes.title") }]} />}
-        eyebrow={t("eyebrow.recipes")} title={t("recipes.title")} subtitle={t("recipes.subtitle")} ghost="Recipes" />
+        eyebrow={t("eyebrow.recipes")} title={t("recipes.title")} subtitle={t("recipes.subtitle")} ghost={locale === "ar" ? "Adurio" : "Recipes"} />
       <div className="container-page py-14">
         {recipes.length ? <RecipeFilters recipes={recipes.map((r) => ({ id: r.id, kind: r.kind, card: <RecipeCard r={r} /> }))} /> : <p className="text-ink-muted">{t("recipes.empty")}</p>}
       </div>

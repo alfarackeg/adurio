@@ -1,6 +1,5 @@
 import { PauseOffscreen } from "@/components/luxe/PauseOffscreen";
 import type { Metadata, Viewport } from "next";
-import Script from "next/script";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -81,11 +80,10 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
 
   return (
     <html lang={locale} dir={localeDir(locale)} className={`${alexandria.variable} ${outfit.variable} ${cormorant.variable} ${amiri.variable} luxe`} suppressHydrationWarning>
-      <head>
-        <Script id="intro-seen" strategy="beforeInteractive">{introScript}</Script>
-        <style id="brand-tokens" dangerouslySetInnerHTML={{ __html: tokensToCss(settings.brand.colors, "luxe") }} />
-      </head>
       <body className="flex min-h-dvh flex-col">
+        {/* Kept out of <head>: with a <head> here React lost its place while hydrating on slow loads and rebuilt the whole page. */}
+        <script id="intro-seen" dangerouslySetInnerHTML={{ __html: introScript }} />
+        <style id="brand-tokens" dangerouslySetInnerHTML={{ __html: tokensToCss(settings.brand.colors, "luxe") }} />
         <NextIntlClientProvider>
           <NavDataProvider value={nav}>
           <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[60] focus:rounded-pill focus:bg-primary focus:px-4 focus:py-2 focus:text-on-primary">

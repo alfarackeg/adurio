@@ -121,11 +121,34 @@ async function fillContactBlanks() {
   const next = { ...v };
   if (!v.phone) next.phone = "01101075493";
   if (!v.whatsapp) next.whatsapp = "201101075493";
-  if (!addr.ar && !addr.en) next.address = { ar: "العبور، جمعية المهندسين العرب، طريق ٦ تقاطع طريق ١١", en: "Al-Obour, Arab Engineers Association, Road 6, intersection with Road 11" };
+  if (!addr.ar && !addr.en) next.address = { ar: "العبور، جمعية المهندسين العرب، طريق 6 تقاطع طريق 11", en: "Al-Obour, Arab Engineers Association, Road 6, intersection with Road 11" };
   if (JSON.stringify(next) !== JSON.stringify(v)) {
     await db.siteSetting.update({ where: { key: "contact" }, data: { value: next as object } });
     console.log("✓ contact blanks filled");
   }
+}
+
+/**
+ * Wording corrections for rows seeded by earlier versions. A row changes only while it still holds the old text exactly.
+ * Previews share the live database, so this runs on production deployments only (or locally with COPY_FIXES=1).
+ */
+async function fixCopy() {
+  if (process.env.VERCEL_ENV !== "production" && process.env.COPY_FIXES !== "1") return;
+  const swap = (from: string, to: string, run: (from: string, to: string) => Promise<{ count: number }>) => run(from, to);
+  const line = { slug: "blueberry", category: { slug: "toppings" } };
+  const counts = await Promise.all([
+    swap("قطع وطعم الفاكهة في كل كوباية", "طعم الفاكهة في كل كوباية", (a, b) => db.category.updateMany({ where: { blurbAr: a }, data: { blurbAr: b } })),
+    swap("توت", "توت أزرق", (a, b) => db.product.updateMany({ where: { ...line, nameAr: a }, data: { nameAr: b } })),
+    swap("صوص توبينج توت من أدوريو في زجاجة ضغط سهلة، لتزيين الآيس كريم والوافل والكيك والمشروبات.", "صوص توبينج توت أزرق من أدوريو في زجاجة ضغط سهلة، لتزيين الآيس كريم والوافل والكيك والمشروبات.", (a, b) => db.product.updateMany({ where: { ...line, descriptionAr: a }, data: { descriptionAr: b } })),
+    swap("صوص توبينج توت | توبينج للآيس كريم والوافل", "صوص توبينج توت أزرق | توبينج للآيس كريم والوافل", (a, b) => db.product.updateMany({ where: { ...line, seoTitleAr: a }, data: { seoTitleAr: b } })),
+    swap("2 بولة آيس كريم فانيليا", "بولتين آيس كريم فانيليا", (a, b) => db.recipeIngredient.updateMany({ where: { textAr: a }, data: { textAr: b } })),
+    swap("1 شوت إسبريسو (اختياري)", "شوت إسبريسو (اختياري)", (a, b) => db.recipeIngredient.updateMany({ where: { textAr: a }, data: { textAr: b } })),
+  ]);
+  for (const r of d.recipes.filter((x) => x.slug === "caramel-frappe")) {
+    await db.recipe.updateMany({ where: { slug: r.slug, stepsAr: { endsWith: "وزيّن بكريمة ورشة كراميل." } }, data: { stepsAr: r.stepsAr } });
+    await db.recipe.updateMany({ where: { slug: r.slug, stepsEn: { endsWith: "top with cream and more caramel." } }, data: { stepsEn: r.stepsEn } });
+  }
+  console.log(`✓ wording corrected in ${counts.reduce((n, r) => n + r.count, 0)} places`);
 }
 
 async function main() {
@@ -134,6 +157,7 @@ async function main() {
   await fillContactBlanks();
   await seedRecipes();
   await seedContent();
+  await fixCopy();
   await seedOwner();
 }
 

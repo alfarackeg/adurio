@@ -88,7 +88,7 @@ export function defaultSettings(): SiteSettings {
     brand: {
       name: L("أدوريو", "Adurio"),
       tagline: L("تذوق سحر الطبيعة", "Moments of Nature"),
-      since: L("منذ ١٨٨٢", "Since 1882"),
+      since: L("منذ 1882", "Since 1882"),
       logo: {
         light: L("/brand/logo-ar.svg", "/brand/logo-en.svg"),
         dark: L("/brand/logo-ar-dark.svg", "/brand/logo-en-dark.svg"),
@@ -102,7 +102,7 @@ export function defaultSettings(): SiteSettings {
       phone: env("CONTACT_PHONE") || "01101075493",
       whatsapp: (env("CONTACT_WHATSAPP") || "201101075493").replace(/\D/g, ""),
       email: env("CONTACT_EMAIL"),
-      address: L("العبور، جمعية المهندسين العرب، طريق ٦ تقاطع طريق ١١", "Al-Obour, Arab Engineers Association, Road 6, intersection with Road 11"),
+      address: L("العبور، جمعية المهندسين العرب، طريق 6 تقاطع طريق 11", "Al-Obour, Arab Engineers Association, Road 6, intersection with Road 11"),
       hours: L("", ""),
       mapEmbedUrl: "",
     },
@@ -113,26 +113,26 @@ export function defaultSettings(): SiteSettings {
       href: "",
     },
     whatsapp: {
-      general: L("أهلًا أدوريو، عايز أستفسر عن منتجاتكم.", "Hello Adurio, I'd like to ask about your products."),
+      general: L("أهلًا أدوريو، ممكن أستفسر عن منتجاتكم؟", "Hello Adurio, I'd like to ask about your products."),
       product: L(
-        "أهلًا أدوريو، عايز أطلب:\n{product} {size} × {qty}\n{url}",
+        "أهلًا أدوريو، ده طلبي:\n{product} {size} × {qty}\n{url}",
         "Hello Adurio, I'd like to order:\n{product} {size} × {qty}\n{url}",
       ),
       orderIntro: L("أهلًا أدوريو، ده طلبي:", "Hello Adurio, here is my order:"),
-      wholesaleIntro: L("أهلًا أدوريو، عايز أسعار الجملة:", "Hello Adurio, I'd like wholesale prices:"),
+      wholesaleIntro: L("أهلًا أدوريو، محتاج أسعار الجملة:", "Hello Adurio, I'd like wholesale prices:"),
     },
     orders: {
       note: L("", ""),
       currency: L("ج.م", "EGP"),
     },
     homeText: {
-      linesTitle: L("اختار الخط بتاعك", "Pick your line"),
-      linesSubtitle: L("أربع خطوط منتجات لكل مشروب وكل حلو", "Four product lines for every drink and every dessert"),
+      linesTitle: L("اختار النوع اللي يناسبك", "Shop by type"),
+      linesSubtitle: L("أربع أنواع لكل مشروب وكل حلو", "Four product lines for every drink and every dessert"),
       bestSellersTitle: L("الأكثر طلبًا", "Best sellers"),
-      storyTitle: L("منذ ١٨٨٢ وشغفنا واحد: نكهة تحوّل كل كوباية للحظة من سحر الطبيعة.", "Since 1882, one obsession: flavour that turns every cup into a moment of nature."),
+      storyTitle: L("منذ 1882 وشغفنا واحد: نكهة تحوّل كل كوباية للحظة من سحر الطبيعة.", "Since 1882, one obsession: flavor that turns every cup into a moment of nature."),
       storyText: L("سيرب وصوص فواكه وتوبينج وفرابيه ميكس، معمولين للكافيهات والمطاعم والبيت.", "Syrups, pure fruit sauces, toppings and frappé mixes, made for cafés, restaurants and home."),
-      showcaseTitle: L("اختار نكهتك", "Choose your flavour"),
-      showcaseSubtitle: L("اضغط على أي نكهة وشوفها بتنور", "Tap a flavour and watch it come alive"),
+      showcaseTitle: L("اختار نكهتك", "Choose your flavor"),
+      showcaseSubtitle: L("اضغط على أي نكهة وشوفها بتنور", "Tap a flavor and watch it come alive"),
       kitTitle: L("جهّز طقم الكافيه بتاعك", "Build your café kit"),
       kitText: L(
         "اختار النكهات والكميات وابعت القائمة كلها في رسالة واتساب واحدة.",

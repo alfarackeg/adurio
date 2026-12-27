@@ -121,7 +121,7 @@
     "statSince": "Established",
     "statProducts": "Products",
     "statLines": "Product lines",
-    "showcaseCta": "Discover this flavour",
+    "showcaseCta": "Discover this flavor",
     "comingSoon": "Photo coming soon"
   },
   "footer": {
@@ -141,14 +141,6 @@
     "rights": "© Adurio {year}. All rights reserved.",
     "phone": "Phone",
     "email": "Email"
-  },
-  "styleguide": {
-    "title": "Brand guide (temporary)",
-    "intro": "Colors, fonts and logo are placeholders. Change them in src/theme/tokens.ts, or later from the admin dashboard.",
-    "colors": "Colors",
-    "typography": "Typography",
-    "buttons": "Buttons",
-    "logos": "Logo (placeholder)"
   },
   "notFound": {
     "title": "This page doesn’t exist",
@@ -177,7 +169,7 @@
   "product": {
     "description": "About this product",
     "bestUsedIn": "Best used in",
-    "pairsWith": "Pairs well with",
+    "pairsWith": "Same flavor, other products",
     "usedInRecipes": "Recipes with it",
     "orderWhatsApp": "Order this on WhatsApp",
     "callToOrder": "Call to order",
@@ -230,7 +222,7 @@
     "ingredients": "Ingredients",
     "steps": "Method",
     "notes": "Notes",
-    "addAll": "Add all ingredients to order list",
+    "addAll": "Add products to order list",
     "addedAll": "Added to your order list ✓",
     "empty": "No recipes yet.",
     "more": "More recipes"

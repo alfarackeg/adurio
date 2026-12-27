@@ -78,7 +78,6 @@ sessions end when a password changes, every change is written to the activity lo
 * **From the admin (recommended):** Brand & settings → Logo / Colors. Changes apply to the whole site immediately.
 * **In code (defaults):** colors live only in `src/theme/tokens.ts`; logo paths in `src/config/site.ts`; placeholder
   logo files in `public/brand/`. Components use token utilities (`bg-primary`, `text-ink`, `rounded-card`…), never raw colors.
-* Brand preview page: `/ar/styleguide` (not indexed).
 
 ## Add prices
 

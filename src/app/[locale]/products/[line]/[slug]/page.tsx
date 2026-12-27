@@ -100,7 +100,7 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
               <div className="hairline mt-8" />
               <Reveal delay={0.15} className="mt-8">
                 <BuyBox
-                  product={{ id: p.id, slug: p.slug, line, name: p.name, image: p.image?.url }}
+                  product={{ id: p.id, slug: p.slug, line, lineName: L(p.lineName, locale), name: p.name, image: p.image?.url }}
                   variants={p.variants}
                   currency={settings.orders.currency}
                   waNumber={settings.contact.whatsapp}
@@ -132,7 +132,7 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
         {p.pairsWith.length > 0 && (
           <section className="mt-24">
             <SubTitle>{t("product.pairsWith")}</SubTitle>
-            <ProductGrid>{p.pairsWith.slice(0, 4).map((x) => <ProductCard key={x.id} p={x} />)}</ProductGrid>
+            <ProductGrid>{[...p.pairsWith].sort((a, b) => Number(!!b.image) - Number(!!a.image)).slice(0, 4).map((x) => <ProductCard key={x.id} p={x} />)}</ProductGrid>
           </section>
         )}
         {p.recipes.length > 0 && (

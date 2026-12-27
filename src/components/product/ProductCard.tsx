@@ -10,7 +10,7 @@ export async function ProductCard({ p, priority }: { p: ProductCardDTO; priority
   const [locale, t, tHome, settings] = await Promise.all([getLocale(), getTranslations("common"), getTranslations("home"), getSiteSettings()]);
   const price = fromPrice(p.variants);
   const name = L(p.name, locale);
-  const v = p.variants.length === 1 ? p.variants[0] : undefined;
+  const v = p.variants[0];
   const soon = !p.image;
   return (
     <article

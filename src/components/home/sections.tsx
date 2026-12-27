@@ -132,7 +132,7 @@ export async function BestSellersSection({ products, text }: { products: Product
 
 // ---------- Café kit ----------
 
-export async function KitSection({ tiers, text }: { tiers: HomeData["bundleTiers"]; text: Text }) {
+export async function KitSection({ tiers, text, categories }: { tiers: HomeData["bundleTiers"]; text: Text; categories: CategoryDTO[] }) {
   const [locale, t] = await Promise.all([getLocale(), getTranslations("home")]);
   const title = L(text.kitTitle, locale);
   if (!title) return null;
@@ -148,6 +148,19 @@ export async function KitSection({ tiers, text }: { tiers: HomeData["bundleTiers
             {L(text.kitText, locale) && <p className="mt-3 max-w-xl leading-relaxed text-ink-muted">{L(text.kitText, locale)}</p>}
             <Link href="/products" className="lux-btn mt-8">{t("kitCta")}<ArrowIcon className="size-5 rtl:-scale-x-100" /></Link>
           </div>
+          {tiers.length === 0 && (
+            <div aria-hidden className="relative flex h-64 items-end justify-center gap-3 sm:h-80 sm:gap-5">
+              <span className="absolute inset-x-[8%] bottom-0 h-8 rounded-[100%] bg-[radial-gradient(closest-side,rgb(212_163_90/.35),transparent)]" />
+              {categories.flatMap((c) => c.showcase.find((p) => p.image?.width && p.image.height) ?? []).map(({ image }) => {
+                const ratio = image!.width! / image!.height!;
+                return (
+                  <span key={image!.id} className="relative mb-3 drop-shadow-[0_18px_18px_rgba(0,0,0,0.5)]" style={{ height: ratio > 0.35 ? "62%" : "92%", aspectRatio: String(ratio) }}>
+                    <Image src={image!.url} alt="" fill sizes="(min-width: 768px) 10vw, 22vw" className="object-contain" />
+                  </span>
+                );
+              })}
+            </div>
+          )}
           {tiers.length > 0 && (
             <ul className="grid gap-3">
               {tiers.map((tier) => (

@@ -13,6 +13,7 @@ import { JsonLd, breadcrumbLd } from "@/components/seo/JsonLd";
 import { RecipeStage } from "@/components/recipe/RecipeStage";
 import { fruitsFor } from "@/components/luxe/Fruit";
 import { Reveal } from "@/components/ui/Reveal";
+import { ClockIcon, CupIcon } from "@/components/ui/icons";
 
 export async function generateStaticParams() {
   return (await getRecipes()).map((r) => ({ slug: r.slug }));
@@ -58,7 +59,8 @@ export default async function RecipePage({ params }: PageProps<"/[locale]/recipe
     recipeInstructions: steps.map((s) => ({ "@type": "HowToStep", text: s })),
   };
 
-  const shots = unique.flatMap((p) => (p.image?.kind === "CUTOUT" && p.image.width && p.image.height ? [{ url: p.image.url, width: p.image.width, height: p.image.height }] : []));
+  // Without a photo of the main product, a side product would look like the main one.
+  const shots = !unique[0]?.image ? [] : unique.flatMap((p) => (p.image?.kind === "CUTOUT" && p.image.width && p.image.height ? [{ url: p.image.url, width: p.image.width, height: p.image.height }] : []));
   const colors = unique.map((p) => p.color);
   const words = title.split(/\s+/).filter(Boolean);
 
@@ -81,8 +83,8 @@ export default async function RecipePage({ params }: PageProps<"/[locale]/recipe
                 {L(r.summary, locale) && <p className="mt-4 max-w-xl text-lg text-ink-muted">{L(r.summary, locale)}</p>}
                 {(r.prepMinutes || r.servings) && (
                   <ul className="mt-6 flex flex-wrap gap-3">
-                    {r.prepMinutes && <li className="rounded-pill border border-gold/30 bg-gold/5 px-4 py-1.5 text-sm font-semibold text-gold-soft">⏱ {t("common.prepMinutes", { n: r.prepMinutes })}</li>}
-                    {r.servings && <li className="rounded-pill border border-gold/30 bg-gold/5 px-4 py-1.5 text-sm font-semibold text-gold-soft">🥤 {t("common.servings", { n: r.servings })}</li>}
+                    {r.prepMinutes && <li className="rounded-pill border border-gold/30 bg-gold/5 inline-flex items-center gap-2 px-4 py-1.5 text-sm font-semibold text-gold-soft"><ClockIcon className="size-4 text-gold" />{t("common.prepMinutes", { n: r.prepMinutes })}</li>}
+                    {r.servings && <li className="rounded-pill border border-gold/30 bg-gold/5 inline-flex items-center gap-2 px-4 py-1.5 text-sm font-semibold text-gold-soft"><CupIcon className="size-4 text-gold" />{t("common.servings", { n: r.servings })}</li>}
                   </ul>
                 )}
               </Reveal>
@@ -103,7 +105,7 @@ export default async function RecipePage({ params }: PageProps<"/[locale]/recipe
                 </ul>
                 <div className="mt-6">
                   <AddAllButton items={unique.map((p) => {
-                    const v = p.variants.length === 1 ? p.variants[0] : undefined;
+                    const v = p.variants[0];
                     return { productId: p.id, variantId: v?.id, slug: p.slug, line: p.line, name: p.name, size: v && (v.label.ar || v.label.en) ? v.label : undefined, price: v?.price ?? null, image: p.image?.url };
                   })} />
                 </div>

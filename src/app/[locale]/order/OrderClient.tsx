@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { useNavData } from "@/components/layout/NavData";
 import { orderList, useOrderList } from "@/lib/order-list";
 import { submitOrder } from "@/lib/public-actions";
 import { attribution, track } from "@/lib/track";
@@ -17,13 +18,14 @@ export function OrderClient({ currency, note, telHref }: Props) {
   const t = useTranslations();
   const locale = useLocale();
   const items = useOrderList();
+  const { lines } = useNavData();
   const [pending, start] = useTransition();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const form = useFocusError(errors);
   const [formError, setFormError] = useState("");
   const [done, setDone] = useState<{ ref: string; waUrl?: string } | null>(null);
   const cur = locale === "ar" ? currency.ar : currency.en;
-  const fmt = (n: number) => `${n.toLocaleString(locale === "ar" ? "ar-EG" : "en-US")} ${cur}`;
+  const fmt = (n: number) => `${n.toLocaleString("en-US")} ${cur}`;
   const loc = (v?: { ar: string; en: string }) => (v ? (locale === "ar" ? v.ar : v.en) || v.ar : "");
   const allPriced = items.length > 0 && items.every((i) => i.price != null);
   const total = items.reduce((s, i) => s + (i.price ?? 0) * i.qty, 0);
@@ -96,7 +98,7 @@ export function OrderClient({ currency, note, telHref }: Props) {
                 </Link>
                 <div className="min-w-0 flex-1">
                   <Link href={`/products/${i.line}/${i.slug}`} className="block truncate font-bold hover:text-primary">{loc(i.name)}</Link>
-                  <p className="text-sm text-ink-muted">{[loc(i.size), i.price != null ? fmt(i.price) : t("common.askForPrice")].filter(Boolean).join(" · ")}</p>
+                  <p className="text-sm text-ink-muted">{[lines.find((l) => l.slug === i.line)?.name, loc(i.size), i.price != null && fmt(i.price)].filter(Boolean).join(" · ")}</p>
                 </div>
                 <div className="inline-flex h-10 items-center rounded-pill border border-line" role="group" aria-label={t("common.qty")}>
                   <button type="button" className="size-10 font-bold" onClick={() => orderList.setQty(key, i.qty - 1)} aria-label="−">−</button>

@@ -42,7 +42,7 @@ export default async function LinePage({ params }: PageProps<"/[locale]/products
       <PageHero
         crumbs={<Breadcrumbs items={[{ label: t("common.home"), href: "/" }, { label: t("nav.products"), href: "/products" }, { label: L(c.name, locale) }]} />}
         eyebrow={t("products.productsInLine", { count: products.length })} title={L(c.name, locale)} subtitle={L(c.blurb, locale) || undefined}
-        ghost={c.name.en || L(c.name, locale)} color={c.color}
+        ghost={locale === "ar" ? "Adurio" : L(c.name, locale)} color={c.color}
         aside={fan.length ? <BottleFan images={fan} color={c.color} /> : undefined}
       />
       <div className="container-page py-12">

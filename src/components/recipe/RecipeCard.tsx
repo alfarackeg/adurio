@@ -7,12 +7,14 @@ import { Fruit, fruitsFor } from "@/components/luxe/Fruit";
 
 /**
  * Recipe card. With no recipe photo, it is dressed with the Adurio products the recipe uses:
- * their cut-outs stand on a backdrop lit in their flavour colours.
+ * their cut-outs stand on a backdrop lit in their flavour colours. When the main product has no photo yet, the recipe's
+ * ingredients stand in, so a side product is never taken for the main one.
  */
 export async function RecipeCard({ r }: { r: RecipeCardDTO }) {
   const [locale, t] = await Promise.all([getLocale(), getTranslations()]);
   const title = L(r.title, locale);
-  const shots = r.products.filter((p) => p.image?.width && p.image.height).slice(0, 2);
+  const shots = !r.products[0]?.image ? [] : r.products.filter((p) => p.image?.width && p.image.height).slice(0, 2);
+  const fruits = fruitsFor(r.slug);
   const c1 = r.products[0]?.color ?? "#EB5435";
   const c2 = r.products[1]?.color ?? c1;
   return (
@@ -35,10 +37,15 @@ export async function RecipeCard({ r }: { r: RecipeCardDTO }) {
                 <Image src={p.image!.url} alt="" fill sizes="20vw" className="object-contain drop-shadow-[0_22px_20px_rgba(0,0,0,0.55)]" />
               </span>
             ))}
+            {fruits.slice(0, 3).map((f, i) => (
+              <span key={i} aria-hidden className="absolute z-20 -translate-x-1/2 drop-shadow-[0_10px_10px_rgba(0,0,0,0.5)] transition-transform duration-700 group-hover:-translate-y-1.5" style={{ left: `${[14, 86, 83][i]}%`, top: `${[62, 66, 14][i]}%`, transitionDelay: `${i * 60}ms` }}>
+                <Fruit kind={f} size={[58, 52, 44][i]} />
+              </span>
+            ))}
           </>
         ) : (
           <span aria-hidden className="absolute inset-0">
-            {fruitsFor(r.slug).slice(0, 4).map((f, i) => (
+            {fruits.slice(0, 4).map((f, i) => (
               <span key={i} className="absolute drop-shadow-[0_16px_16px_rgba(0,0,0,0.5)] transition-transform duration-700 group-hover:-translate-y-2 group-hover:rotate-12" style={{ left: `${[38, 18, 62, 44][i]}%`, top: `${[34, 54, 52, 16][i]}%`, transitionDelay: `${i * 60}ms` }}>
                 <Fruit kind={f} size={[96, 56, 64, 36][i]} />
               </span>

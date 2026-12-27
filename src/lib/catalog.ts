@@ -92,16 +92,28 @@ const mapImage = (i: ProductRow["images"][number]): ImageDTO => ({
   id: i.id, url: i.url, alt: L(i.altAr, i.altEn), kind: i.kind, width: i.width, height: i.height, blur: i.blur, ...replacementFor(i.url),
 });
 
+/** What a product needs in a query for its photo to be found. */
+const photoSelect = {
+  id: true, slug: true, nameAr: true, nameEn: true, brandColor: true, active: true,
+  category: { select: { slug: true, active: true } },
+  images: { orderBy: [{ isMain: "desc" }, { sortOrder: "asc" }] },
+} satisfies Prisma.ProductSelect;
+type PhotoRow = Prisma.ProductGetPayload<{ select: typeof photoSelect }>;
+
 /** A product's photos, with a new bundled photo standing in when it has none. */
-function mapImages(p: ProductRow): ImageDTO[] {
+function mapImages(p: Pick<PhotoRow, "id" | "slug" | "nameAr" | "nameEn" | "images"> & { category: { slug: string } }): ImageDTO[] {
   if (p.images.length) return p.images.map(mapImage);
   const photo = newPhotos[`${p.category.slug}/${p.slug}`];
   return photo ? [{ id: `new-${p.id}`, alt: L(p.nameAr, p.nameEn), kind: "CUTOUT", ...photo }] : [];
 }
 
-function mapCard(p: ProductRow): ProductCardDTO {
+/** The one photo that stands for the product everywhere: cards, line covers, menus and recipes. */
+function mainImage(p: Parameters<typeof mapImages>[0]): ImageDTO | null {
   const images = mapImages(p);
-  const main = images.find((i) => i.kind === "CUTOUT") ?? images[0];
+  return images.find((i) => i.kind === "CUTOUT") ?? images[0] ?? null;
+}
+
+function mapCard(p: ProductRow): ProductCardDTO {
   return {
     id: p.id,
     slug: p.slug,
@@ -109,7 +121,7 @@ function mapCard(p: ProductRow): ProductCardDTO {
     lineName: L(p.category.nameAr, p.category.nameEn),
     name: L(p.nameAr, p.nameEn),
     color: p.brandColor,
-    image: main ?? null,
+    image: mainImage(p),
     variants: p.variants.map((v) => ({ id: v.id, label: L(v.labelAr, v.labelEn), price: v.price === null ? null : Number(v.price), sku: v.sku })),
     featured: p.featured,
     sugarFree: p.sugarFree,
@@ -118,11 +130,18 @@ function mapCard(p: ProductRow): ProductCardDTO {
   };
 }
 
-type RecipeProductRow = { nameAr: string; nameEn: string; brandColor: string; images: ProductRow["images"] } | null;
-const mapRecipeCard = (r: { id: string; slug: string; kind: "DRINK" | "DESSERT"; titleAr: string; titleEn: string; summaryAr: string; summaryEn: string; image: string | null; prepMinutes: number | null; servings: number | null; updatedAt: Date; ingredients?: { product: RecipeProductRow }[] }): RecipeCardDTO => ({
+const recipeProducts = {
+  ingredients: { orderBy: { sortOrder: "asc" }, include: { product: { select: photoSelect } } },
+} satisfies Prisma.RecipeInclude;
+type RecipeRow = Prisma.RecipeGetPayload<object> & { ingredients: { product: PhotoRow | null }[] };
+
+const mapRecipeCard = (r: RecipeRow): RecipeCardDTO => ({
   id: r.id, slug: r.slug, kind: r.kind, title: L(r.titleAr, r.titleEn), summary: L(r.summaryAr, r.summaryEn), image: r.image, prepMinutes: r.prepMinutes, servings: r.servings, updatedAt: r.updatedAt.toISOString(),
-  products: (r.ingredients ?? []).flatMap((i) => (i.product ? [{ name: L(i.product.nameAr, i.product.nameEn), color: i.product.brandColor, image: i.product.images[0] ? mapImage(i.product.images[0]) : null }] : [])),
+  products: r.ingredients.flatMap(({ product: p }) => (p && p.active && p.category.active ? [{ name: L(p.nameAr, p.nameEn), color: p.brandColor, image: mainImage(p) }] : [])),
 });
+
+/** Recipes whose main product (or own photo) can be shown come first. */
+const pictured = (r: RecipeCardDTO) => Number(!!(r.image || r.products[0]?.image));
 
 // ---------------- Queries ----------------
 
@@ -138,16 +157,15 @@ export const getCategories = cached(
             where: { active: true },
             orderBy: [{ featured: "desc" }, { sortOrder: "asc" }],
             take: 40,
-            select: { slug: true, nameAr: true, nameEn: true, brandColor: true, images: { where: { isMain: true }, take: 1 } },
+            select: photoSelect,
           },
         },
       });
       return rows.map((c) => {
-        const withPhoto = c.products.filter((p) => p.images.length);
+        const products = c.products.map((p) => ({ slug: p.slug, name: L(p.nameAr, p.nameEn), color: p.brandColor, image: mainImage(p) }));
+        const withPhoto = products.filter((p) => p.image);
         // Real photos only once any exist; drawn bottles only for a line with no photos at all.
-        const showcase = (withPhoto.length ? withPhoto : c.products).slice(0, 3).map((p) => ({
-          slug: p.slug, name: L(p.nameAr, p.nameEn), color: p.brandColor, image: p.images[0] ? mapImage(p.images[0]) : null,
-        }));
+        const showcase = (withPhoto.length ? withPhoto : products).slice(0, 3);
         return {
           id: c.id, slug: c.slug, name: L(c.nameAr, c.nameEn), blurb: L(c.blurbAr, c.blurbEn), intro: L(c.introAr, c.introEn),
           image: c.image, color: c.color, seoTitle: L(c.seoTitleAr, c.seoTitleEn), seoDesc: L(c.seoDescAr, c.seoDescEn), count: c._count.products,
@@ -187,7 +205,7 @@ export const getProduct = cached(
         include: {
           ...productInclude,
           pairsWith: { where: { active: true }, include: productInclude, orderBy: { sortOrder: "asc" } },
-          ingredients: { include: { recipe: true } },
+          ingredients: { include: { recipe: { include: recipeProducts } } },
         },
       });
       if (!p) return null;
@@ -215,8 +233,8 @@ export const getRecipes = cached(
       (await db.recipe.findMany({
         where: { published: true },
         orderBy: { createdAt: "desc" },
-        include: { ingredients: { orderBy: { sortOrder: "asc" }, include: { product: { select: { nameAr: true, nameEn: true, brandColor: true, images: { orderBy: [{ isMain: "desc" }, { sortOrder: "asc" }], take: 1 } } } } } },
-      })).map(mapRecipeCard),
+        include: recipeProducts,
+      })).map(mapRecipeCard).sort((a, b) => pictured(b) - pictured(a)),
     ),
   "recipes",
 );
@@ -235,7 +253,7 @@ export const getRecipe = cached(
         notes: L(r.notesAr, r.notesEn),
         ingredients: r.ingredients.map((i) => ({
           text: L(i.textAr, i.textEn),
-          product: i.product && i.product.active ? mapCard(i.product) : null,
+          product: i.product && i.product.active && i.product.category.active ? mapCard(i.product) : null,
         })),
       };
     }),

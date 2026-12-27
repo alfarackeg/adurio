@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { ArrowIcon } from "@/components/ui/icons";
 import { Fruit, type FruitKind } from "./Fruit";
@@ -29,6 +30,7 @@ const ease = [0.22, 1, 0.36, 1] as const;
  * a circular colour wash, the bottle swings in, its fruit orbit it, the name writes itself in. Auto-plays while visible.
  */
 export function Showcase({ title, subtitle, items, cta, rtl }: { title: string; subtitle: string; items: ShowcaseItem[]; cta: string; rtl: boolean }) {
+  const t = useTranslations("home");
   const reduce = useReducedMotion();
   const lite = useLite();
   const [i, setI] = useState(0);
@@ -86,9 +88,9 @@ export function Showcase({ title, subtitle, items, cta, rtl }: { title: string; 
             <h2 className="mt-3 text-[clamp(2.4rem,5vw,4.5rem)]">{title}</h2>
           </div>
           <div className="flex items-center gap-4">
-            <span className="font-display text-2xl text-ink-muted tabular-nums"><span className="text-ink">{String(i + 1).padStart(2, "0")}</span> / {String(n).padStart(2, "0")}</span>
-            <button type="button" className="lux-round" onClick={() => go(-1)} aria-label="previous"><ArrowIcon className="size-4 -scale-x-100 rtl:scale-x-100" /></button>
-            <button type="button" className="lux-round" onClick={() => go(1)} aria-label="next"><ArrowIcon className="size-4 rtl:-scale-x-100" /></button>
+            <span dir="ltr" className="font-display text-2xl text-ink-muted tabular-nums"><span className="text-ink">{String(i + 1).padStart(2, "0")}</span> / {String(n).padStart(2, "0")}</span>
+            <button type="button" className="lux-round" onClick={() => go(-1)} aria-label={t("prev")}><ArrowIcon className="size-4 -scale-x-100 rtl:scale-x-100" /></button>
+            <button type="button" className="lux-round" onClick={() => go(1)} aria-label={t("next")}><ArrowIcon className="size-4 rtl:-scale-x-100" /></button>
           </div>
         </div>
 

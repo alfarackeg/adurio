@@ -78,7 +78,7 @@ export async function submitOrder(input: z.input<typeof orderSchema>): Promise<P
       if (!p) return [];
       const v = p.variants.find((x) => x.id === i.variantId) ?? (p.variants.length === 1 ? p.variants[0] : undefined);
       const size = v ? (o.locale === "ar" ? v.labelAr : v.labelEn) || v.labelAr : "";
-      return [{ p, v, qty: i.qty, name: o.locale === "ar" ? p.nameAr : p.nameEn, size, unitPrice: v?.price == null ? null : Number(v.price) }];
+      return [{ p, v, qty: i.qty, name: o.locale === "ar" ? `${p.nameAr} - ${p.category.nameAr}` : `${p.nameEn} - ${p.category.nameEn}`, size, unitPrice: v?.price == null ? null : Number(v.price) }];
     });
     if (!lines.length) return { ok: false, error: "invalid", fields: ["items"] };
     const allPriced = lines.every((l) => l.unitPrice != null);
@@ -106,7 +106,7 @@ export async function submitOrder(input: z.input<typeof orderSchema>): Promise<P
       "",
       `${t("waName")}: ${o.name}`,
       `${t("waPhone")}: ${phone}`,
-      `${t("waAddress")}: ${[o.locale === "ar" ? gov.ar : gov.en, o.city, o.address].filter(Boolean).join("، ")}`,
+      `${t("waAddress")}: ${[o.locale === "ar" ? gov.ar : gov.en, o.city, o.address].filter(Boolean).join(o.locale === "ar" ? "، " : ", ")}`,
       `${t("waType")}: ${t(o.customerType === "CAFE" ? "typeCafe" : "typeHome")}`,
       ...(o.notes ? [`${t("waNotes")}: ${o.notes}`] : []),
     ].join("\n");

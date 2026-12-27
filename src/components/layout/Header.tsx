@@ -289,7 +289,7 @@ function LanguageSwitch() {
   return (
     <button
       type="button"
-      onClick={() => router.replace(pathname, { locale: next, scroll: false })}
+      onClick={() => router.replace(`${pathname}${window.location.search}`, { locale: next, scroll: false })}
       className="grid h-10 min-w-10 place-items-center rounded-pill px-2 text-sm font-bold hover:bg-white/[0.06]"
       lang={next}
       aria-label={t("language")}

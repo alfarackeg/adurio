@@ -9,7 +9,7 @@ import { PhoneIcon, WhatsAppIcon } from "@/components/ui/icons";
 import { AddToOrderButton } from "./AddToOrderButton";
 
 type Props = {
-  product: { id: string; slug: string; line: string; name: { ar: string; en: string }; image?: string };
+  product: { id: string; slug: string; line: string; lineName: string; name: { ar: string; en: string }; image?: string };
   variants: VariantDTO[];
   currency: { ar: string; en: string };
   waNumber: string;
@@ -29,8 +29,8 @@ export function BuyBox({ product, variants, currency, waNumber, waTemplate, telH
   const named = variants.filter((x) => x.label.ar || x.label.en);
   const name = locale === "ar" ? product.name.ar : product.name.en;
   const cur = locale === "ar" ? currency.ar : currency.en;
-  const fmt = (n: number) => `${n.toLocaleString(locale === "ar" ? "ar-EG" : "en-US")} ${cur}`;
-  const msg = waTemplate.replace("{product}", name).replace("{size}", label(v) ? `(${label(v)})` : "").replace("{qty}", String(qty)).replace("{url}", url).replace(/ {2,}/g, " ");
+  const fmt = (n: number) => `${n.toLocaleString("en-US")} ${cur}`;
+  const msg = waTemplate.replace("{product}", `${name} - ${product.lineName}`).replace("{size}", label(v) ? `(${label(v)})` : "").replace("{qty}", String(qty)).replace("{url}", url).replace(/ {2,}/g, " ");
   const wa = whatsappLink(waNumber, msg);
 
   return (

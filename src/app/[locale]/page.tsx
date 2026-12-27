@@ -99,7 +99,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
     lines: () => <LinesSection categories={categories} text={text} />,
     marquee: () => <MarqueeSection products={products} />,
     bestSellers: () => <BestSellersSection products={products} text={text} />,
-    kit: () => <KitSection tiers={home.bundleTiers} text={text} />,
+    kit: () => <KitSection tiers={home.bundleTiers} text={text} categories={categories} />,
     why: () => <WhySection cards={home.valueCards} text={text} />,
     video: () => <VideoSection videos={home.videos} text={text} />,
     recipes: () => <RecipesSection recipes={recipes} text={text} />,

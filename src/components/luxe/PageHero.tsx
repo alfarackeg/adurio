@@ -46,7 +46,7 @@ export function PageHero({
       {ghost && (
         <p aria-hidden style={{ fontSize: `min(15rem, 17vw, ${Math.round(110 / ghost.length)}vw)` }}
           className="text-outline pointer-events-none absolute end-6 bottom-2 -z-10 hidden font-display leading-none whitespace-nowrap italic opacity-50 select-none md:block">
-          {ghost}
+          <span dir="ltr" className="inline-block">{ghost}</span>
         </p>
       )}
 
