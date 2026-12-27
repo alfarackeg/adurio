@@ -1,3 +1,4 @@
+import { PauseOffscreen } from "@/components/luxe/PauseOffscreen";
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { notFound } from "next/navigation";
@@ -100,6 +101,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
           <main id="main" className="flex-1">
             {children}
           </main>
+          <PauseOffscreen />
           <Footer
             settings={settings}
             locale={locale}
