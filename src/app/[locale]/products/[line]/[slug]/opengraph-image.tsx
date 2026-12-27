@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import sharp from "sharp";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { getProduct } from "@/lib/catalog";
@@ -8,6 +9,18 @@ import { siteUrl } from "@/config/site";
 export const alt = "Adurio";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+
+/** The image renderer draws WebP photos as an empty box, so they are handed over as PNG. Null when the photo can't be read. */
+async function webpAsPng(url: string): Promise<string | null> {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const png = await sharp(Buffer.from(await res.arrayBuffer())).resize({ height: 720, withoutEnlargement: true }).png().toBuffer();
+    return `data:image/png;base64,${png.toString("base64")}`;
+  } catch {
+    return null;
+  }
+}
 
 /** Per-product social image: flavor color, product photo (if uploaded) and name. */
 export default async function OgImage({ params }: { params: Promise<{ locale: string; line: string; slug: string }> }) {
@@ -20,7 +33,8 @@ export default async function OgImage({ params }: { params: Promise<{ locale: st
   const lineName = p ? (locale === "ar" ? p.lineName.ar : p.lineName.en) : "";
   const color = p?.color ?? "#EB5435";
   const img = p?.images[0]?.url;
-  const imgSrc = img && !img.endsWith(".svg") ? (img.startsWith("http") ? img : `${siteUrl()}${img}`) : null;
+  const photoUrl = img && !img.endsWith(".svg") ? (img.startsWith("http") ? img : `${siteUrl()}${img}`) : null;
+  const imgSrc = photoUrl?.endsWith(".webp") ? await webpAsPng(photoUrl) : photoUrl;
   const brand = locale === "ar" ? settings.brand.name.ar : settings.brand.name.en;
   // The image renderer shapes Arabic letters but lays words out left-to-right, so Arabic word order is reversed here.
   const rtl = (s: string) => (locale === "ar" ? s.split(/\s+/).reverse().join(" ") : s);
