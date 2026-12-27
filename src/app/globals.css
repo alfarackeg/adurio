@@ -315,8 +315,9 @@ html.intro-seen .intro-curtain { display: none; }
 @keyframes flavour-drift { from { translate: 0 0; rotate: 0deg; } to { translate: var(--dx) var(--dy); rotate: var(--dr); } }
 @keyframes fh-fade { from { opacity: 0; } }
 @keyframes fh-flood { from { clip-path: circle(0% at var(--from) 92%); } to { clip-path: circle(150% at var(--from) 92%); } }
-@keyframes fh-letter-in { from { transform: translateY(105%); } }
-@keyframes fh-letter-out { to { transform: translateY(-105%); } }
+/* Well past 100%: the dots of an Arabic ya hang below the line box. */
+@keyframes fh-letter-in { from { transform: translateY(140%); } }
+@keyframes fh-letter-out { to { transform: translateY(-140%); } }
 @keyframes fh-line-in { from { opacity: 0; transform: translateY(26px); } }
 @keyframes fh-line-out { to { opacity: 0; transform: translateY(-14px); } }
 @keyframes fh-progress { from { transform: scaleX(0); } }

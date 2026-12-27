@@ -5,7 +5,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Fruit, type FruitKind } from "@/components/luxe/Fruit";
 
 type Shot = { url: string; width: number; height: number };
-const SPOTS = [{ x: 16, y: 20, s: 64 }, { x: 84, y: 16, s: 56 }, { x: 10, y: 66, s: 44 }, { x: 90, y: 62, s: 50 }, { x: 50, y: 10, s: 34 }];
+const SPOTS = [{ x: 16, y: 20, s: 84 }, { x: 84, y: 16, s: 72 }, { x: 10, y: 66, s: 58 }, { x: 90, y: 62, s: 64 }, { x: 50, y: 10, s: 44 }];
 
 /**
  * Recipe visual built from the Adurio products it uses: their cut-outs rise onto a stage lit in
@@ -46,7 +46,7 @@ export function RecipeStage({ image, title, shots, colors, fruits }: { image: st
             );
           })}
           {fruits.slice(0, list.length ? 4 : 5).map((f, k) => {
-            const s = list.length ? SPOTS[k] : [{ x: 50, y: 50, s: 140 }, { x: 24, y: 64, s: 70 }, { x: 76, y: 60, s: 80 }, { x: 54, y: 18, s: 46 }, { x: 30, y: 24, s: 36 }][k];
+            const s = list.length ? SPOTS[k] : [{ x: 50, y: 50, s: 182 }, { x: 24, y: 64, s: 92 }, { x: 76, y: 60, s: 104 }, { x: 54, y: 18, s: 60 }, { x: 30, y: 24, s: 46 }][k];
             return (
               <motion.div key={k} aria-hidden className="absolute z-10 -translate-x-1/2 -translate-y-1/2" style={{ left: `${s.x}%`, top: `${s.y}%` }}
                 initial={reduce ? false : { scale: 0, opacity: 0, rotate: -120 }} animate={{ scale: 1, opacity: 1, rotate: k % 2 ? 14 : -14 }}
