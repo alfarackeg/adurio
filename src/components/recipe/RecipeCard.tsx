@@ -38,9 +38,9 @@ export async function RecipeCard({ r }: { r: RecipeCardDTO }) {
           </>
         ) : (
           <span aria-hidden className="absolute inset-0">
-            {fruitsFor(`${r.slug} ${r.title.en}`).slice(0, 4).map((f, i) => (
+            {fruitsFor(r.slug).slice(0, 4).map((f, i) => (
               <span key={i} className="absolute drop-shadow-[0_16px_16px_rgba(0,0,0,0.5)] transition-transform duration-700 group-hover:-translate-y-2 group-hover:rotate-12" style={{ left: `${[38, 18, 62, 44][i]}%`, top: `${[34, 54, 52, 16][i]}%`, transitionDelay: `${i * 60}ms` }}>
-                <Fruit kind={f} size={[96, 56, 64, 36][i]} color={c1} />
+                <Fruit kind={f} size={[96, 56, 64, 36][i]} />
               </span>
             ))}
           </span>

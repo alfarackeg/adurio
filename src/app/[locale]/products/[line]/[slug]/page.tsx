@@ -72,7 +72,7 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
           <Breadcrumbs items={[{ label: t("common.home"), href: "/" }, { label: t("nav.products"), href: "/products" }, { label: L(p.lineName, locale), href: `/products/${line}` }, { label: name }]} />
           <div className="mt-8 grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
             <Reveal y={40}>
-              <ProductGallery images={p.images} line={line} color={p.color} name={name} locale={locale} fruits={fruitsFor(`${p.slug} ${p.name.en}`, line)} />
+              <ProductGallery images={p.images} line={line} color={p.color} name={name} locale={locale} fruits={fruitsFor(p.slug)} />
             </Reveal>
             <div>
               <Reveal>

@@ -66,7 +66,7 @@ export default async function RecipePage({ params }: PageProps<"/[locale]/recipe
           <Breadcrumbs items={[{ label: t("common.home"), href: "/" }, { label: t("recipes.title"), href: "/recipes" }, { label: title }]} />
           <div className="mt-8 grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
             <Reveal y={40}>
-              <RecipeStage image={r.image} title={title} shots={shots} colors={colors} fruits={fruitsFor(`${r.slug} ${r.title.en}`)} />
+              <RecipeStage image={r.image} title={title} shots={shots} colors={colors} fruits={fruitsFor(r.slug)} />
             </Reveal>
             <div>
               <Reveal>

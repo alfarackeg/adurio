@@ -58,7 +58,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         productHref: p ? `/products/${p.line}/${p.slug}` : "",
         color: p?.color || "#EB5435",
         photo: p ? { url: p.image!.url, width: p.image!.width!, height: p.image!.height! } : null,
-        fruits: fruitsFor(p?.slug ?? "", p?.line),
+        fruits: fruitsFor(p?.slug ?? ""),
       });
     }
   }
@@ -68,7 +68,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
     .filter((p) => p.image?.width && p.image.height)
     .map((p) => ({
       id: p.id, href: `/products/${p.line}/${p.slug}`, name: L(p.name, locale), lineName: L(p.lineName, locale), color: p.color,
-      image: { url: p.image!.url, width: p.image!.width!, height: p.image!.height! }, fruits: fruitsFor(p.slug, p.line),
+      image: { url: p.image!.url, width: p.image!.width!, height: p.image!.height! }, fruits: fruitsFor(p.slug),
     }));
 
   const render: Record<HomeSectionKey, () => ReactNode> = {

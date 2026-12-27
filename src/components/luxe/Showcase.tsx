@@ -156,7 +156,7 @@ export function Showcase({ title, subtitle, items, cta, rtl }: { title: string; 
                       transition={{ delay: 0.25 + k * 0.06, type: "spring", stiffness: 120, damping: 10 }}
                     >
                       <motion.div animate={reduce ? undefined : { y: [0, -10, 0], rotate: [0, 12, 0] }} transition={{ duration: 3.5 + k * 0.6, repeat: Infinity, ease: "easeInOut" }} className="drop-shadow-[0_12px_14px_rgba(0,0,0,0.5)]">
-                        <Fruit kind={f} size={o.s} color={it.color} />
+                        <Fruit kind={f} size={o.s} />
                       </motion.div>
                     </motion.div>
                   );

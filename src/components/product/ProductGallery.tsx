@@ -79,7 +79,7 @@ export function ProductGallery({ images, line, color, name, locale, fruits = [] 
               initial={reduce ? false : { scale: 0, opacity: 0, rotate: -120 }} animate={{ scale: 1, opacity: 1, rotate: s.r }}
               transition={{ delay: 0.5 + k * 0.1, type: "spring", stiffness: 110, damping: 11 }}>
               <motion.div className="drop-shadow-[0_14px_14px_rgba(0,0,0,0.5)]" animate={reduce ? undefined : { y: [0, -10, 0], rotate: [0, 10, 0] }} transition={{ duration: 3.6 + k * 0.7, repeat: Infinity, ease: "easeInOut" }}>
-                <Fruit kind={f} size={s.s} color={color} />
+                <Fruit kind={f} size={s.s} />
               </motion.div>
             </motion.div>
           );
