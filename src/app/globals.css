@@ -326,5 +326,10 @@ html.intro-seen .intro-curtain { display: none; }
 /* The sheen repaints its text on every frame; phones show the same gold without the movement. */
 @media (max-width: 767px), (pointer: coarse) { .gold-text { animation: none; } }
 
+/* Flavours waiting beside the stage: neighbours stay painted just out of sight, the rest are not drawn at all. */
+[data-set]:not([data-set="on"]) [data-depth] { transform: translate3d(120vw, 0, 0); }
+[data-set="off"] { visibility: hidden; }
+[data-set]:not([data-set="on"]) * { animation-play-state: paused; }
+
 /* Set by PauseOffscreen */
 [data-offscreen], [data-offscreen] *, [data-offscreen] *::before, [data-offscreen] *::after { animation-play-state: paused !important; }

@@ -4,7 +4,7 @@ import Image from "next/image";
 import {
   motion, useInView, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue, type PanInfo,
 } from "framer-motion";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 import { ArrowIcon } from "@/components/ui/icons";
 import { Fruit, type FruitKind } from "./Fruit";
@@ -29,7 +29,7 @@ const AUTOPLAY = 5000;
 const SWIPE_OFFSET = 60;
 const SWIPE_VELOCITY = 350;
 
-const arrive = "cubic-bezier(0.16, 1, 0.3, 1)"; // fast in, long settle
+const arrive = "cubic-bezier(0.22, 0.75, 0.3, 1)"; // glides in from the edge where the eye can follow it, then settles
 const leave = "cubic-bezier(0.5, 0, 0.85, 0.6)"; // slow start, accelerates off stage
 const release = "cubic-bezier(0.3, 0.3, 0.8, 0.75)"; // carries on at the finger's speed
 
@@ -68,73 +68,75 @@ export function FlavourHero({ scenes, since, productCta, rtl, labels }: {
   const [paused, setPaused] = useState(false);
   const [tabHidden, setTabHidden] = useState(false);
   const [ready, setReady] = useState(false);
-  /** Which flavour's bottle is on stage. It trails `i` until the old bottle is out of sight. */
-  const [shown, setShown] = useState(0);
-  const onStage = scenes[shown];
-
-  // The bottle and ingredients ("actors") are moved directly, each by its own depth.
+  // Every flavour's bottle and ingredients ("actors") stay in the page, parked beside the stage with their photos decoded,
+  // so the next one slides in complete. They are moved directly, each by its own depth.
   const stage = useRef<HTMLDivElement>(null);
   const leaving = useRef(false);
   const grab = useRef<number | null>(null);
-  /** Side the next bottle comes from, in px; null when there is no entrance to play. */
-  const enterFrom = useRef<number | null>(null);
+  const set = useCallback((k: number) => stage.current?.children[k] as HTMLElement | undefined, []);
   /** step: +1 next, -1 previous. In Arabic the next flavour comes from the left. speed: the finger's, in px/s. */
   const go = useCallback((step: 1 | -1, to?: number, speed = 0) => {
     const next = to ?? (i + step + n) % n;
-    if (n < 2 || leaving.current || next === i) return;
+    if (n < 2 || !ready || leaving.current || next === i) return;
     const from = (rtl ? -step : step) as 1 | -1;
     const turn = () => setAt((a) => ({ i: next, prev: a.i, dir: from, seq: a.seq + 1 }));
-    if (reduce) { turn(); setShown(next); return; }
+    if (reduce) return turn();
+    const old = set(i);
+    const incoming = set(next);
+    if (!old || !incoming) return;
     leaving.current = true;
-    const wide = edge(stage.current);
+    incoming.style.visibility = "visible"; // it may be parked further away than the neighbours
+    const wide = edge(old);
     const out = -from * wide;
-    const x = position(stage.current);
-    place(stage.current, x, wide);
+    const x = position(old);
+    place(old, x, wide);
     const duration = speed ? Math.min(360, Math.max(170, (Math.abs(out - x) / speed) * 1000)) : 400;
-    const main = bottle(stage.current);
-    actors(stage.current).forEach((el) => {
-      // Pieces far from the exit side would still be in view when the bottle is gone, so they fade on the way.
-      const fades = el !== main;
+    const exits = actors(old).map((el) => el.animate(
+      [{ transform: pose(el, x, wide) }, { transform: pose(el, out, wide, true) }],
+      { duration, easing: speed ? release : leave, fill: "forwards" },
+    ));
+
+    const enter = (delay: number) => actors(incoming).forEach((el, k) => {
+      el.getAnimations().forEach((a) => a.cancel());
+      el.style.transform = "none";
+      const main = "bottle" in el.dataset;
       el.animate(
-        [{ transform: pose(el, x, wide), opacity: 1 }, ...(fades ? [{ opacity: 1, offset: 0.4 }] : []), { transform: pose(el, out, wide), opacity: fades ? 0 : 1 }],
-        { duration, easing: speed ? release : leave, fill: "forwards" },
+        [{ transform: pose(el, -out, wide, true) + (main ? "" : " rotate(-70deg)") }, { transform: pose(el, 0, wide) + (main ? "" : " rotate(0deg)") }],
+        { duration: main ? 720 : 860, delay: delay + (main ? 0 : k * 25), easing: arrive, fill: "backwards" },
       );
     });
+    const photo = bottle(incoming)?.querySelector("img");
+    const loaded = !photo || (photo.complete && photo.naturalWidth > 0);
+    // Usual case: the entrance is handed over together with the exit, so nothing can come between them.
+    if (loaded) enter(duration - 30);
+    else actors(incoming).forEach((el) => { el.style.transform = pose(el, -out, wide, true); });
+    const gone = Promise.allSettled(exits.map((a) => a.finished));
+    gone.then(() => {
+      leaving.current = false;
+      incoming.style.visibility = "";
+      // Back to the parking spot (globals.css), ready for the next visit.
+      actors(old).forEach((el) => { el.getAnimations().forEach((a) => a.cancel()); el.style.transform = ""; });
+    });
+    // On a slow connection, wait for the photo instead of bringing in an empty stage.
+    if (!loaded) Promise.race([photo.decode().catch(() => {}), new Promise((done) => setTimeout(done, 4000))]).then(() => gone).then(() => enter(0));
     // Two frames later the browser owns the movement, and rendering the new copy can't hold it up.
     requestAnimationFrame(() => requestAnimationFrame(turn));
-    setTimeout(() => { enterFrom.current = -out; setShown(next); }, duration + 20);
-  }, [i, n, rtl, reduce]);
-
-  // The new bottle is in the page: bring it in from the other side before the browser paints it.
-  useLayoutEffect(() => {
-    const from = enterFrom.current;
-    leaving.current = false;
-    if (from === null) return;
-    enterFrom.current = null;
-    const wide = edge(stage.current);
-    const main = bottle(stage.current);
-    actors(stage.current).forEach((el, k) => {
-      el.getAnimations().forEach((a) => a.cancel());
-      el.style.transform = "";
-      const start = pose(el, from, wide);
-      el.animate(
-        el === main
-          ? [{ transform: start }, { transform: "translate3d(0,0,0) rotate(0deg) scale(1)" }]
-          : [{ transform: `${start} scale(0.5) rotate(-100deg)`, opacity: 0 }, { opacity: 1, offset: 0.3 }, { transform: "translate3d(0,0,0) scale(1) rotate(0deg)", opacity: 1 }],
-        { duration: el === main ? 850 : 1000, delay: el === main ? 0 : k * 35, easing: arrive, fill: "backwards" },
-      );
-    });
-  }, [shown]);
+  }, [i, n, rtl, reduce, ready, set]);
 
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { amount: 0.25 });
   useEffect(() => {
     const on = () => setTabHidden(document.hidden);
     document.addEventListener("visibilitychange", on);
-    // Fetch the other bottles once the first is up, so a swipe never waits for its photo.
-    const id = setTimeout(() => setReady(true), 400);
+    // Fetch the other flavours once the first is up, so a swipe never waits for its photos.
+    const id = setTimeout(() => setReady(true), 300);
     return () => { document.removeEventListener("visibilitychange", on); clearTimeout(id); };
   }, []);
+  // Loading is not enough: phones decode a photo when it is first drawn, which shows as a bottle popping in late.
+  useEffect(() => {
+    if (!ready) return;
+    [set((i + 1) % n), set((i - 1 + n) % n)].forEach((el) => el?.querySelectorAll("img").forEach((img) => { img.decode().catch(() => {}); }));
+  }, [ready, i, n, set]);
   const hold = paused || !inView || tabHidden || reduce;
   const auto = useRef<ReturnType<typeof setTimeout>>(undefined);
   const arm = useCallback(() => {
@@ -147,15 +149,15 @@ export function FlavourHero({ scenes, since, productCta, rtl, labels }: {
   const onPanStart = (_: PointerEvent, p: PanInfo) => {
     if (reduce || n < 2 || leaving.current || Math.abs(p.offset.x) < Math.abs(p.offset.y)) return;
     clearTimeout(auto.current);
-    wideRef.current = edge(stage.current);
-    const x = position(stage.current);
-    place(stage.current, x, wideRef.current);
+    wideRef.current = edge(set(i));
+    const x = position(set(i));
+    place(set(i), x, wideRef.current);
     grab.current = x - p.offset.x;
   };
   const onPan = (_: PointerEvent, p: PanInfo) => {
     if (grab.current === null) return;
     const x = grab.current + p.offset.x;
-    actors(stage.current).forEach((el) => { el.style.transform = pose(el, x, wideRef.current); });
+    actors(set(i)).forEach((el) => { el.style.transform = pose(el, x, wideRef.current); });
   };
   const onPanEnd = (_: PointerEvent, p: PanInfo) => {
     const swiped = Math.abs(p.offset.x) > Math.abs(p.offset.y)
@@ -166,7 +168,7 @@ export function FlavourHero({ scenes, since, productCta, rtl, labels }: {
     grab.current = null;
     if (!grabbed && !reduce) return;
     if (swiped) return go((p.offset.x < 0) !== rtl ? 1 : -1, undefined, Math.max(900, Math.abs(p.velocity.x)));
-    actors(stage.current).forEach((el) => {
+    actors(set(i)).forEach((el) => {
       const start = el.style.transform;
       el.style.transform = "";
       el.animate([{ transform: start }, { transform: pose(el, 0, 1) }], { duration: 450, easing: arrive });
@@ -236,19 +238,28 @@ export function FlavourHero({ scenes, since, productCta, rtl, labels }: {
 
       {/* ---------- Bottle and ingredients ---------- */}
       <motion.div ref={stage} aria-hidden style={reduce || lite ? undefined : { y: stageY }} className="pointer-events-none absolute inset-x-0 top-0 h-[calc(var(--header-h)+44svh)] md:h-full">
-        {onStage.fruits.map((kind, k) => (
-          <Ingredient key={`${shown}-${k}`} index={k} kind={kind} lite={lite} rtl={rtl} sx={sx} sy={sy} />
-        ))}
-        {onStage.photo && (
-          <div key={shown} data-bottle data-depth="1" className="absolute inset-x-0 top-[calc(var(--header-h)+1rem)] bottom-0 z-10 flex justify-center will-change-transform md:top-[15%] md:bottom-[19%]">
-            <div className={`relative h-full ${seq === 0 ? "flavour-rise" : ""}`} style={{ aspectRatio: String(onStage.photo.width / onStage.photo.height) }}>
-              <div className="absolute -bottom-6 left-1/2 h-14 w-[170%] -translate-x-1/2 bg-[radial-gradient(closest-side,rgb(0_0_0/.5),transparent)]" />
-              <div className="flavour-bob absolute inset-0">
-                <Image src={onStage.photo.url} alt="" fill priority={shown === 0} loading={shown === 0 ? undefined : "eager"} decoding="sync" sizes={BOTTLE_SIZES} draggable={false} className="object-contain md:drop-shadow-[0_30px_30px_rgba(0,0,0,0.4)]" />
-              </div>
+        {scenes.map((x, at) => {
+          const near = at === prev || at === (i + 1) % n || at === (i - 1 + n) % n;
+          return (
+            <div key={x.id} data-set={at === i ? "on" : near ? "near" : "off"} className="absolute inset-0">
+              {(at === 0 || ready) && (
+                <>
+                  {x.fruits.map((kind, order) => <Ingredient key={order} index={order} kind={kind} lite={lite} rtl={rtl} sx={sx} sy={sy} />)}
+                  {x.photo && (
+                    <div data-bottle data-depth="1" className="absolute inset-x-0 top-[calc(var(--header-h)+1rem)] bottom-0 z-10 flex justify-center will-change-transform md:top-[15%] md:bottom-[19%]">
+                      <div className={`relative h-full ${seq === 0 && at === 0 ? "flavour-rise" : ""}`} style={{ aspectRatio: String(x.photo.width / x.photo.height) }}>
+                        <div className="absolute -bottom-6 left-1/2 h-14 w-[170%] -translate-x-1/2 bg-[radial-gradient(closest-side,rgb(0_0_0/.5),transparent)]" />
+                        <div className="flavour-bob absolute inset-0">
+                          <Image src={x.photo.url} alt="" fill priority={at === 0} loading={at === 0 ? undefined : "eager"} decoding="sync" sizes={BOTTLE_SIZES} draggable={false} className="object-contain md:drop-shadow-[0_30px_30px_rgba(0,0,0,0.4)]" />
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
             </div>
-          </div>
-        )}
+          );
+        })}
       </motion.div>
 
       {/* ---------- Copy ---------- */}
@@ -303,13 +314,6 @@ export function FlavourHero({ scenes, since, productCta, rtl, labels }: {
           </span>
         </div>
       )}
-
-      {ready && (
-        <div aria-hidden className="pointer-events-none absolute size-px overflow-hidden opacity-0">
-          {scenes.slice(1).map((x) => x.photo && <Image key={x.id} src={x.photo.url} alt="" width={x.photo.width} height={x.photo.height} sizes={BOTTLE_SIZES} loading="eager" />)}
-          {scenes.slice(1).flatMap((x) => [...new Set(x.fruits)].map((f) => <Fruit key={`${x.id}-${f}`} kind={f} size={SPOTS[0].s} eager />))}
-        </div>
-      )}
     </motion.section>
   );
 }
@@ -329,21 +333,28 @@ function Line({ k: order, className, rest, children }: { k: number; className: s
   return <div style={k(order)} className={`fh-line ${className}`}>{rest ? <div {...rest} className="contents">{children}</div> : children}</div>;
 }
 
-const actors = (stage: HTMLElement | null) => Array.from(stage?.querySelectorAll<HTMLElement>("[data-depth]") ?? []);
-const bottle = (stage: HTMLElement | null) => stage?.querySelector<HTMLElement>("[data-bottle]") ?? null;
-/** Distance from the middle at which the bottle is fully off screen. */
-const edge = (stage: HTMLElement | null) => window.innerWidth / 2 + ((bottle(stage)?.firstElementChild as HTMLElement | null)?.offsetWidth ?? 200) * 0.75;
+const actors = (stage: HTMLElement | null | undefined) => Array.from(stage?.querySelectorAll<HTMLElement>("[data-depth]") ?? []);
+const bottle = (stage: HTMLElement | null | undefined) => stage?.querySelector<HTMLElement>("[data-bottle]") ?? null;
+/** Distance from the middle at which the bottle is fully off screen, its shadow and tilted base included. */
+const edge = (stage: HTMLElement | null | undefined) => {
+  const box = bottle(stage)?.firstElementChild as HTMLElement | null | undefined;
+  return window.innerWidth / 2 + (box?.offsetWidth ?? 200) * 0.95 + (box?.offsetHeight ?? 400) * 0.08;
+};
 /** The bottle's distance from the middle right now, also halfway through an animation. */
-const position = (stage: HTMLElement | null) => { const b = bottle(stage); return b ? new DOMMatrix(getComputedStyle(b).transform).m41 : 0; };
+const position = (stage: HTMLElement | null | undefined) => { const b = bottle(stage); return b ? new DOMMatrix(getComputedStyle(b).transform).m41 : 0; };
 /** Freezes everything at x, dropping any running animation. */
-const place = (stage: HTMLElement | null, x: number, wide: number) => actors(stage).forEach((el) => {
+const place = (stage: HTMLElement | null | undefined, x: number, wide: number) => actors(stage).forEach((el) => {
   el.getAnimations().forEach((a) => a.cancel());
   el.style.transform = pose(el, x, wide);
 });
 
-/** Where an actor is when the bottle is x px off centre. Nearer pieces travel further, so the stage has depth. */
-function pose(el: HTMLElement, x: number, edge: number) {
-  const move = `translate3d(${(x * Number(el.dataset.depth)).toFixed(1)}px,0,0)`;
+/**
+ * Where an actor is when the bottle is x px off centre. Nearer pieces travel further, so the stage has depth.
+ * off: the spot out of sight that belongs to x, where slow pieces go further than their depth to clear the screen.
+ */
+function pose(el: HTMLElement, x: number, edge: number, off = false) {
+  const depth = Number(el.dataset.depth);
+  const move = `translate3d(${(x * (off && !("bottle" in el.dataset) ? (depth > 1.5 ? 2 : 1.3) : depth)).toFixed(1)}px,0,0)`;
   if (!("bottle" in el.dataset)) return move;
   const t = Math.max(-1, Math.min(1, x / edge));
   return `${move} rotate(${(t * 9).toFixed(2)}deg) scale(${(1 - Math.abs(t) * 0.08).toFixed(3)})`;
