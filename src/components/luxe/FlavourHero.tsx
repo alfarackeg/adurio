@@ -39,12 +39,12 @@ const release = "cubic-bezier(0.3, 0.3, 0.8, 0.75)"; // carries on at the finger
  * depth > 1 sits in front of the bottle, large and out of focus; depth < 1 sits behind it.
  */
 const SPOTS = [
-  { x: 33, mx: 19, y: 26, s: 128, r: -14, depth: 0.8, blur: 0 },
-  { x: 67, mx: 82, y: 22, s: 104, r: 16, depth: 0.7, blur: 0 },
-  { x: 64, mx: 84, y: 61, s: 140, r: -10, depth: 1.2, blur: 0 },
-  { x: 36, mx: 15, y: 70, s: 100, r: 20, depth: 1.1, blur: 0 },
-  { x: 93, mx: 93, y: 40, s: 200, r: 26, depth: 1.8, blur: 6 },
-  { x: 1, mx: 1, y: 88, s: 150, r: -22, depth: 1.7, blur: 5 },
+  { x: 33, mx: 19, y: 27, s: 166, r: -14, depth: 0.8, blur: 0 },
+  { x: 67, mx: 82, y: 24.5, s: 136, r: 16, depth: 0.7, blur: 0 },
+  { x: 64, mx: 84, y: 61, s: 182, r: -10, depth: 1.2, blur: 0 },
+  { x: 36, mx: 15, y: 70, s: 130, r: 20, depth: 1.1, blur: 0 },
+  { x: 93, mx: 93, y: 40, s: 260, r: 26, depth: 1.8, blur: 6 },
+  { x: 1, mx: 1, y: 88, s: 196, r: -22, depth: 1.7, blur: 5 },
 ];
 
 /**
@@ -446,8 +446,10 @@ function Ingredient({ index, kind, lite, rtl, sx, sy }: { index: number; kind: F
     >
       <motion.div style={lite ? undefined : { x: px, y: py }}>
         <div className="-translate-x-1/2 -translate-y-1/2">
-          <div className="flavour-drift max-md:scale-60" style={drift(index)}>
-            <div className={lite ? undefined : "drop-shadow-[0_16px_18px_rgba(0,0,0,0.35)]"} style={{ rotate: `${p.r}deg`, filter: p.blur && !lite ? `blur(${p.blur}px)` : undefined }}>
+          {/* The glow behind a piece makes it stand out, also dark chocolate on a dark stage */}
+          <div className="flavour-drift relative max-md:scale-65" style={drift(index)}>
+            <div aria-hidden className="absolute -inset-[18%] bg-[radial-gradient(closest-side,rgba(255,236,205,0.34),rgba(255,236,205,0.12)_55%,transparent)]" />
+            <div className={lite ? "relative" : "relative drop-shadow-[0_16px_18px_rgba(0,0,0,0.35)]"} style={{ rotate: `${p.r}deg`, filter: p.blur && !lite ? `blur(${p.blur}px)` : undefined }}>
               <Fruit kind={kind} size={p.s} eager />
             </div>
           </div>
