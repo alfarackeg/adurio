@@ -1,5 +1,5 @@
 /**
- * New black-label photos on trial. They are swapped in here, not in prisma/product-photos.ts, because every
+ * New studio photos on trial (black-label syrups, toppings). They are swapped in here, not in prisma/product-photos.ts, because every
  * deployment (previews too) runs the seed on the live database, and the live site must not change yet.
  * At launch: move these entries to product-photos.ts and delete this file.
  */
@@ -27,6 +27,10 @@ export const newPhotos: Record<string, BundledPhoto> = {
   "syrups/triple-sec": { url: "/products/syrups/triple-sec-black.webp", width: 475, height: 2058, blur: "data:image/webp;base64,UklGRr4AAABXRUJQVlA4WAoAAAAQAAAABAAAEgAAQUxQSEgAAAAJcNQIAIIc7i4vT8OooaUYNZxW7g4ZImIC9CajsZsLeXkqSlRVNDu67XXj3lg1BdU2Hg4JRAII+PP+8fl44H7EMSsgN9vf91NWUDggUAAAAJADAJ0BKgUAEwA/EXaxUCwnpKKwCAGAIgljAABSknWLM5mqogAA/aWwnR6xeqvEuWsPT9ExKwD+4R5SybMuyr3JMXSIpxvjJ+3q25U6wAAA" },
   "syrups/vanilla": { url: "/products/syrups/vanilla-black.webp", width: 475, height: 2058, blur: "data:image/webp;base64,UklGRswAAABXRUJQVlA4WAoAAAAQAAAABAAAEgAAQUxQSEgAAAAJcNQIAIIc7i4vT8OooaUYNZxW7g4ZImIC9CajsZsLeXkqSlRVNDu67XXj3lg1BdU2Hg4JRAII+PP+8fl44H7EMSsgN9vf91NWUDggXgAAANADAJ0BKgUAEwA/EXSxUCwnJKKwCAGAIglkAJ0ygANt6N9NmHCNAAD9oDgw1qzqlUQQbsJspKVSI1KzLuHu3gPOJt2lN8z9OhRuWcqHKCsUjXOeWdHUR2CMnjxiAAA=" },
   "syrups/watermelon": { url: "/products/syrups/watermelon-black.webp", width: 475, height: 2058, blur: "data:image/webp;base64,UklGRsQAAABXRUJQVlA4WAoAAAAQAAAABAAAEgAAQUxQSEgAAAAJcNQIAIIc7i4vT8OooaUYNZxW7g4ZImIC9CajsZsLeXkqSlRVNDu67XXj3lg1BdU2Hg4JRAII+PP+8fl44H7EMSsgN9vf91NWUDggVgAAAJADAJ0BKgUAEwA/EXKyUKwmpKKwCAGAIglkAKwAHnBmYeymjdAA/nydNjeYP4Zs/aicdh4hxSy3Z1VxMyfMx0loXvDuRQpK/XuWikTlf3YR+7E5dIAA" },
+  "toppings/caramel": { url: "/products/toppings/caramel-sleeve.webp", width: 527, height: 2058, blur: "data:image/webp;base64,UklGRs4AAABXRUJQVlA4WAoAAAAQAAAABAAAEgAAQUxQSEIAAAABYB3btosn/FIDXVGN0VKugXZefsIWe4iIENmcC1HIUiQVddrgaVd2lhM4d2A/gGP/7xuwhX/wf+9eA1jDiRkOQgdWUDggZgAAAHAEAJ0BKgUAEwA+7WKqTamlpCIwCAEwHYlkAJ0yhHyvpIBXYk30R9BbqNAAAP7dLgEr4pSh2iXeoXUpcTUDh0QEAH6eKI4tBQo/0B1rsPd+0/yCvb35YuDmcy2cMNfoTnfoY5gAAA==" },
+  "toppings/chocolate": { url: "/products/toppings/chocolate-sleeve.webp", width: 527, height: 2058, blur: "data:image/webp;base64,UklGRsIAAABXRUJQVlA4WAoAAAAQAAAABAAAEgAAQUxQSEIAAAABYB3btosn/FIDXVGN0VKugXZefsIWe4iIENmcC1HIUiQVddrgaVd2lhM4d2A/gGP/7xuwhX/wf+9eA1jDiRkOQgdWUDggWgAAANADAJ0BKgUAEwA+7WSpTimlo6IwCAEwHYlnALsAHojjJXCIgGCiAAD+5i7YaYIk1cqevb9tIKiv43wFIkKoQCnJ9F2o3GmRMTSD2pQYn7xuUqhgB2TBPcAAAA==" },
+  "toppings/cinnamon-biscuit": { url: "/products/toppings/cinnamon-biscuit-sleeve.webp", width: 527, height: 2058, blur: "data:image/webp;base64,UklGRswAAABXRUJQVlA4WAoAAAAQAAAABAAAEgAAQUxQSEIAAAABYB3btosn/FIDXVGN0VKugXZefsIWe4iIENmcC1HIUiQVddrgaVd2lhM4d2A/gGP/7xuwhX/wf+9eA1jDiRkOQgdWUDggZAAAAFAEAJ0BKgUAEwA+7WSpTamlpCIwCAEwHYlAE6ZQZXFP+A2gKrTOStJ+BAAA/t3R/rEdR1tbZ3xF1Clik9jeJB8XgXfyvxjjyUbES1cTFyb9leIcO4U5/eL4K9oysYJu85OMAAA=" },
+  "toppings/white-chocolate": { url: "/products/toppings/white-chocolate-sleeve.webp", width: 527, height: 2058, blur: "data:image/webp;base64,UklGRrgAAABXRUJQVlA4WAoAAAAQAAAABAAAEgAAQUxQSEIAAAABYB3btosn/FIDXVGN0VKugXZefsIWe4iIENmcC1HIUiQVddrgaVd2lhM4d2A/gGP/7xuwhX/wf+9eA1jDiRkOQgdWUDggUAAAALADAJ0BKgUAEwA+7WSrTimlpCIwCAEwHYljAJ0AI1E1/RClufRwAP7SJddIB1d6HjevqgxGUPUymckScRrYsiiwfNLLZ6Jga1mEmzGGwAAA" },
 };
 
 /** The new photo that replaces a bundled one. Photos uploaded in the admin are left alone. */
