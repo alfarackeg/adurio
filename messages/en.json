@@ -116,10 +116,10 @@
     "prev": "Previous",
     "next": "Next",
     "linesEyebrow": "Adurio lines",
-    "lineFlavors": "<b>{count}</b> {count, plural, one {flavor} other {flavors}}",
+    "lineFlavors": "<b>{count}</b> {count, plural, one {product} other {products}}",
     "lineCta": "View products",
     "statSince": "Established",
-    "statFlavours": "Flavours",
+    "statProducts": "Products",
     "statLines": "Product lines",
     "showcaseCta": "Discover this flavour",
     "comingSoon": "Photo coming soon"

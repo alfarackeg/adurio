@@ -92,15 +92,12 @@ export function Header({ logo, whatsappHref, telHref }: Props) {
     <header
       className={clsx(
         "sticky top-0 z-50 transition-[background-color,box-shadow] duration-300",
-        scrolled ? "border-b border-gold/15 bg-[#0D0907]/95 shadow-header" : "border-b border-transparent bg-transparent",
+        scrolled ? "border-b border-gold/15 bg-[#0D0907] shadow-header" : "border-b border-transparent bg-transparent",
       )}
       onMouseLeave={closeMegaSoon}
     >
       <div
-        className={clsx(
-          "container-page flex items-center gap-3 transition-[height] duration-300",
-          scrolled ? "h-(--header-h-compact)" : "h-(--header-h)",
-        )}
+        className="container-page flex h-(--header-h) items-center gap-3"
       >
         <button
           type="button"
@@ -218,6 +215,8 @@ export function Header({ logo, whatsappHref, telHref }: Props) {
             className="absolute inset-x-0 top-full hidden border-y border-gold/15 bg-[#0D0907]/[0.98] shadow-[0_40px_80px_-30px_rgb(0_0_0/.9)] lg:block"
             onMouseEnter={openMega}
             onMouseLeave={closeMegaSoon}
+            // A taste link can lead to the page already open, where the pathname doesn't change.
+            onClick={(e) => (e.target as Element).closest("a") && setMegaOpen(false)}
           >
             <MegaMenuContent />
           </motion.div>
@@ -325,6 +324,7 @@ function SearchOverlay({ open, onClose }: { open: boolean; onClose: () => void }
             onSubmit={(e) => {
               e.preventDefault();
               const query = q.trim();
+              onClose();
               router.push(query ? `/products?q=${encodeURIComponent(query)}` : "/products");
             }}
           >
@@ -378,7 +378,7 @@ function MobileDrawer({
                 <CloseIcon />
               </button>
             </div>
-            <nav className="flex-1 overflow-y-auto px-4 py-4">
+            <nav className="flex-1 overflow-y-auto overscroll-contain px-4 py-4" onClick={(e) => (e.target as Element).closest("a") && onClose()}>
               <button
                 type="button"
                 className="flex w-full items-center justify-between py-3 font-display text-2xl font-bold"

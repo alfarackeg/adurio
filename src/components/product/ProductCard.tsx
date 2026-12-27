@@ -24,9 +24,9 @@ export async function ProductCard({ p, priority }: { p: ProductCardDTO; priority
           className="relative aspect-[4/5] overflow-hidden rounded-[1.2rem]"
           style={{ background: `radial-gradient(80% 55% at 50% 100%, color-mix(in oklab, ${p.color} 60%, transparent) 0%, color-mix(in oklab, ${p.color} 14%, transparent) 55%, transparent 80%), #0F0A07` }}
         >
-          <span aria-hidden className="absolute bottom-[6%] left-1/2 h-4 w-1/2 -translate-x-1/2 rounded-[100%] blur-md" style={{ background: `color-mix(in oklab, ${p.color} 80%, white)`, opacity: 0.35 }} />
+          <span aria-hidden className="absolute bottom-[6%] left-1/2 h-4 w-1/2 -translate-x-1/2 " style={{ background: `radial-gradient(closest-side, color-mix(in oklab, ${p.color} 80%, white), transparent)`, opacity: 0.5 }} />
           <div className="absolute inset-x-4 top-5 bottom-4 transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover:-translate-y-2 group-hover:scale-[1.06]">
-            <ProductVisual image={p.image} line={p.line} color={p.color} name={name} priority={priority} className="drop-shadow-[0_24px_22px_rgba(0,0,0,0.6)]" />
+            <ProductVisual image={p.image} line={p.line} color={p.color} name={name} priority={priority} />
           </div>
           {soon && (
             <span className="absolute inset-x-0 bottom-3 text-center">
@@ -42,7 +42,7 @@ export async function ProductCard({ p, priority }: { p: ProductCardDTO; priority
         <span className="text-sm font-medium text-ink-muted">{price != null ? formatPrice(price, locale, settings.orders.currency) : t("askForPrice")}</span>
         <AddToOrderButton
           variant="outline"
-          className="h-9 border border-gold/40 px-3 text-xs text-ink hover:border-primary hover:bg-primary hover:text-white"
+          className="h-9 border border-gold/40 px-3 text-xs text-ink hover:border-primary hover:bg-primary hover:text-white max-sm:w-full max-sm:px-1"
           item={{ productId: p.id, variantId: v?.id, slug: p.slug, line: p.line, name: p.name, size: v && (v.label.ar || v.label.en) ? v.label : undefined, price: v?.price ?? null, image: p.image?.url }}
         />
       </div>
@@ -50,6 +50,4 @@ export async function ProductCard({ p, priority }: { p: ProductCardDTO; priority
   );
 }
 
-export function ProductGrid({ children }: { children: React.ReactNode }) {
-  return <div className="grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">{children}</div>;
-}
+export { ProductGrid } from "./ProductGrid";

@@ -88,7 +88,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         text={L(text.storyText, locale)}
         stats={[
           { value: 1882, label: t("home.statSince"), plain: true },
-          { value: products.length, label: t("home.statFlavours") },
+          { value: products.length, label: t("home.statProducts") },
           { value: categories.length, label: t("home.statLines") },
         ]}
       />

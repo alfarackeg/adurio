@@ -79,9 +79,8 @@ export function Story({ eyebrow, title, text, stats }: {
 
 function Word({ children, progress, range, reduce, gold }: { children: string; progress: MotionValue<number>; range: [number, number]; reduce: boolean | null; gold?: boolean }) {
   const opacity = useTransform(progress, range, [0.2, 1]);
-  const y = useTransform(progress, range, [12, 0]);
   return (
-    <motion.span style={reduce ? undefined : { opacity, y }} className={`me-[0.26em] inline-block ${gold ? "gold-text italic" : ""}`}>
+    <motion.span style={reduce ? undefined : { opacity }} className={`me-[0.26em] inline-block motion-reduce:!opacity-100 ${gold ? "gold-text italic" : ""}`}>
       {children}
     </motion.span>
   );
@@ -91,10 +90,10 @@ function Counter({ to, plain }: { to: number; plain?: boolean }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.8 });
   const reduce = useReducedMotion();
-  const [v, setV] = useState(plain || reduce ? to : 0);
+  const [v, setV] = useState(plain ? to : 0);
   useEffect(() => {
-    if (!inView || reduce || plain) return;
-    const c = animate(0, to, { duration: 1.6, ease: [0.16, 1, 0.3, 1], onUpdate: (x) => setV(Math.round(x)) });
+    if (!inView || plain) return;
+    const c = animate(0, to, { duration: reduce ? 0 : 1.6, ease: [0.16, 1, 0.3, 1], onUpdate: (x) => setV(Math.round(x)) });
     return () => c.stop();
   }, [inView, to, plain, reduce]);
   return <span ref={ref} className="tabular-nums">{v}</span>;

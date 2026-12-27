@@ -14,6 +14,10 @@ import { RecipeStage } from "@/components/recipe/RecipeStage";
 import { fruitsFor } from "@/components/luxe/Fruit";
 import { Reveal } from "@/components/ui/Reveal";
 
+export async function generateStaticParams() {
+  return (await getRecipes()).map((r) => ({ slug: r.slug }));
+}
+
 export async function generateMetadata({ params }: PageProps<"/[locale]/recipes/[slug]">): Promise<Metadata> {
   const { locale, slug } = await params;
   const r = await getRecipe(slug);

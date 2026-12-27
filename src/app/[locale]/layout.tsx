@@ -21,7 +21,6 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { PromoBar } from "@/components/layout/PromoBar";
 import { ContactFab } from "@/components/layout/ContactFab";
-import { SmoothScroll } from "@/components/luxe/SmoothScroll";
 import { Intro, introScript } from "@/components/luxe/Intro";
 import "../globals.css";
 
@@ -112,7 +111,6 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
             pages={pages}
           />
           <ContactFab whatsappHref={whatsappHref} telHref={telHref} />
-          <SmoothScroll />
           <Intro logo={<Logo logo={settings.brand.logo} locale={locale} tone="dark" alt="" />} since={loc(settings.brand.since, locale)} />
           <Tracker />
           </NavDataProvider>

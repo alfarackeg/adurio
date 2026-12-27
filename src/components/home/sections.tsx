@@ -60,7 +60,7 @@ export async function LinesSection({ categories, text }: { categories: CategoryD
                       {c.showcase.map((p, i) => {
                         const ratio = p.image?.width && p.image.height ? p.image.width / p.image.height : 0.42;
                         return (
-                          <span key={p.slug} className={`line-card-bot ${BOTTLE_SLOTS[c.showcase.length][i]}`} style={{ aspectRatio: String(ratio) }}>
+                          <span key={p.slug} className={`line-card-bot ${BOTTLE_SLOTS[c.showcase.length][i]}`} style={{ aspectRatio: String(ratio), ...(ratio > 0.35 ? { height: "60%", maxWidth: "36%" } : {}) }}>
                             <ProductVisual image={p.image} line={c.slug} color={p.color} name={L(p.name, locale)} sizes="(min-width: 1024px) 12vw, 30vw" />
                           </span>
                         );
@@ -119,7 +119,7 @@ export async function MarqueeSection({ products }: { products: ProductCardDTO[] 
 // ---------- Best sellers ----------
 
 export async function BestSellersSection({ products, text }: { products: ProductCardDTO[]; text: Text }) {
-  const featured = products.filter((p) => p.featured).slice(0, 8);
+  const featured = products.filter((p) => p.featured && p.image).slice(0, 8);
   if (!featured.length) return null;
   const [locale, t] = await Promise.all([getLocale(), getTranslations("home")]);
   return (
@@ -261,7 +261,7 @@ export async function WholesaleSection({ text }: { text: Text }) {
   return (
     <section className="relative isolate mt-32 overflow-hidden border-y border-gold/15 py-24 sm:py-32">
       <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(60%_80%_at_50%_100%,rgb(235_84_53/.35),transparent_70%),linear-gradient(180deg,#0D0907,#140C08)]" />
-      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 -translate-x-1/2 -translate-y-1/2 font-display text-[22vw] leading-none font-bold whitespace-nowrap text-outline opacity-30 select-none">Adurio®</div>
+      <div aria-hidden dir="ltr" className="absolute top-1/2 left-1/2 -z-10 -translate-x-1/2 -translate-y-1/2 font-display text-[22vw] leading-none font-bold whitespace-nowrap text-outline opacity-30 select-none">Adurio®</div>
       <Reveal className="container-page text-center">
         <span className="mx-auto grid size-16 place-items-center rounded-full border border-gold/40 text-gold"><StoreIcon className="size-7" /></span>
         <h2 className="mx-auto mt-6 max-w-3xl text-4xl text-balance sm:text-6xl">{L(text.wholesaleTitle, locale)}</h2>

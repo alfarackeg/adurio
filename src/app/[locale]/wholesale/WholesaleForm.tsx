@@ -6,7 +6,7 @@ import { submitWholesale } from "@/lib/public-actions";
 import { attribution, track } from "@/lib/track";
 import { governorates } from "@/data/governorates";
 import { WhatsAppIcon } from "@/components/ui/icons";
-import { FormField, Honeypot, fieldCls } from "@/components/forms/fields";
+import { FormField, Honeypot, fieldCls, useFocusError } from "@/components/forms/fields";
 
 const TYPES = ["cafe", "restaurant", "juice", "dessert", "hotel", "distributor", "other"] as const;
 
@@ -15,6 +15,7 @@ export function WholesaleForm() {
   const locale = useLocale();
   const [pending, start] = useTransition();
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const form = useFocusError(errors);
   const [formError, setFormError] = useState("");
   const [done, setDone] = useState<{ ref: string; waUrl?: string } | null>(null);
 
@@ -32,6 +33,7 @@ export function WholesaleForm() {
 
   return (
     <form
+      ref={form}
       noValidate
       className="lux-form space-y-5 p-6 sm:p-8"
       onSubmit={(e) => {

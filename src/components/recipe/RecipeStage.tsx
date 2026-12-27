@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import type { CSSProperties } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Fruit, type FruitKind } from "@/components/luxe/Fruit";
 
@@ -24,11 +25,10 @@ export function RecipeStage({ image, title, shots, colors, fruits }: { image: st
         <Image src={image} alt={title} fill priority sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
       ) : (
         <>
-          <motion.div aria-hidden className="absolute top-1/2 left-1/2 aspect-square w-[78%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-gold/20"
-            animate={reduce ? undefined : { rotate: 360 }} transition={{ duration: 60, repeat: Infinity, ease: "linear" }}>
+          <div aria-hidden className="absolute top-1/2 left-1/2 aspect-square w-[78%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-gold/20 motion-safe:animate-[spin_60s_linear_infinite]">
             <span className="absolute top-1/2 -left-1 size-2 rounded-full bg-gold shadow-[0_0_18px_4px_rgb(212_163_90/.6)]" />
-          </motion.div>
-          <span aria-hidden className="absolute inset-x-[18%] bottom-[7%] h-8 rounded-[100%] bg-black/55 blur-xl" />
+          </div>
+          <span aria-hidden className="absolute inset-x-[18%] bottom-[7%] h-8 rounded-[100%] bg-[radial-gradient(closest-side,rgb(0_0_0/.7),transparent)]" />
           {list.map((s, k) => {
             const p = pos[k];
             const centre = Math.abs(p) < 0.6 && list.length !== 2;
@@ -38,9 +38,9 @@ export function RecipeStage({ image, title, shots, colors, fruits }: { image: st
                   initial={reduce ? false : { opacity: 0, y: 90, rotate: p * 25, filter: "blur(10px)" }}
                   animate={{ opacity: 1, y: 0, rotate: p * 8, filter: "blur(0px)", transitionEnd: { filter: "none" } }}
                   transition={{ delay: 0.2 + k * 0.14, type: "spring", stiffness: 70, damping: 13 }}>
-                  <motion.div className="relative size-full" animate={reduce ? undefined : { y: [0, -10, 0] }} transition={{ duration: 4.2 + k, repeat: Infinity, ease: "easeInOut" }}>
+                  <div className="float-y relative size-full" style={{ "--float": "-10px", "--float-t": `${4.2 + k}s` } as CSSProperties}>
                     <Image src={s.url} alt="" fill priority={k === 0} sizes="(min-width: 1024px) 18vw, 40vw" className="object-contain drop-shadow-[0_26px_24px_rgba(0,0,0,0.6)]" />
-                  </motion.div>
+                  </div>
                 </motion.div>
               </div>
             );
@@ -51,9 +51,9 @@ export function RecipeStage({ image, title, shots, colors, fruits }: { image: st
               <motion.div key={k} aria-hidden className="absolute z-10 -translate-x-1/2 -translate-y-1/2" style={{ left: `${s.x}%`, top: `${s.y}%` }}
                 initial={reduce ? false : { scale: 0, opacity: 0, rotate: -120 }} animate={{ scale: 1, opacity: 1, rotate: k % 2 ? 14 : -14 }}
                 transition={{ delay: 0.55 + k * 0.1, type: "spring", stiffness: 110, damping: 11 }}>
-                <motion.div className="drop-shadow-[0_14px_14px_rgba(0,0,0,0.5)]" animate={reduce ? undefined : { y: [0, -10, 0], rotate: [0, 10, 0] }} transition={{ duration: 3.4 + k * 0.6, repeat: Infinity, ease: "easeInOut" }}>
+                <div className="float-y drop-shadow-[0_14px_14px_rgba(0,0,0,0.5)]" style={{ "--float-r": "10deg", "--float-t": `${3.4 + k * 0.6}s` } as CSSProperties}>
                   <Fruit kind={f} size={s.s} />
-                </motion.div>
+                </div>
               </motion.div>
             );
           })}

@@ -37,7 +37,7 @@ export async function ContactFab({ whatsappHref, telHref }: { whatsappHref: stri
         )}
       </div>
       {/* Spacer so the mobile bar never covers the footer */}
-      <div className="h-16 md:hidden" aria-hidden />
+      <div className="h-20 bg-[#080504] md:hidden" aria-hidden />
     </>
   );
 }

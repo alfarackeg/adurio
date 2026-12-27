@@ -9,7 +9,7 @@ import { submitOrder } from "@/lib/public-actions";
 import { attribution, track } from "@/lib/track";
 import { governorates } from "@/data/governorates";
 import { CloseIcon, ListIcon, WhatsAppIcon } from "@/components/ui/icons";
-import { FormField, Honeypot, fieldCls } from "@/components/forms/fields";
+import { FormField, Honeypot, fieldCls, useFocusError } from "@/components/forms/fields";
 
 type Props = { currency: { ar: string; en: string }; note: string; telHref: string };
 
@@ -19,6 +19,7 @@ export function OrderClient({ currency, note, telHref }: Props) {
   const items = useOrderList();
   const [pending, start] = useTransition();
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const form = useFocusError(errors);
   const [formError, setFormError] = useState("");
   const [done, setDone] = useState<{ ref: string; waUrl?: string } | null>(null);
   const cur = locale === "ar" ? currency.ar : currency.en;
@@ -123,7 +124,7 @@ export function OrderClient({ currency, note, telHref }: Props) {
         {note && <p className="glass mt-6 rounded-[1.2rem] p-4 text-sm">{note}</p>}
       </section>
 
-      <form onSubmit={onSubmit} noValidate className="lux-form h-fit space-y-5 p-6 lg:sticky lg:top-28">
+      <form ref={form} onSubmit={onSubmit} noValidate className="lux-form h-fit space-y-5 p-6 lg:sticky lg:top-28">
         <h2 className="text-xl font-black">{t("order.yourDetails")}</h2>
         <FormField label={t("order.name")} required error={errors.name}>
           <input name="name" autoComplete="name" required maxLength={100} className={fieldCls(!!errors.name)} />

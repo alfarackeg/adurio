@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "@/i18n/navigation";
 import { ArrowIcon } from "@/components/ui/icons";
 import { Fruit, type FruitKind } from "./Fruit";
@@ -139,9 +139,9 @@ export function Showcase({ title, subtitle, items, cta, rtl }: { title: string; 
                   exit={{ opacity: 0, rotate: rtl ? 30 : -30, x: rtl ? 160 : -160, scale: 0.75, ...(lite ? {} : { filter: "blur(14px)" }), transition: { duration: 0.45, ease: [0.55, 0, 0.75, 0] } }}
                   transition={{ type: "spring", stiffness: 80, damping: 14 }}
                 >
-                  <motion.div className="relative size-full" animate={reduce ? undefined : { y: [0, -12, 0] }} transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}>
+                  <div className="float-y relative size-full">
                     <Image src={it.image.url} alt={it.name} fill sizes="(min-width: 768px) 22vw, 50vw" className="object-contain drop-shadow-[0_40px_40px_rgba(0,0,0,0.6)]" />
-                  </motion.div>
+                  </div>
                 </motion.div>
                 {it.fruits.map((f, k) => {
                   const o = ORBIT[k % ORBIT.length];
@@ -155,9 +155,9 @@ export function Showcase({ title, subtitle, items, cta, rtl }: { title: string; 
                       exit={{ scale: 0, opacity: 0, transition: { duration: 0.3 } }}
                       transition={{ delay: 0.25 + k * 0.06, type: "spring", stiffness: 120, damping: 10 }}
                     >
-                      <motion.div animate={reduce ? undefined : { y: [0, -10, 0], rotate: [0, 12, 0] }} transition={{ duration: 3.5 + k * 0.6, repeat: Infinity, ease: "easeInOut" }} className="drop-shadow-[0_12px_14px_rgba(0,0,0,0.5)]">
+                      <div className="float-y drop-shadow-[0_12px_14px_rgba(0,0,0,0.5)]" style={{ "--float-r": "12deg", "--float-t": `${3.5 + k * 0.6}s` } as CSSProperties}>
                         <Fruit kind={f} size={o.s} />
-                      </motion.div>
+                      </div>
                     </motion.div>
                   );
                 })}
@@ -167,7 +167,7 @@ export function Showcase({ title, subtitle, items, cta, rtl }: { title: string; 
         </div>
 
         {/* Rail */}
-        <div ref={rail} className="relative mt-10 flex snap-x gap-3 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-lenis-prevent>
+        <div ref={rail} className="relative mt-10 flex snap-x gap-3 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {items.map((x, k) => (
             <button
               key={x.id} type="button" data-i={k} onClick={() => setI(k)} aria-pressed={k === i} aria-label={x.name}

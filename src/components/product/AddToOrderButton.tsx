@@ -16,7 +16,7 @@ export function AddToOrderButton({ item, variant = "primary", size = "sm", class
   return (
     <button
       type="button"
-      className={lux ? `lux-btn justify-center ${className ?? ""}` : buttonClass(variant, size, className)}
+      className={lux ? `lux-btn justify-center whitespace-nowrap max-sm:px-5 ${className ?? ""}` : buttonClass(variant, size, className)}
       onClick={() => {
         orderList.add({ ...item, qty: item.qty ?? 1 });
         track("add_to_order", { productId: item.productId });

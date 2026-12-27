@@ -116,10 +116,10 @@
     "prev": "السابق",
     "next": "التالي",
     "linesEyebrow": "خطوط أدوريو",
-    "lineFlavors": "<b>{count}</b> {count, plural, one {نكهة} two {نكهة} few {نكهات} other {نكهة}}",
+    "lineFlavors": "<b>{count}</b> {count, plural, one {منتج} two {منتج} few {منتجات} other {منتج}}",
     "lineCta": "شوف المنتجات",
     "statSince": "سنة التأسيس",
-    "statFlavours": "نكهة",
+    "statProducts": "منتج",
     "statLines": "خطوط منتجات",
     "showcaseCta": "اكتشف النكهة دي",
     "comingSoon": "الصورة قريبًا"

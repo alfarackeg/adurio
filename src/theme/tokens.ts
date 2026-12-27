@@ -94,7 +94,6 @@ export const fonts = {
 export const layout = {
   maxWidth: "80rem",
   headerHeight: "4.5rem",
-  headerHeightCompact: "3.75rem",
 } as const;
 
 const kebab = (s: string) => s.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);
@@ -115,7 +114,6 @@ export function tokensToCss(overrides: Partial<ColorTokens> = {}, mode: "light" 
     ...Object.entries(shadow).map(([k, v]) => `--brand-shadow-${k}:${v}`),
     `--layout-max:${layout.maxWidth}`,
     `--header-h:${layout.headerHeight}`,
-    `--header-h-compact:${layout.headerHeightCompact}`,
     ...(mode === "luxe" ? ["--brand-shadow-card:0 1px 0 rgb(255 255 255 / .04) inset, 0 24px 48px -24px rgb(0 0 0 / .8)", "--brand-shadow-pop:0 30px 60px -20px rgb(0 0 0 / .85)", "--brand-shadow-header:0 10px 30px -12px rgb(0 0 0 / .8)", "color-scheme:dark"] : []),
   ];
   return `:root{${vars.join(";")}}`;

@@ -96,7 +96,7 @@ price shows “Ask for price”, and structured data only includes an offer when
 
 hreflang (`ar-EG`, `en`, `x-default`) and canonical URLs on every page, `/sitemap.xml` (both languages),
 `/robots.txt` (blocks `/admin` and `/api`), JSON-LD (Organization, WebSite, Product, BreadcrumbList, Recipe, FAQPage),
-per-product Open Graph images, Search Console verification from the admin. Filtered listing URLs are `noindex`.
+per-product Open Graph images, Search Console verification from the admin. Filtered listing URLs point to the full list as canonical.
 
 ## Project map
 

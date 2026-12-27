@@ -17,6 +17,10 @@ import { JsonLd, breadcrumbLd } from "@/components/seo/JsonLd";
 import { fruitsFor } from "@/components/luxe/Fruit";
 import { Reveal } from "@/components/ui/Reveal";
 
+export async function generateStaticParams() {
+  return (await getProducts()).map((p) => ({ line: p.line, slug: p.slug }));
+}
+
 export async function generateMetadata({ params }: PageProps<"/[locale]/products/[line]/[slug]">): Promise<Metadata> {
   const { locale, line, slug } = await params;
   const p = await getProduct(line, slug);
@@ -38,7 +42,14 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
   const name = L(p.name, locale);
   const base = siteUrl();
   const url = `${base}/${locale}/products/${line}/${slug}`;
-  const related = all.filter((x) => x.line === line && x.id !== p.id && !p.pairsWith.some((y) => y.id === x.id)).slice(0, 4);
+  // Same line: photographed products first, then the ones closest in taste, then the ones listed right after this product.
+  const inLine = all.filter((x) => x.line === line);
+  const here = inLine.findIndex((x) => x.id === p.id);
+  const near = (x: (typeof all)[number]) => x.tastes.filter((g) => p.tastes.includes(g)).length;
+  const related = [...inLine.slice(here + 1), ...inLine.slice(0, Math.max(here, 0))]
+    .filter((x) => x.id !== p.id && !p.pairsWith.some((y) => y.id === x.id))
+    .sort((a, b) => Number(!!b.image) - Number(!!a.image) || near(b) - near(a))
+    .slice(0, 4);
   const description = L(p.description, locale);
   const bestUsedIn = L(p.bestUsedIn, locale);
   const prices = p.variants.map((v) => v.price).filter((x): x is number => x != null);
@@ -67,7 +78,6 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
     <div data-track-product={p.id}>
       <section className="relative isolate -mt-[var(--header-h)] overflow-hidden pt-[var(--header-h)]">
         <div aria-hidden className="absolute inset-0 -z-20" style={{ background: `radial-gradient(55% 70% at 28% 40%, color-mix(in oklab, ${p.color} 34%, transparent), transparent 70%), radial-gradient(40% 50% at 90% 10%, rgb(212 163 90 / .08), transparent 70%)` }} />
-        <p aria-hidden className="text-outline pointer-events-none absolute end-0 bottom-4 -z-10 font-display text-[clamp(6rem,16vw,15rem)] leading-none whitespace-nowrap italic opacity-40 select-none">{p.name.en || name}</p>
         <div className="container-page pt-8 pb-16">
           <Breadcrumbs items={[{ label: t("common.home"), href: "/" }, { label: t("nav.products"), href: "/products" }, { label: L(p.lineName, locale), href: `/products/${line}` }, { label: name }]} />
           <div className="mt-8 grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
