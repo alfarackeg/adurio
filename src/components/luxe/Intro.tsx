@@ -1,49 +1,34 @@
-"use client";
-
-import { motion, useReducedMotion } from "framer-motion";
-import { useEffect, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 /**
- * Opening curtain, once per browser session: the logo rises out of the dark with "Since 1882",
- * then the curtain splits. A tiny inline script hides it before first paint on later pages.
+ * Opening curtain, once per browser session: the logo rises out of the dark with "Since 1882", then the curtain splits.
+ * It has to be the first thing in <body>: the browser paints a page while it is still arriving, so anything placed
+ * before it flashes on screen first. For the same reason it runs on CSS and one inline script, without waiting for React.
  */
 export function Intro({ logo, since }: { logo: ReactNode; since: string }) {
-  const reduce = useReducedMotion();
-  const [show, setShow] = useState(true);
-  useEffect(() => {
-    const skip = document.documentElement.classList.contains("intro-seen") || reduce;
-    if (!skip) try { sessionStorage.setItem("adurio-intro", "1"); } catch {}
-    const id = setTimeout(() => setShow(false), skip ? 0 : 2300);
-    return () => clearTimeout(id);
-  }, [reduce]);
-  if (!show) return null;
-  const ease = [0.76, 0, 0.24, 1] as const;
   return (
-    <div className="intro-curtain pointer-events-none fixed inset-0 z-[80]" aria-hidden>
-      <motion.div className="absolute inset-x-0 top-0 h-1/2 bg-[#0D0907]" initial={{ y: 0 }} animate={{ y: "-100%" }} transition={{ delay: 1.6, duration: 0.8, ease }} />
-      <motion.div className="absolute inset-x-0 bottom-0 h-1/2 bg-[#0D0907]" initial={{ y: 0 }} animate={{ y: "100%" }} transition={{ delay: 1.6, duration: 0.8, ease }} />
-      <motion.div
-        className="absolute inset-0 grid place-items-center"
-        initial={{ opacity: 1 }} animate={{ opacity: 0 }} transition={{ delay: 1.45, duration: 0.3 }}
-      >
-        <div className="flex flex-col items-center gap-5">
-          <motion.div
-            initial={{ opacity: 0, y: 30, filter: "blur(12px)", scale: 0.9 }}
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)", scale: 1, transitionEnd: { filter: "none" } }}
-            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-            className="[&_img]:!h-20 sm:[&_img]:!h-24"
-          >
-            {logo}
-          </motion.div>
-          <motion.div className="h-px w-40 origin-center bg-gradient-to-r from-transparent via-[#D4A35A] to-transparent" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 0.5, duration: 0.8, ease }} />
-          <motion.span className="eyebrow" initial={{ opacity: 0, letterSpacing: "0.6em" }} animate={{ opacity: 1, letterSpacing: "0.32em" }} transition={{ delay: 0.7, duration: 0.8 }}>
-            {since}
-          </motion.span>
+    <>
+      <script id="intro-run" dangerouslySetInnerHTML={{ __html: introScript }} />
+      <noscript><style>{".intro-curtain{display:none}"}</style></noscript>
+      <div className="intro-curtain" aria-hidden>
+        <div className="intro-half top-0" />
+        <div className="intro-half intro-half-low bottom-0" />
+        <div className="intro-brand">
+          <div className="intro-logo [&_img]:!h-20 sm:[&_img]:!h-24">{logo}</div>
+          <span className="intro-line" />
+          <span className="intro-since eyebrow">{since}</span>
         </div>
-      </motion.div>
-    </div>
+      </div>
+    </>
   );
 }
 
-/** Runs before paint: skips the curtain for the rest of the session. */
-export const introScript = `try{if(sessionStorage.getItem("adurio-intro"))document.documentElement.classList.add("intro-seen")}catch(e){}`;
+/**
+ * Skips the curtain for the rest of the session and for reduced motion. Otherwise opens it once the page behind has
+ * loaded: never before the logo has been seen (1.8s), never later than 4.5s.
+ */
+const introScript = `(function(){var c=document.documentElement.classList,seen;try{seen=sessionStorage.getItem("adurio-intro");sessionStorage.setItem("adurio-intro","1")}catch(e){}
+if(seen||matchMedia("(prefers-reduced-motion: reduce)").matches){c.add("intro-seen");return}
+var done,open=function(){if(done)return;done=1;c.add("intro-open");setTimeout(function(){c.add("intro-seen")},1000)};
+requestAnimationFrame(function(){var from=performance.now(),ready=function(){setTimeout(open,Math.max(0,1800-(performance.now()-from)))};
+document.readyState==="complete"?ready():addEventListener("load",ready);setTimeout(open,4500)})})()`;

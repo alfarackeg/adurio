@@ -233,6 +233,19 @@ html[lang="ar"] .eyebrow { letter-spacing: 0; font-size: .85rem; }
 .glass { background: color-mix(in oklab, var(--color-surface) 88%, transparent); border: 1px solid color-mix(in oklab, var(--color-gold) 18%, transparent); }
 
 html.intro-seen .intro-curtain { display: none; }
+.intro-curtain { position: fixed; inset: 0; z-index: 80; }
+.intro-half { position: absolute; inset-inline: 0; height: 50.5%; background: #0D0907; transition: transform .8s cubic-bezier(.76,0,.24,1) .15s; }
+.intro-brand { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.25rem; transition: opacity .3s; }
+.intro-logo { animation: intro-rise .9s cubic-bezier(.22,1,.36,1) both; }
+.intro-line { width: 10rem; height: 1px; background: linear-gradient(90deg, transparent, #D4A35A, transparent); animation: intro-draw .8s cubic-bezier(.76,0,.24,1) .5s both; }
+.intro-since { animation: intro-show .8s ease .7s both; }
+html.intro-open .intro-curtain { pointer-events: none; }
+html.intro-open .intro-brand { opacity: 0; }
+html.intro-open .intro-half { transform: translateY(-100%); }
+html.intro-open .intro-half-low { transform: translateY(100%); }
+@keyframes intro-rise { from { opacity: 0; transform: translateY(30px) scale(.9); } }
+@keyframes intro-draw { from { transform: scaleX(0); } }
+@keyframes intro-show { from { opacity: 0; } }
 
 /* Luxury buttons */
 .lux-btn {
