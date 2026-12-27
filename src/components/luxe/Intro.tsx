@@ -9,7 +9,6 @@ export function Intro({ logo, since }: { logo: ReactNode; since: string }) {
   return (
     <>
       <script id="intro-run" dangerouslySetInnerHTML={{ __html: introScript }} />
-      <noscript><style>{".intro-curtain{display:none}"}</style></noscript>
       <div className="intro-curtain" aria-hidden>
         <div className="intro-half top-0" />
         <div className="intro-half intro-half-low bottom-0" />
@@ -24,11 +23,11 @@ export function Intro({ logo, since }: { logo: ReactNode; since: string }) {
 }
 
 /**
- * Skips the curtain for the rest of the session and for reduced motion. Otherwise opens it once the page behind has
- * loaded: never before the logo has been seen (1.8s), never later than 4.5s.
+ * The curtain is hidden unless this script asks for it, so it can never get stuck: React replaces <html> on a language
+ * switch and drops the class. It plays once per session, not with reduced motion, and opens once the page behind has loaded: never before the logo has been seen (1.8s), never later than 4.5s.
  */
 const introScript = `(function(){var c=document.documentElement.classList,seen;try{seen=sessionStorage.getItem("adurio-intro");sessionStorage.setItem("adurio-intro","1")}catch(e){}
-if(seen||matchMedia("(prefers-reduced-motion: reduce)").matches){c.add("intro-seen");return}
-var done,open=function(){if(done)return;done=1;c.add("intro-open");setTimeout(function(){c.add("intro-seen")},1000)};
+if(seen||matchMedia("(prefers-reduced-motion: reduce)").matches)return;c.add("intro-play");
+var done,open=function(){if(done)return;done=1;c.add("intro-open");setTimeout(function(){c.remove("intro-play","intro-open")},1000)};
 requestAnimationFrame(function(){var from=performance.now(),ready=function(){setTimeout(open,Math.max(0,1800-(performance.now()-from)))};
 document.readyState==="complete"?ready():addEventListener("load",ready);setTimeout(open,4500)})})()`;
