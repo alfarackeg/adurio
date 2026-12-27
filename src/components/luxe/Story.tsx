@@ -22,7 +22,7 @@ export function Story({ eyebrow, title, text, stats }: {
       <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 aspect-square w-[70rem] max-w-[160vw] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgb(235_84_53/.16),transparent_60%)]" />
       <div
         aria-hidden
-        className="absolute top-1/2 left-1/2 -z-10 aspect-square w-[44rem] max-w-[120vw] -translate-x-1/2 -translate-y-1/2 rounded-full border border-gold/15 motion-safe:animate-[spin_90s_linear_infinite_reverse]"
+        className="absolute top-1/2 left-1/2 -z-10 aspect-square w-[44rem] max-w-[120vw] -translate-x-1/2 -translate-y-1/2 rounded-full border border-gold/15 md:motion-safe:animate-[spin_90s_linear_infinite_reverse]"
       >
         <span className="absolute top-1/2 -left-1 size-2 rounded-full bg-gold shadow-[0_0_20px_4px_rgb(212_163_90/.6)]" />
       </div>

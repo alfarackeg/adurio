@@ -4,10 +4,11 @@ import Image from "next/image";
 import {
   motion, useInView, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue, type PanInfo,
 } from "framer-motion";
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 import { ArrowIcon } from "@/components/ui/icons";
 import { Fruit, type FruitKind } from "./Fruit";
+import { useEco } from "./useEco";
 import { useLite } from "./useLite";
 
 export type FlavourScene = {
@@ -63,6 +64,7 @@ export function FlavourHero({ scenes, since, productCta, rtl, labels }: {
 }) {
   const reduce = !!useReducedMotion();
   const lite = useLite();
+  const { eco, watch } = useEco();
   const n = scenes.length;
   const [{ i, prev, dir, seq }, setAt] = useState<{ i: number; prev: number; dir: 1 | -1; seq: number }>({ i: 0, prev: 0, dir: rtl ? -1 : 1, seq: 0 });
   const [paused, setPaused] = useState(false);
@@ -85,6 +87,7 @@ export function FlavourHero({ scenes, since, productCta, rtl, labels }: {
     const incoming = set(next);
     if (!old || !incoming) return;
     leaving.current = true;
+    watch(1100);
     incoming.style.visibility = "visible"; // it may be parked further away than the neighbours
     const wide = edge(old);
     const out = -from * wide;
@@ -99,7 +102,7 @@ export function FlavourHero({ scenes, since, productCta, rtl, labels }: {
     const enter = (delay: number) => actors(incoming).forEach((el, k) => {
       el.getAnimations().forEach((a) => a.cancel());
       el.style.transform = "none";
-      const main = "bottle" in el.dataset;
+      const main = !isPiece(el);
       el.animate(
         [{ transform: pose(el, -out, wide, true) + (main ? "" : " rotate(-70deg)") }, { transform: pose(el, 0, wide) + (main ? "" : " rotate(0deg)") }],
         { duration: main ? 720 : 860, delay: delay + (main ? 0 : k * 25), easing: arrive, fill: "backwards" },
@@ -121,7 +124,12 @@ export function FlavourHero({ scenes, since, productCta, rtl, labels }: {
     if (!loaded) Promise.race([photo.decode().catch(() => {}), new Promise((done) => setTimeout(done, 4000))]).then(() => gone).then(() => enter(0));
     // Two frames later the browser owns the movement, and rendering the new copy can't hold it up.
     requestAnimationFrame(() => requestAnimationFrame(turn));
-  }, [i, n, rtl, reduce, ready, set]);
+  }, [i, n, rtl, reduce, ready, set, watch]);
+
+  // Light mode moves the cast as a whole, so nothing may be left hanging on the separate pieces.
+  useEffect(() => {
+    if (eco) stage.current?.querySelectorAll<HTMLElement>("[data-depth]").forEach((el) => { el.getAnimations().forEach((a) => a.cancel()); el.style.transform = ""; });
+  }, [eco]);
 
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { amount: 0.25 });
@@ -196,12 +204,12 @@ export function FlavourHero({ scenes, since, productCta, rtl, labels }: {
   const copyOpacity = useTransform(scrollYProgress, [0, 0.6], [1, 0]);
 
   // Autoplay waits only while the visitor is on a button, so a mouse resting on the stage doesn't freeze it.
-  const rest: Rest = {
+  const rest: Rest = useMemo(() => ({
     onPointerEnter: (e) => { if (e.pointerType === "mouse") setPaused(true); },
     onPointerLeave: () => setPaused(false),
     onFocus: (e) => { if (e.target.matches(":focus-visible")) setPaused(true); },
     onBlur: () => setPaused(false),
-  };
+  }), []);
 
   // The previous flavour stays in the page just long enough to play its way out.
   const layers = [...(seq > 0 ? [{ s: scenes[prev], n: prev, key: seq - 1, out: true }] : []), { s: scenes[i], n: i, key: seq, out: false }];
@@ -210,6 +218,7 @@ export function FlavourHero({ scenes, since, productCta, rtl, labels }: {
   return (
     <motion.section
       ref={ref}
+      data-eco={eco || undefined}
       className="flavour-hero relative isolate -mt-[var(--header-h)] flex flex-col md:min-h-[max(44rem,calc(100svh-2.25rem))] overflow-hidden bg-[#0D0907] text-ink select-none"
       style={{ touchAction: "pan-y" }}
       aria-roledescription="carousel"
@@ -223,11 +232,9 @@ export function FlavourHero({ scenes, since, productCta, rtl, labels }: {
       <div aria-hidden className="absolute inset-0 -z-30 isolate">
         {layers.map((l) => (
           // The old colour stays put underneath until the new one covers it.
-          <div key={l.key} className={`fh-colour absolute inset-0 ${l.key > 0 ? "is-in" : ""}`} style={{ zIndex: l.key, background: flood(l.s.color), "--from": `${dir > 0 ? 100 : 0}%` } as CSSProperties} />
+          <div key={l.key} className={`fh-colour absolute inset-0 will-change-[opacity] ${l.key > 0 ? "is-in" : ""}`} style={{ zIndex: l.key, background: flood(l.s.color), "--from": `${dir > 0 ? 100 : 0}%` } as CSSProperties} />
         ))}
       </div>
-      <div aria-hidden className="absolute inset-x-0 top-0 -z-20 h-36 bg-gradient-to-b from-black/35 to-transparent" />
-      <div aria-hidden className="absolute inset-x-0 bottom-0 -z-20 h-44 bg-gradient-to-t from-[#0D0907] to-transparent" />
 
       {/* ---------- Giant flavour name ---------- */}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-[calc(var(--header-h)+1.5rem)] -z-10 grid justify-items-center md:top-[15%]">
@@ -242,21 +249,7 @@ export function FlavourHero({ scenes, since, productCta, rtl, labels }: {
           const near = at === prev || at === (i + 1) % n || at === (i - 1 + n) % n;
           return (
             <div key={x.id} data-set={at === i ? "on" : near ? "near" : "off"} className="absolute inset-0">
-              {(at === 0 || ready) && (
-                <>
-                  {x.fruits.map((kind, order) => <Ingredient key={order} index={order} kind={kind} lite={lite} rtl={rtl} sx={sx} sy={sy} />)}
-                  {x.photo && (
-                    <div data-bottle data-depth="1" className="absolute inset-x-0 top-[calc(var(--header-h)+1rem)] bottom-0 z-10 flex justify-center will-change-transform md:top-[15%] md:bottom-[19%]">
-                      <div className={`relative h-full ${seq === 0 && at === 0 ? "flavour-rise" : ""}`} style={{ aspectRatio: String(x.photo.width / x.photo.height) }}>
-                        <div className="absolute -bottom-6 left-1/2 h-14 w-[170%] -translate-x-1/2 bg-[radial-gradient(closest-side,rgb(0_0_0/.5),transparent)]" />
-                        <div className="flavour-bob absolute inset-0">
-                          <Image src={x.photo.url} alt="" fill priority={at === 0} loading={at === 0 ? undefined : "eager"} decoding="sync" sizes={BOTTLE_SIZES} draggable={false} className="object-contain md:drop-shadow-[0_30px_30px_rgba(0,0,0,0.4)]" />
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </>
-              )}
+              {(at === 0 || ready) && <Cast scene={x} first={at === 0} rise={seq === 0 && at === 0} lite={lite} rtl={rtl} sx={sx} sy={sy} />}
             </div>
           );
         })}
@@ -269,25 +262,7 @@ export function FlavourHero({ scenes, since, productCta, rtl, labels }: {
             key={key} inert={out}
             className={`fh-copy ${phase(out)} flex flex-col items-center gap-3 text-center [grid-area:1/1] md:flex-row md:items-end md:justify-between md:gap-0 md:text-start`}
           >
-            <div className="md:w-[31%]">
-              <Line k={0} className="flex items-center justify-center gap-3 text-sm font-semibold text-white/85 md:justify-start">
-                <span className="tabular-nums">{String(at + 1).padStart(2, "0")}</span>
-                <span aria-hidden className="h-px w-8 bg-white/50" />
-                <span>{s.lineName}</span>
-              </Line>
-              <Line k={1} className="mt-2 max-md:hidden font-display text-[clamp(2.4rem,4.6vw,4.4rem)] leading-[1.15] font-bold text-white rtl:leading-[1.4]">
-                {s.flavour}
-              </Line>
-              <h1 style={k(2)} className="fh-line mt-1 text-[clamp(1.35rem,2vw,1.9rem)] text-balance text-gold-soft">{s.title}</h1>
-            </div>
-            <div className="md:w-[27%]">
-              <Line k={2} className="mb-3 hidden text-sm font-semibold text-gold-soft md:block">{since}</Line>
-              {s.subtitle && <Line k={3} className="mx-auto line-clamp-2 max-w-sm max-md:min-h-[3.1rem] text-[0.95rem] leading-relaxed text-white/90 md:mx-0 md:line-clamp-none md:text-base">{s.subtitle}</Line>}
-              <Line k={4} rest={rest} className="mt-4 flex justify-center gap-2 md:mt-6 md:flex-wrap md:gap-3 md:justify-start">
-                {s.buttonText && s.buttonHref && <Cta href={s.buttonHref} className="lux-btn whitespace-nowrap max-lg:h-12! max-lg:px-4! max-lg:text-sm">{s.buttonText}<ArrowIcon className="size-5 rtl:-scale-x-100" /></Cta>}
-                {s.productHref && <Link href={s.productHref} draggable={false} className="lux-btn-ghost whitespace-nowrap max-lg:h-12! max-lg:px-4! max-lg:text-sm">{productCta}</Link>}
-              </Line>
-            </div>
+            <Copy s={s} at={at} since={since} productCta={productCta} rest={rest} />
           </div>
         ))}
       </motion.div>
@@ -301,10 +276,10 @@ export function FlavourHero({ scenes, since, productCta, rtl, labels }: {
               <button
                 key={x.id} type="button" onClick={() => go(k > i ? 1 : -1, k)} aria-current={k === i}
                 aria-label={`${labels.slide.replace("{n}", String(k + 1))}: ${x.flavour}`}
-                className={`relative size-11 overflow-hidden rounded-full border-2 transition-[transform,border-color] duration-300 sm:size-12 ${k === i ? "scale-115 border-white" : "border-white/25 hover:border-white/70"}`}
+                className={`relative size-11 overflow-hidden rounded-full border-2 transition-transform duration-300 sm:size-12 ${k === i ? "scale-115 border-white" : "border-white/25 hover:border-white/70"}`}
                 style={{ background: `radial-gradient(circle at 50% 30%, color-mix(in oklab, ${x.color} 70%, white), ${x.color})` }}
               >
-                {x.photo && <Image src={x.photo.url} alt="" fill sizes="48px" draggable={false} className="object-contain p-1" />}
+                {x.photo && <RailPhoto url={x.photo.url} />}
               </button>
             ))}
             <button type="button" onClick={() => go(1)} aria-label={labels.next} className="lux-round bg-black/20 max-sm:hidden!"><ArrowIcon className="size-4 rtl:-scale-x-100" /></button>
@@ -318,11 +293,72 @@ export function FlavourHero({ scenes, since, productCta, rtl, labels }: {
   );
 }
 
-const BOTTLE_SIZES = "(min-width: 768px) 24vw, 45vw";
+/** Just above the widest bottle on each screen: a bigger photo only costs memory and decoding time. */
+const BOTTLE_SIZES = "(min-width: 768px) 16vw, 30vw";
+
+// The pieces below are memoised so that changing flavour renders only the new copy, not every bottle and button again.
+
+const RailPhoto = memo(function RailPhoto({ url }: { url: string }) {
+  return <Image src={url} alt="" fill sizes="48px" draggable={false} className="object-contain p-1" />;
+});
+
+/** One flavour's bottle and ingredients. In light mode it moves as a single picture. */
+const Cast = memo(function Cast({ scene, first, rise, lite, rtl, sx, sy }: {
+  scene: FlavourScene; first: boolean; rise: boolean; lite: boolean; rtl: boolean; sx: MotionValue<number>; sy: MotionValue<number>;
+}) {
+  const { photo } = scene;
+  return (
+    <div data-cast className="absolute inset-0">
+      <div className="fh-float absolute inset-0">
+        {scene.fruits.map((kind, order) => <Ingredient key={order} index={order} kind={kind} lite={lite} rtl={rtl} sx={sx} sy={sy} />)}
+        {photo && (
+          <div data-bottle data-depth="1" className="absolute inset-x-0 top-[calc(var(--header-h)+1rem)] bottom-0 z-10 flex justify-center will-change-transform md:top-[15%] md:bottom-[19%]">
+            <div className={`relative h-full ${rise ? "flavour-rise" : ""}`} style={{ aspectRatio: String(photo.width / photo.height) }}>
+              <div className="absolute -bottom-6 left-1/2 h-14 w-[170%] -translate-x-1/2 bg-[radial-gradient(closest-side,rgb(0_0_0/.5),transparent)]" />
+              <div className="flavour-bob absolute inset-0">
+                <Image src={photo.url} alt="" fill priority={first} loading={first ? undefined : "eager"} decoding="sync" sizes={BOTTLE_SIZES} draggable={false} className="object-contain md:drop-shadow-[0_30px_30px_rgba(0,0,0,0.4)]" />
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+});
+
+const Copy = memo(function Copy({ s, at, since, productCta, rest }: { s: FlavourScene; at: number; since: string; productCta: string; rest: Rest }) {
+  return (
+    <>
+      <div className="md:w-[31%]">
+        <Line k={0} className="flex items-center justify-center gap-3 text-sm font-semibold text-white/85 md:justify-start">
+          <span className="tabular-nums">{String(at + 1).padStart(2, "0")}</span>
+          <span aria-hidden className="h-px w-8 bg-white/50" />
+          <span>{s.lineName}</span>
+        </Line>
+        <Line k={1} className="mt-2 max-md:hidden font-display text-[clamp(2.4rem,4.6vw,4.4rem)] leading-[1.15] font-bold text-white rtl:leading-[1.4]">
+          {s.flavour}
+        </Line>
+        <h1 style={k(2)} className="fh-line mt-1 text-[clamp(1.35rem,2vw,1.9rem)] text-balance text-gold-soft">{s.title}</h1>
+      </div>
+      <div className="md:w-[27%]">
+        <Line k={2} className="mb-3 hidden text-sm font-semibold text-gold-soft md:block">{since}</Line>
+        {s.subtitle && <Line k={3} className="mx-auto line-clamp-2 max-w-sm max-md:min-h-[3.1rem] text-[0.95rem] leading-relaxed text-white/90 md:mx-0 md:line-clamp-none md:text-base">{s.subtitle}</Line>}
+        <Line k={4} rest={rest} className="mt-4 flex justify-center gap-2 md:mt-6 md:flex-wrap md:gap-3 md:justify-start">
+          {s.buttonText && s.buttonHref && <Cta href={s.buttonHref} className="lux-btn whitespace-nowrap max-lg:h-12! max-lg:px-4! max-lg:text-sm">{s.buttonText}<ArrowIcon className="size-5 rtl:-scale-x-100" /></Cta>}
+          {s.productHref && <Link href={s.productHref} prefetch={false} draggable={false} className="lux-btn-ghost whitespace-nowrap max-lg:h-12! max-lg:px-4! max-lg:text-sm">{productCta}</Link>}
+        </Line>
+      </div>
+    </>
+  );
+});
 
 /** Rich stage light in the flavour's colour. Pale flavours are deepened so white copy stays readable. */
-const flood = (c: string) =>
-  `radial-gradient(75% 85% at 50% 42%, color-mix(in oklab, ${c} 88%, #1a0d06) 0%, color-mix(in oklab, ${c} 68%, #140a05) 48%, color-mix(in oklab, ${c} 40%, #0D0907) 100%)`;
+const flood = (c: string) => [
+  // Shade behind the header and the rail. Part of the same picture, so the phone blends one full-screen layer and not three.
+  "linear-gradient(to bottom, rgb(0 0 0 / .35), transparent 9rem)",
+  "linear-gradient(to top, #0D0907, transparent 11rem)",
+  `radial-gradient(75% 85% at 50% 42%, color-mix(in oklab, ${c} 88%, #1a0d06) 0%, color-mix(in oklab, ${c} 68%, #140a05) 48%, color-mix(in oklab, ${c} 40%, #0D0907) 100%)`,
+].join(", ");
 
 type Rest = Pick<HTMLAttributes<HTMLDivElement>, "onPointerEnter" | "onPointerLeave" | "onFocus" | "onBlur">;
 
@@ -333,17 +369,21 @@ function Line({ k: order, className, rest, children }: { k: number; className: s
   return <div style={k(order)} className={`fh-line ${className}`}>{rest ? <div {...rest} className="contents">{children}</div> : children}</div>;
 }
 
-const actors = (stage: HTMLElement | null | undefined) => Array.from(stage?.querySelectorAll<HTMLElement>("[data-depth]") ?? []);
-const bottle = (stage: HTMLElement | null | undefined) => stage?.querySelector<HTMLElement>("[data-bottle]") ?? null;
-/** Distance from the middle at which the bottle is fully off screen, its shadow and tilted base included. */
-const edge = (stage: HTMLElement | null | undefined) => {
-  const box = bottle(stage)?.firstElementChild as HTMLElement | null | undefined;
+type Stage = HTMLElement | null | undefined;
+/** What moves in a flavour: the bottle and each ingredient, or in light mode the whole cast at once. */
+const actors = (set: Stage) => Array.from(set?.querySelectorAll<HTMLElement>(set.closest("[data-eco]") ? "[data-cast]" : "[data-depth]") ?? []);
+const isPiece = (el: HTMLElement) => !("bottle" in el.dataset) && !("cast" in el.dataset);
+const bottle = (set: Stage) => set?.querySelector<HTMLElement>("[data-bottle]") ?? null;
+/** Distance from the middle at which everything is fully off screen: the bottle with its shadow and tilted base, or the whole cast. */
+const edge = (set: Stage) => {
+  if (set?.closest("[data-eco]")) return window.innerWidth * 1.05;
+  const box = bottle(set)?.firstElementChild as HTMLElement | null | undefined;
   return window.innerWidth / 2 + (box?.offsetWidth ?? 200) * 0.95 + (box?.offsetHeight ?? 400) * 0.08;
 };
-/** The bottle's distance from the middle right now, also halfway through an animation. */
-const position = (stage: HTMLElement | null | undefined) => { const b = bottle(stage); return b ? new DOMMatrix(getComputedStyle(b).transform).m41 : 0; };
+/** The distance from the middle right now, also halfway through an animation. */
+const position = (set: Stage) => { const el = actors(set).find((x) => !isPiece(x)); return el ? new DOMMatrix(getComputedStyle(el).transform).m41 : 0; };
 /** Freezes everything at x, dropping any running animation. */
-const place = (stage: HTMLElement | null | undefined, x: number, wide: number) => actors(stage).forEach((el) => {
+const place = (stage: Stage, x: number, wide: number) => actors(stage).forEach((el) => {
   el.getAnimations().forEach((a) => a.cancel());
   el.style.transform = pose(el, x, wide);
 });
@@ -353,6 +393,7 @@ const place = (stage: HTMLElement | null | undefined, x: number, wide: number) =
  * off: the spot out of sight that belongs to x, where slow pieces go further than their depth to clear the screen.
  */
 function pose(el: HTMLElement, x: number, edge: number, off = false) {
+  if ("cast" in el.dataset) return `translate3d(${x.toFixed(1)}px,0,0)`;
   const depth = Number(el.dataset.depth);
   const move = `translate3d(${(x * (off && !("bottle" in el.dataset) ? (depth > 1.5 ? 2 : 1.3) : depth)).toFixed(1)}px,0,0)`;
   if (!("bottle" in el.dataset)) return move;
@@ -363,11 +404,11 @@ function pose(el: HTMLElement, x: number, edge: number, off = false) {
 function Cta({ href, className, children }: { href: string; className: string; children: ReactNode }) {
   return /^https?:\/\//.test(href)
     ? <a href={href} target="_blank" rel="noopener" draggable={false} className={className}>{children}</a>
-    : <Link href={href} draggable={false} className={className}>{children}</Link>;
+    : <Link href={href} prefetch={false} draggable={false} className={className}>{children}</Link>;
 }
 
 /** Latin names roll over letter by letter. Arabic letters are joined, so an Arabic name rolls word by word. */
-function BigWord({ text, color, rtl }: { text: string; color: string; rtl: boolean }) {
+const BigWord = memo(function BigWord({ text, color, rtl }: { text: string; color: string; rtl: boolean }) {
   const parts = rtl ? text.split(/\s+/) : Array.from(text.toUpperCase());
   const width = (rtl ? 150 : 132) / Math.max(text.length, 4);
   return (
@@ -385,7 +426,7 @@ function BigWord({ text, color, rtl }: { text: string; color: string; rtl: boole
       ))}
     </div>
   );
-}
+});
 
 /** Idle drift, different for every spot so the pieces never move in step. */
 const drift = (k: number) => ({

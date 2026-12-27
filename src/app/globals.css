@@ -320,8 +320,8 @@ html.intro-seen .intro-curtain { display: none; }
 @keyframes fh-line-in { from { opacity: 0; transform: translateY(26px); } }
 @keyframes fh-line-out { to { opacity: 0; transform: translateY(-14px); } }
 @keyframes fh-progress { from { transform: scaleX(0); } }
-/* The outgoing flavour is hidden for good, also when motion is reduced. */
-.fh-word.is-out, .fh-copy.is-out { visibility: hidden; transition: visibility 0s 0.5s; }
+/* Without motion there is no way out to play, so the outgoing flavour just goes. */
+@media (prefers-reduced-motion: reduce) { .fh-word.is-out, .fh-copy.is-out { visibility: hidden; } }
 
 /* The sheen repaints its text on every frame; phones show the same gold without the movement. */
 @media (max-width: 767px), (pointer: coarse) { .gold-text { animation: none; } }
@@ -330,6 +330,33 @@ html.intro-seen .intro-curtain { display: none; }
 [data-set]:not([data-set="on"]) [data-depth] { transform: translate3d(120vw, 0, 0); }
 [data-set="off"] { visibility: hidden; }
 [data-set]:not([data-set="on"]) * { animation-play-state: paused; }
+
+/* Phones: the copy moves as one block. Every separately moving line is another layer for the phone to blend. */
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .is-in .fh-line, .is-out .fh-line { animation: none; }
+  .fh-copy.is-in { animation: fh-line-in 0.55s 0.32s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+  .fh-copy.is-out { animation: fh-line-out 0.2s ease-in forwards; }
+}
+
+/* Light mode for phones that can't keep up (useEco.ts): each flavour is one picture that slides and floats as a whole. */
+html[data-eco].luxe body::after { display: none; }
+[data-eco] [data-cast] { will-change: transform; }
+[data-eco] [data-set]:not([data-set="on"]) [data-cast] { transform: translate3d(120vw, 0, 0); }
+.flavour-hero[data-eco] [data-depth] { transform: none; will-change: auto; }
+[data-eco] .flavour-bob, [data-eco] .flavour-drift, [data-eco] .fh-letter, [data-eco] .fh-progress { animation: none !important; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-eco] .fh-float { animation: fh-float 5s ease-in-out infinite; }
+  [data-eco] .fh-word.is-in { animation: fh-word-in 0.4s 0.2s ease-out backwards; }
+  [data-eco] .fh-word.is-out { animation: fh-word-out 0.2s ease-in forwards; }
+  [data-eco] .fh-colour.is-in { animation-duration: 0.4s; }
+  /* Fading costs the phone far less than moving text. */
+  [data-eco] .fh-copy.is-in { animation: fh-word-in 0.35s 0.35s ease-out backwards; }
+  [data-eco] .fh-copy.is-out { animation: fh-word-out 0.2s ease-in forwards; }
+  [data-eco] .fh-copy .fh-line { animation: none; }
+}
+@keyframes fh-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+@keyframes fh-word-in { from { opacity: 0; } }
+@keyframes fh-word-out { to { opacity: 0; } }
 
 /* Set by PauseOffscreen */
 [data-offscreen], [data-offscreen] *, [data-offscreen] *::before, [data-offscreen] *::after { animation-play-state: paused !important; }
