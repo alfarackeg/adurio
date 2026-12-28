@@ -27,7 +27,7 @@ const FLAVOURS: [string, FruitKind[]][] = [
   ["butterscotch", ["toffee-drip", "caramel-ribbon", "toffee-drip"]],
   ["blackberr", ["blackberry-splash"]],
   ["banana", ["banana-split", "banana-half", "banana-slice-1", "banana-slice-2", "banana-peeled", "banana-split"]],
-  ["borio", ["borio", "borio-broken"]],
+  ["cookies", ["borio", "borio-broken"]],
   ["mixberr", ["strawberry", "blueberries", "raspberry"]],
   ["strawberr", ["strawberry", "strawberry-half"]],
   ["raspberr", ["raspberry"]],

@@ -340,7 +340,7 @@
     "bottlePrice": "Bottle price ({currency})",
     "bottleSize": "Bottle size (ml)",
     "perCup": "Amount per cup (ml)",
-    "perCupHint": "Usually 15 to 20 ml in a cup of about 350 ml. Change it to match your recipe",
+    "perCupHint": "Usually 5 ml a cup, or 2 ml of each syrup when you mix two. Change it to match your recipe",
     "sellPrice": "Cup selling price ({currency})",
     "cups": "Cups per bottle",
     "costPerCup": "Syrup cost per cup",

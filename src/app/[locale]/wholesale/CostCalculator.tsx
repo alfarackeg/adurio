@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { FormField, fieldCls } from "@/components/forms/fields";
 import { chipClass } from "@/components/ui/UrlQuery";
+import { SYRUP_ALONE } from "../../../../prisma/syrup-dose";
 
 const KEYS = ["bottlePrice", "bottleSize", "perCup", "sellPrice"] as const;
 type Key = (typeof KEYS)[number];
@@ -19,7 +20,7 @@ export function CostCalculator({ currency, presets }: { currency: { ar: string; 
   const t = useTranslations("calculator");
   const tc = useTranslations("common");
   const locale = useLocale();
-  const [v, setV] = useState<Record<Key, string>>({ bottlePrice: String(presets[0]?.price ?? ""), bottleSize: String(presets[0]?.ml ?? ""), perCup: "20", sellPrice: "" });
+  const [v, setV] = useState<Record<Key, string>>({ bottlePrice: String(presets[0]?.price ?? ""), bottleSize: String(presets[0]?.ml ?? ""), perCup: String(SYRUP_ALONE), sellPrice: "" });
   const cur = locale === "ar" ? currency.ar : currency.en;
   const money = (n: number) => `${n.toLocaleString("en-US", { maximumFractionDigits: 2 })} ${cur}`;
   const price = num(v.bottlePrice), size = num(v.bottleSize), per = num(v.perCup), sell = num(v.sellPrice);

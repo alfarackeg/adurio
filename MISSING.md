@@ -20,7 +20,7 @@ Everything below can be added from the admin dashboard (`/admin`) once the site 
 - [ ] **Photos for the other products** — they still show a drawn bottle in their flavor color. Clear, front-facing photos (one bottle each, plain background) are enough; I cut out the background. Upload per product in Admin → Products, or send them.
   - Syrups: blue curaçao, pomegranate, peach, passion fruit, watermelon, mojito, green mint, triple sec, hazelnut, café coffee, sweet & sour, piña colada, coconut, cola, vanilla, energy, pistachio, mango, pineapple
   - Pure sauces: mixberry
-  - Toppings: white chocolate, strawberry, blueberry, pistachio, borio
+  - Toppings: white chocolate, strawberry, blueberry, pistachio, cookies
 - [x] Prices and sizes from the December 2026 price list, and the 18 products it added (caramel syrup included). They live in `prisma/price-list.ts`; previews show them from there and the first production deployment loads them into the database once.
 - [x] Prices for the 21 products that are not on that list: 180 for syrups and toppings, 190 for pure sauces (Feras, 2026-12-28).
 - [ ] Prices for the frappé pouches (they show "Ask for price").

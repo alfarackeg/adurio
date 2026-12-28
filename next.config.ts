@@ -13,6 +13,8 @@ const nextConfig: NextConfig = {
     remotePatterns: [{ protocol: "https", hostname: "*.public.blob.vercel-storage.com" }],
   },
   headers: async () => [{ source: "/fonts/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] }],
+  // "Borio" is called Cookies now; its addresses were live for a short while.
+  redirects: async () => ["coconut", "marshmallow"].map((x) => ({ source: `/:locale(ar|en)/recipes/${x}-borio-milkshake`, destination: `/:locale/recipes/${x}-cookies-milkshake`, permanent: true })),
   serverExternalPackages: ["sharp"],
   turbopack: {
     rules: {
