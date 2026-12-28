@@ -134,6 +134,9 @@ export const frappeMix: P[] = [
   { slug: "coffee", ar: "قهوة", en: "Coffee", color: "#5D4037", tastes: ["coffee-nutty"], uses: ["frappe", "iced"] },
 ];
 
+/** Every line's products by the line's slug. */
+export const products: Record<string, P[]> = { syrups, "pure-sauces": pureSauces, toppings, "frappe-mix": frappeMix };
+
 export const lineCopy: Record<string, { ar: (p: P) => string; en: (p: P) => string; seoAr: (p: P) => string; seoEn: (p: P) => string }> = {
   syrups: {
     ar: (p) => `سيرب ${p.ar} من أدوريو بطعم ${p.ar} واضح، بيتستخدم في إعداد العصائر والمشروبات الباردة والساخنة وتزيين الحلويات.${p.noteAr ? " " + p.noteAr : ""}`,
@@ -180,6 +183,7 @@ export const faq = [
   { questionAr: "إيه الفرق بين السيرب وصوص الفواكه؟", questionEn: "What’s the difference between a syrup and a pure sauce?", answerAr: "السيرب سائل خفيف بيدّي نكهة ولون للمشروب. صوص الفواكه (بيور) أتقل وفيه طعم الفاكهة، ومناسب للسموزي والموهيتو وتزيين الحلويات.", answerEn: "A syrup is a light liquid that adds flavor and color to a drink. A pure sauce is thicker with a fruit taste, ideal for smoothies, mojitos and dessert decoration." },
   { questionAr: "بتوصلوا لأنهي محافظات؟", questionEn: "Which governorates do you deliver to?", answerAr: "تواصل معانا على واتساب أو التليفون وهنأكدلك التوصيل لمنطقتك.", answerEn: "Contact us on WhatsApp or by phone and we’ll confirm delivery to your area." },
   { questionAr: "إزاي أحفظ المنتج بعد الفتح؟", questionEn: "How should I store the product after opening?", answerAr: "اتبع تعليمات الحفظ المكتوبة على العبوة.", answerEn: "Follow the storage instructions printed on the label." },
+  { questionAr: "هل النكهات فيها كحول؟", questionEn: "Do the flavors contain alcohol?", answerAr: "لأ. كل نكهات أدوريو خالية من الكحول، ومنها الموهيتو والبلو كوراساو والتريبل سك والبينا كولادا.", answerEn: "No. Every Adurio flavor is alcohol-free, including Mojito, Blue Curaçao, Triple Sec and Piña Colada." },
 ];
 
 const DRAFT_AR = "> **مسودة — راجعها قبل الإطلاق.**\n\n";
@@ -197,7 +201,7 @@ export const pages = [
   { slug: "terms", titleAr: "الشروط والأحكام", titleEn: "Terms & conditions", bodyAr: DRAFT_AR + "(اكتب الشروط والأحكام هنا.)", bodyEn: DRAFT_EN + "(Write the terms and conditions here.)" },
 ];
 
-type RecipeSeed = {
+export type RecipeSeed = {
   slug: string; kind: "DRINK" | "DESSERT"; titleAr: string; titleEn: string; summaryAr: string; summaryEn: string;
   prepMinutes: number; servings: number; stepsAr: string; stepsEn: string;
   ingredients: { line?: string; product?: string; ar: string; en: string }[];

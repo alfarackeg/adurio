@@ -22,12 +22,14 @@ Everything below can be added from the admin dashboard (`/admin`) once the site 
   - Pure sauces: mixberry
   - Toppings: white chocolate, strawberry, blueberry, pistachio, borio
 - [x] Prices and sizes from the December 2026 price list, and the 18 products it added (caramel syrup included). They live in `prisma/price-list.ts`; previews show them from there and the first production deployment loads them into the database once.
-- [ ] Prices for the 21 products that are not on that list, and for the frappé pouches (they show "Ask for price").
-- [ ] Confirm three matches: Red Berry = raspberry syrup, Dark Chocolate = chocolate topping, Lotus Cream = cinnamon biscuit topping.
-- [ ] Topping size: the price list says 1.25 L, the bottle label says 1 kg.
+- [x] Prices for the 21 products that are not on that list: 180 for syrups and toppings, 190 for pure sauces (Feras, 2026-12-28).
+- [ ] Prices for the frappé pouches (they show "Ask for price").
+- [ ] Taste the 68 recipes in `prisma/recipe-list.ts`: the amounts are starting points.
+- [x] Confirmed three matches: Red Berry = raspberry syrup, Dark Chocolate = chocolate topping, Lotus Cream = cinnamon biscuit topping.
+- [x] Topping size: 1.25 L (Feras, 2026-12-28). The bottle label still says 1 kg.
 - [ ] Photos or labels for 12 new products: syrups blue cotton candy, butterscotch, candy, grape, lemon; pure sauces banana, raspberry, blackberry, guava, pink guava, lychee, lemon.
 - [ ] Check every product description — they are starter text; correct anything that isn't accurate for your products.
-- [ ] Are flavors like Mojito, Blue Curaçao, Triple Sec and Piña Colada **alcohol-free**? Customers often ask. The site makes no claim either way until you confirm — then add it to the descriptions and as an FAQ entry.
+- [x] All flavors are alcohol-free (Feras, 2026-12-28): shown on product and recipe pages and in the FAQ.
 - [ ] Amazon links (optional, per product).
 - [ ] Category tile images (optional).
 

@@ -42,7 +42,8 @@
     "share": "Share",
     "draftNotice": "This page is a draft and is still being reviewed.",
     "calculatorCta": "Work out your cup cost",
-    "exVat": "excl. VAT"
+    "exVat": "excl. VAT",
+    "alcoholFree": "Alcohol-free"
   },
   "nav": {
     "home": "Home",
@@ -225,7 +226,7 @@
   },
   "recipes": {
     "title": "Recipes",
-    "subtitle": "Easy drink and dessert ideas with Adurio products.",
+    "subtitle": "Easy drink and dessert ideas with Adurio products. All our flavors are alcohol-free.",
     "drinks": "Drinks",
     "desserts": "Desserts",
     "ingredients": "Ingredients",

@@ -1,9 +1,16 @@
-import Image from "next/image";
+import Image, { getImageProps, type ImageProps } from "next/image";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { RecipeCardDTO } from "@/lib/catalog";
 import { L } from "@/lib/format";
-import { Fruit, fruitsFor } from "@/components/luxe/Fruit";
+import { fruitsFor, type FruitKind } from "@/components/luxe/Fruit";
+
+/** Plain images: the recipes page shows hundreds of these, and next/image would start up each one in the browser. */
+function Still(props: ImageProps) {
+  // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
+  return <img {...getImageProps(props).props} />;
+}
+const Piece = ({ kind, size }: { kind: FruitKind; size: number }) => <Still src={`/ingredients/fresh/${kind}.webp`} alt="" width={size} height={size} draggable={false} className="max-w-none" />;
 
 /**
  * Recipe card. With no recipe photo, it is dressed with the Adurio products the recipe uses:
@@ -34,12 +41,12 @@ export async function RecipeCard({ r }: { r: RecipeCardDTO }) {
                 className={`absolute bottom-[8%] h-[80%] transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] ${shots.length === 1 ? "left-1/2 -translate-x-1/2 group-hover:-translate-y-2 group-hover:scale-105" : i === 0 ? "start-[22%] -rotate-6 group-hover:-translate-x-2 group-hover:-rotate-12 rtl:group-hover:translate-x-2 rtl:group-hover:rotate-12" : "end-[22%] z-10 h-[70%] rotate-6 group-hover:translate-x-2 group-hover:rotate-12 rtl:group-hover:-translate-x-2 rtl:group-hover:-rotate-12"}`}
                 style={{ aspectRatio: String(p.image!.width! / p.image!.height!) }}
               >
-                <Image src={p.image!.url} alt="" fill sizes="20vw" className="object-contain drop-shadow-[0_22px_20px_rgba(0,0,0,0.55)]" />
+                <Still src={p.image!.url} alt="" fill sizes="20vw" className="object-contain drop-shadow-[0_22px_20px_rgba(0,0,0,0.55)]" />
               </span>
             ))}
             {fruits.slice(0, 3).map((f, i) => (
               <span key={i} aria-hidden className="absolute z-20 -translate-x-1/2 drop-shadow-[0_10px_10px_rgba(0,0,0,0.5)] transition-transform duration-700 group-hover:-translate-y-1.5" style={{ left: `${[14, 86, 83][i]}%`, top: `${[62, 66, 14][i]}%`, transitionDelay: `${i * 60}ms` }}>
-                <Fruit kind={f} size={[58, 52, 44][i]} />
+                <Piece kind={f} size={[58, 52, 44][i]} />
               </span>
             ))}
           </>
@@ -47,7 +54,7 @@ export async function RecipeCard({ r }: { r: RecipeCardDTO }) {
           <span aria-hidden className="absolute inset-0">
             {fruits.slice(0, 4).map((f, i) => (
               <span key={i} className="absolute drop-shadow-[0_16px_16px_rgba(0,0,0,0.5)] transition-transform duration-700 group-hover:-translate-y-2 group-hover:rotate-12" style={{ left: `${[38, 18, 62, 44][i]}%`, top: `${[34, 54, 52, 16][i]}%`, transitionDelay: `${i * 60}ms` }}>
-                <Fruit kind={f} size={[96, 56, 64, 36][i]} />
+                <Piece kind={f} size={[96, 56, 64, 36][i]} />
               </span>
             ))}
           </span>

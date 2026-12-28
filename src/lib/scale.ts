@@ -1,10 +1,10 @@
 /** Arabic counts from 11 up take the singular: 10 معالق but 30 معلقة. */
-const SINGULAR: Record<string, string> = { "معالق": "معلقة", "بولات": "بولة", "ورقات": "ورقة", "أوراق": "ورقة", "كوبايات": "كوباية", "شرايح": "شريحة", "مكعبات": "مكعب", "ليمونات": "ليمونة" };
+const SINGULAR: Record<string, string> = { "معالق": "معلقة", "بولات": "بولة", "ورقات": "ورقة", "أوراق": "ورقة", "كوبايات": "كوباية", "شرايح": "شريحة", "مكعبات": "مكعب", "ليمونات": "ليمونة", "قطع": "قطعة", "موزات": "موزة" };
 /** Amounts written as a word: read as the number they stand for, with the noun that follows a count of 3 to 10. */
 const WORDS: [RegExp, string][] = [
   [/^بولتين(?=\s)/, "2 بولات"], [/^بولة(?=\s)/, "1 بولات"], [/^كوبايتين(?=\s)/, "2 كوبايات"], [/^كوباية(?=\s)/, "1 كوبايات"],
-  [/^شوت(?=\s)/, "1 شوت"], [/^نص ليمونة(?=\s|$)/, "0.5 ليمونة"], [/^عصير ليمونة(?=\s|$)/, "عصير 1 ليمونة"],
-  [/^Half an? (lime|lemon)\b/i, "0.5 $1"],
+  [/^قطعة(?=\s)/, "1 قطع"], [/^موزة(?=\s)/, "1 موزات"], [/^شوت(?=\s)/, "1 شوت"], [/^نص ليمونة(?=\s|$)/, "0.5 ليمونة"], [/^عصير نص ليمونة(?=\s|$)/, "عصير 0.5 ليمونة"], [/^عصير ليمونة(?=\s|$)/, "عصير 1 ليمونة"],
+  [/^Juice of half an? (lime|lemon)\b/i, "Juice of 0.5 $1"], [/^Half an? (lime|lemon)\b/i, "0.5 $1"],
 ];
 const JUICE = /^(عصير|Juice of) (?=\d)/;
 const LEAD = /^(\d+(?:\.\d+)?)(?:\s*[–-]\s*(\d+(?:\.\d+)?))?\s+/;
@@ -33,6 +33,6 @@ export function scaleIngredient(text: string, by: number): { text: string; whole
   const noun = rest.split(/\s/, 1)[0];
   if (Number.isInteger(top) && top > 2 && top <= 10 && noun === "ليمونة") rest = "ليمونات" + rest.slice(noun.length);
   if (top > 10 && SINGULAR[noun]) rest = SINGULAR[noun] + rest.slice(noun.length);
-  if (top > 1) rest = rest.replace(/^((?:\w+ )?)(cup|shot|scoop|slice|pump|spoon|lemon|lime)\b/, "$1$2s");
+  if (top > 1) rest = rest.replace(/^((?:\w+ )?)(cup|shot|scoop|slice|pump|spoon|lemon|lime|waffle|banana)\b/, "$1$2s");
   return { text: `${juice}${range()} ${rest}`, whole: true };
 }

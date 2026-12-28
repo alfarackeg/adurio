@@ -45,7 +45,11 @@ export default async function RecipePage({ params }: PageProps<"/[locale]/recipe
   const url = `${base}/${locale}/recipes/${slug}`;
   const products = r.ingredients.flatMap((i) => (i.product ? [i.product] : []));
   const unique = products.filter((p, k) => products.findIndex((x) => x.id === p.id) === k);
-  const more = all.filter((x) => x.id !== r.id).slice(0, 3);
+  // Three others: the same kind of drink first, starting after this one so each recipe suggests different ones.
+  const at = all.findIndex((x) => x.id === r.id);
+  const others = [...all.slice(at + 1), ...all.slice(0, Math.max(at, 0))];
+  const alike = others.filter((x) => x.uses.some((u) => r.uses.includes(u)));
+  const more = [...new Set([...alike, ...others])].slice(0, 3);
 
   // What our own products cost in one serving. Only when every one of them has an amount in ml and a price; optional ones are left out.
   const ours = r.ingredients.filter((i) => i.product && !/optional/i.test(i.text.en));
@@ -93,10 +97,11 @@ export default async function RecipePage({ params }: PageProps<"/[locale]/recipe
                   {words.map((w, k) => <span key={k} className={`inline-block [&:not(:last-child)]:me-[0.24em] ${k === words.length - 1 && words.length > 1 ? "gold-text italic" : ""}`}>{w}</span>)}
                 </h1>
                 {L(r.summary, locale) && <p className="mt-4 max-w-xl text-lg text-ink-muted">{L(r.summary, locale)}</p>}
-                {(r.prepMinutes || r.servings) && (
+                {(r.prepMinutes || r.servings || r.kind === "DRINK") && (
                   <ul className="mt-6 flex flex-wrap gap-3">
                     {r.prepMinutes && <li className="rounded-pill border border-gold/30 bg-gold/5 inline-flex items-center gap-2 px-4 py-1.5 text-sm font-semibold text-gold-soft"><ClockIcon className="size-4 text-gold" />{t("common.prepMinutes", { n: r.prepMinutes })}</li>}
                     {r.servings && <li className="rounded-pill border border-gold/30 bg-gold/5 inline-flex items-center gap-2 px-4 py-1.5 text-sm font-semibold text-gold-soft"><CupIcon className="size-4 text-gold" />{t("common.servings", { n: r.servings })}</li>}
+                    {r.kind === "DRINK" && <li className="rounded-pill border border-gold/30 bg-gold/5 px-4 py-1.5 text-sm font-semibold text-gold-soft">{t("common.alcoholFree")}</li>}
                   </ul>
                 )}
               </Reveal>

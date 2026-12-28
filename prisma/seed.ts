@@ -9,6 +9,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
 import * as d from "./seed-data";
 import * as list from "./price-list";
+import { MORE_RECIPES } from "./recipe-list";
 import { productPhotos } from "./product-photos";
 
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
@@ -76,9 +77,8 @@ async function seedProductPhotos() {
   console.log(`✓ product photos: ${added} attached, ${refreshed} refreshed`);
 }
 
-async function seedRecipes() {
-  if ((await db.recipe.count()) > 0) return console.log("· recipes exist, skipped");
-  for (const r of d.recipes) {
+async function addRecipes(recipes: d.RecipeSeed[], before?: Date) {
+  for (const [n, r] of recipes.entries()) {
     const ingredients = [];
     for (const [i, ing] of r.ingredients.entries()) {
       const product = ing.product ? await db.product.findFirst({ where: { slug: ing.product, category: { slug: ing.line } } }) : null;
@@ -86,9 +86,30 @@ async function seedRecipes() {
     }
     const { ingredients: _skip, ...data } = r;
     void _skip;
-    await db.recipe.create({ data: { ...data, ingredients: { create: ingredients } } });
+    await db.recipe.create({ data: { ...data, ...(before && { createdAt: new Date(before.getTime() - (n + 1) * 1000) }), ingredients: { create: ingredients } } });
   }
+}
+
+async function seedRecipes() {
+  if ((await db.recipe.count()) > 0) return console.log("· recipes exist, skipped");
+  await addRecipes(d.recipes);
   console.log(`✓ recipes: ${d.recipes.length}`);
+}
+
+/** The recipes in recipe-list.ts and the alcohol question, once, on production only (previews share its database). Runs after the price list, which adds some of their products. */
+async function loadRecipes() {
+  if (process.env.VERCEL_ENV !== "production" && process.env.COPY_FIXES !== "1") return;
+  const key = "recipes2026-12";
+  if (await db.siteSetting.findUnique({ where: { key } })) return console.log("· new recipes already loaded");
+  const have = new Set((await db.recipe.findMany({ select: { slug: true } })).map((r) => r.slug));
+  const work = MORE_RECIPES.filter((r) => !have.has(r.slug));
+  // The site lists the newest first: dated just before the existing ones, they follow them in the order written.
+  const oldest = await db.recipe.findFirst({ orderBy: { createdAt: "asc" }, select: { createdAt: true } });
+  await addRecipes(work, oldest?.createdAt ?? new Date());
+  const q = d.faq[d.faq.length - 1];
+  if (!(await db.faqItem.findFirst({ where: { questionAr: q.questionAr } }))) await db.faqItem.create({ data: { ...q, sortOrder: await db.faqItem.count() } });
+  await db.siteSetting.create({ data: { key, value: { loaded: true } } });
+  console.log(`✓ new recipes: ${work.length}`);
 }
 
 async function seedContent() {
@@ -202,6 +223,7 @@ async function main() {
   await seedContent();
   await fixCopy();
   await loadPriceList();
+  await loadRecipes();
   await seedOwner();
 }
 

@@ -2,7 +2,8 @@
  * Feras's price list (sent 2026-12-27). EGP per piece, VAT not included, 6 pieces per carton.
  * The site shows it from here on previews (src/lib/price-overlay.ts), because previews share the live database and must not write to it.
  * The first production deployment loads it into the database once (loadPriceList in seed.ts); from then on prices are edited in the admin.
- * Assumed matches, still to be confirmed: Red Berry = raspberry, Dark Chocolate = chocolate topping, Lotus Cream = cinnamon-biscuit topping.
+ * Products missing from the list got their line's price on 2026-12-28; their size and carton are assumed to be their line's too.
+ * Matches confirmed by Feras on 2026-12-28, as was the 1.25 L topping size: Red Berry = raspberry, Dark Chocolate = chocolate topping, Lotus Cream = cinnamon-biscuit topping.
  */
 import type { P } from "./seed-data";
 
@@ -23,13 +24,22 @@ export const PRICES: Record<string, Record<string, number>> = {
     "banana", "blackberry", "blue-cotton-candy", "blue-curacao", "blueberry", "bubble-gum", "butterscotch", "candy",
     "caramel", "cherry", "chocolate", "grape", "hazelnut", "lemon", "mango", "peach",
     "pineapple", "raspberry", "strawberry", "sugar-cane", "toasted-marshmallow", "vanilla",
+    // Not on the list. Feras (2026-12-28): every syrup is 180.
+    "almond", "cafe-coffee", "coconut", "cola", "energy", "green-mint", "mojito", "passion-fruit", "pina-colada", "pistachio",
+    "pomegranate", "sweet-and-sour", "triple-sec", "watermelon", "white-mint",
   ]),
   "pure-sauces": all(190, [
     "banana", "blackberry", "blueberry", "coconut", "green-apple", "guava",
     "kiwi", "lemon", "lychee", "mango", "passion-fruit", "peach",
     "pineapple", "pink-guava", "raspberry", "strawberry", "watermelon",
+    // Not on the list: one price for every puree.
+    "cherry", "mixberry",
   ]),
-  toppings: all(180, ["white-chocolate", "chocolate", "cinnamon-biscuit", "caramel"]),
+  toppings: all(180, [
+    "white-chocolate", "chocolate", "cinnamon-biscuit", "caramel",
+    // Not on the list. Feras (2026-12-28): every sauce is 180.
+    "blueberry", "borio", "pistachio", "strawberry",
+  ]),
   "frappe-mix": { chocolate: 320, coffee: 310, vanilla: 250 },
 };
 

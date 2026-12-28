@@ -91,14 +91,14 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
                 <Link href={`/products/${line}`} className="eyebrow inline-flex items-center gap-4 hover:text-gold-soft"><span className="h-px w-10 bg-gold/70" />{L(p.lineName, locale)}</Link>
                 <h1 className="mt-4 text-[clamp(3rem,6vw,5.5rem)] leading-[1.02]">{name}</h1>
               </Reveal>
-              {(productTastes.length > 0 || p.sugarFree) && (
-                <Reveal delay={0.1}>
+              <Reveal delay={0.1}>
                   <ul className="mt-5 flex flex-wrap gap-2">
+                    {/* Feras, 2026-12-28: every flavour is alcohol-free. */}
+                    <li className="rounded-pill border border-white/15 bg-white/5 px-3.5 py-1 text-xs font-semibold">{t("common.alcoholFree")}</li>
                     {p.sugarFree && <li className="rounded-pill border border-primary/40 bg-primary/10 px-3.5 py-1 text-xs font-semibold text-primary">{t("common.sugarFree")}</li>}
                     {productTastes.map((g) => <li key={g.slug}><Link href={`/products?taste=${g.slug}`} className="inline-block rounded-pill border border-gold/30 bg-gold/5 px-3.5 py-1 text-xs font-semibold text-gold-soft transition hover:border-gold hover:bg-gold/15">{L(g.name, locale)}</Link></li>)}
                   </ul>
-                </Reveal>
-              )}
+              </Reveal>
               <div className="hairline mt-8" />
               <Reveal delay={0.15} className="mt-8">
                 <BuyBox

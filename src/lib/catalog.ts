@@ -6,6 +6,8 @@ import type { Prisma } from "@/generated/prisma/client";
 import { CONTENT_TAG } from "./cache";
 import { newPhotos, replacementFor } from "./new-photos";
 import { listProducts, withListPrice } from "./price-overlay";
+import { faq } from "../../prisma/seed-data";
+import { listRecipes } from "./recipe-overlay";
 import { usesOf } from "./uses";
 
 const L = (ar: string, en: string): Localized => ({ ar, en });
@@ -230,11 +232,13 @@ export const getProduct = cached(
       if (!p) {
         const own = extra.find((x) => x.line === line);
         if (!own) return null;
+        const recipes = listRecipes(await getProducts(), new Set(), { line, slug });
         const pairs = await db.product.findMany({ where: { slug, active: true, category: { active: true, slug: { not: line } } }, include: productInclude });
-        return { ...own, pairsWith: [...pairs.map(mapCard), ...extra.filter((x) => x.line !== line)] };
+        return { ...own, recipes, pairsWith: [...pairs.map(mapCard), ...extra.filter((x) => x.line !== line)] };
       }
       const recipes = new Map<string, RecipeCardDTO>();
       for (const ing of p.ingredients) if (ing.recipe.published) recipes.set(ing.recipe.id, mapRecipeCard(ing.recipe));
+      for (const r of listRecipes(await getProducts(), new Set([...recipes.values()].map((x) => x.slug)), { line, slug })) recipes.set(r.id, r);
       return {
         ...mapCard(p),
         description: L(p.descriptionAr, p.descriptionEn),
@@ -253,13 +257,15 @@ export const getProduct = cached(
 
 export const getRecipes = cached(
   () =>
-    safe("recipes", [] as RecipeCardDTO[], async () =>
-      (await db.recipe.findMany({
+    safe("recipes", [] as RecipeCardDTO[], async () => {
+      const own = (await db.recipe.findMany({
         where: { published: true },
         orderBy: { createdAt: "desc" },
         include: recipeProducts,
-      })).map(mapRecipeCard).sort((a, b) => pictured(b) - pictured(a)),
-    ),
+      })).map(mapRecipeCard);
+      const listed = listRecipes(await getProducts(), new Set(own.map((r) => r.slug)));
+      return [...own, ...listed.map(({ steps: _s, notes: _n, ingredients: _i, ...card }) => card)].sort((a, b) => pictured(b) - pictured(a));
+    }),
   "recipes",
 );
 
@@ -270,7 +276,7 @@ export const getRecipe = cached(
         where: { slug, published: true },
         include: { ingredients: { orderBy: { sortOrder: "asc" }, include: { product: { include: productInclude } } } },
       });
-      if (!r) return null;
+      if (!r) return (await db.recipe.count({ where: { slug } })) ? null : (listRecipes(await getProducts(), new Set()).find((x) => x.slug === slug) ?? null);
       return {
         ...mapRecipeCard(r),
         steps: L(r.stepsAr, r.stepsEn),
@@ -311,11 +317,16 @@ async function loadHome() {
 const emptyHome: HomeData = { sections: [], slides: [], valueCards: [], bundleTiers: [], videos: [], socialImages: [], reviews: [] };
 export const getHomeData = cached(() => safe("home", emptyHome, loadHome), "home");
 
+/** The alcohol question, until the first production deployment adds it to the database (loadRecipes in seed.ts). */
+const newFaq = (have: { q: Localized }[]) =>
+  process.env.VERCEL_ENV === "production" ? [] : faq.slice(-1).filter((f) => !have.some((x) => x.q.ar === f.questionAr)).map((f) => ({ id: "new-faq", q: L(f.questionAr, f.questionEn), a: L(f.answerAr, f.answerEn) }));
+
 export const getFaq = cached(
   () =>
-    safe("faq", [] as { id: string; q: Localized; a: Localized }[], async () =>
-      (await db.faqItem.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } })).map((f) => ({ id: f.id, q: L(f.questionAr, f.questionEn), a: L(f.answerAr, f.answerEn) })),
-    ),
+    safe("faq", [] as { id: string; q: Localized; a: Localized }[], async () => {
+      const items = (await db.faqItem.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } })).map((f) => ({ id: f.id, q: L(f.questionAr, f.questionEn), a: L(f.answerAr, f.answerEn) }));
+      return [...items, ...newFaq(items)];
+    }),
   "faq",
 );
 
