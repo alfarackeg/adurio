@@ -72,6 +72,8 @@ export type CategoryDTO = {
 export type TasteDTO = { slug: string; name: Localized };
 export type RecipeCardDTO = {
   id: string; slug: string; kind: "DRINK" | "DESSERT"; title: Localized; summary: Localized; image: string | null; prepMinutes: number | null; servings: number | null; updatedAt: string;
+  /** Kind of drink, read from the title, and the taste of its main product: what the recipe filters go by. */
+  uses: string[]; tastes: string[];
   /** Adurio products used in the recipe (first ones first) — their photos dress the card when the recipe has no photo. */
   products: { name: Localized; color: string; image: ImageDTO | null }[];
 };
@@ -100,6 +102,7 @@ const mapImage = (i: ProductRow["images"][number]): ImageDTO => ({
 const photoSelect = {
   id: true, slug: true, nameAr: true, nameEn: true, brandColor: true, active: true,
   category: { select: { slug: true, active: true } },
+  tasteGroups: { select: { slug: true } },
   images: { orderBy: [{ isMain: "desc" }, { sortOrder: "asc" }] },
 } satisfies Prisma.ProductSelect;
 type PhotoRow = Prisma.ProductGetPayload<{ select: typeof photoSelect }>;
@@ -142,6 +145,7 @@ type RecipeRow = Prisma.RecipeGetPayload<object> & { ingredients: { product: Pho
 
 const mapRecipeCard = (r: RecipeRow): RecipeCardDTO => ({
   id: r.id, slug: r.slug, kind: r.kind, title: L(r.titleAr, r.titleEn), summary: L(r.summaryAr, r.summaryEn), image: r.image, prepMinutes: r.prepMinutes, servings: r.servings, updatedAt: r.updatedAt.toISOString(),
+  uses: usesOf(r.titleEn, r.titleAr), tastes: r.ingredients.find((i) => i.product)?.product?.tasteGroups.map((g) => g.slug) ?? [],
   products: r.ingredients.flatMap(({ product: p }) => (p && p.active && p.category.active ? [{ name: L(p.nameAr, p.nameEn), color: p.brandColor, image: mainImage(p) }] : [])),
 });
 

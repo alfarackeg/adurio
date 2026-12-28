@@ -16,8 +16,6 @@ export function ProductVisual({
         fill
         sizes={sizes}
         priority={priority}
-        placeholder={image.blur ? "blur" : "empty"}
-        blurDataURL={image.blur ?? undefined}
         className={clsx("object-contain", className)}
         unoptimized={image.url.endsWith(".svg")}
       />

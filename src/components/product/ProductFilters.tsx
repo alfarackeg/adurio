@@ -109,7 +109,7 @@ export function ProductFilters({ items, cards, lines, uses, tastes }: { items: F
   );
 }
 
-function ChipRow({ label, all, options, value, onPick }: { label: string; all: string; options: Option[]; value?: string; onPick: (slug?: string) => void }) {
+export function ChipRow({ label, all, options, value, onPick }: { label: string; all: string; options: Option[]; value?: string; onPick: (slug?: string) => void }) {
   const row = useRef<HTMLDivElement>(null);
   // Brings the chosen chip fully into the row, moving only the row.
   useEffect(() => {

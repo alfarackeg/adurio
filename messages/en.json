@@ -226,7 +226,6 @@
   "recipes": {
     "title": "Recipes",
     "subtitle": "Easy drink and dessert ideas with Adurio products.",
-    "all": "All",
     "drinks": "Drinks",
     "desserts": "Desserts",
     "ingredients": "Ingredients",
@@ -243,7 +242,9 @@
     "sendWhatsApp": "Send on WhatsApp",
     "print": "Print recipe",
     "cost": "Cost of the Adurio products:",
-    "costNote": "optional items and VAT not included"
+    "costNote": "optional items and VAT not included",
+    "results": "{count, plural, =0 {No recipes} one {# recipe} other {# recipes}}",
+    "noMatch": "No recipe matches these choices yet."
   },
   "wholesale": {
     "title": "Cafés & wholesale",
