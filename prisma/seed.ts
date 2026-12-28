@@ -13,6 +13,7 @@ import { PrismaClient } from "../src/generated/prisma/client";
 import * as d from "./seed-data";
 import * as list from "./price-list";
 import { MORE_RECIPES } from "./recipe-list";
+import { syrupDose } from "./syrup-dose";
 import { productPhotos } from "./product-photos";
 import { newPhotos } from "../src/lib/new-photos";
 import { defaultSettings } from "../src/config/site";
@@ -325,6 +326,44 @@ async function seedBlog() {
   console.log(`✓ blog articles, version ${BLOG_VERSION}`);
 }
 
+/** There is no "Borio": the product is called Cookies (Feras, 2026-12-29). Renames it once, texts and page addresses, and gives its two milkshakes our cookies syrup. */
+async function fixCookies() {
+  const key = "cookies2026-12";
+  if (!live || (await db.siteSetting.findUnique({ where: { key } }))) return;
+  const fix = (s: string) => s.replaceAll("بوريو", "كوكيز").replaceAll("pistachio, Borio", "pistachio, cookies").replaceAll("Borio", "Cookies").replaceAll("borio", "cookies");
+  const changed = <T extends object>(row: T) => Object.fromEntries(Object.entries(row).filter(([, v]) => typeof v === "string" && fix(v) !== v).map(([k, v]) => [k, fix(v as string)]));
+  const work = [];
+  for (const r of await db.category.findMany()) if (Object.keys(changed(r)).length) work.push(db.category.update({ where: { id: r.id }, data: changed(r) }));
+  for (const r of await db.product.findMany()) if (Object.keys(changed(r)).length) work.push(db.product.update({ where: { id: r.id }, data: changed(r) }));
+  for (const r of await db.page.findMany()) if (Object.keys(changed(r)).length) work.push(db.page.update({ where: { slug: r.slug }, data: changed(r) }));
+  for (const r of await db.faqItem.findMany()) if (Object.keys(changed(r)).length) work.push(db.faqItem.update({ where: { id: r.id }, data: changed(r) }));
+  const rows = await ingredientLinker();
+  for (const r of await db.recipe.findMany({ where: { slug: { contains: "borio" } } })) {
+    const now = MORE_RECIPES.find((x) => x.slug === fix(r.slug));
+    if (!now) continue;
+    const { ingredients, ...data } = now;
+    work.push(db.recipe.update({ where: { id: r.id }, data: { ...data, ingredients: { deleteMany: {}, create: rows(ingredients) } } }));
+  }
+  await db.$transaction([...work, db.siteSetting.create({ data: { key, value: { loaded: true } } })]);
+  console.log(`✓ Borio renamed to Cookies in ${work.length} rows`);
+}
+
+/** Brings the syrup in every saved recipe down to Feras's amounts (syrup-dose.ts), once; from then on the amounts are edited in the admin. */
+async function fixSyrupDoses() {
+  const key = "syrupDose2026-12";
+  if (!live || (await db.siteSetting.findUnique({ where: { key } }))) return;
+  const work = [];
+  for (const r of await db.recipe.findMany({ include: { ingredients: { include: { product: { select: { category: { select: { slug: true } } } } } } } })) {
+    const syrups = r.ingredients.filter((i) => i.product?.category.slug === "syrups");
+    for (const i of syrups) {
+      const textAr = syrupDose(i.textAr, syrups.length, r.servings ?? 1), textEn = syrupDose(i.textEn, syrups.length, r.servings ?? 1);
+      if (textAr !== i.textAr || textEn !== i.textEn) work.push(db.recipeIngredient.update({ where: { id: i.id }, data: { textAr, textEn } }));
+    }
+  }
+  await db.$transaction([...work, db.siteSetting.create({ data: { key, value: { loaded: true } } })]);
+  console.log(`✓ syrup amounts lowered in ${work.length} ingredient lines`);
+}
+
 async function main() {
   await seedCatalogue();
   await fillContactBlanks();
@@ -336,6 +375,8 @@ async function main() {
   await loadRecipes();
   await fixYear();
   await fillSocial();
+  await fixCookies();
+  await fixSyrupDoses();
   await seedBlog();
   await seedOwner();
 }

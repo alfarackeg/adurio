@@ -2,7 +2,7 @@ import Image from "next/image";
 
 /** Cut-out ingredient photos in public/ingredients/fresh (juicy, melting, mid-splash) that float around the bottles. */
 export type FruitKind =
-  | "banana-split" | "blackberry-splash" | "borio" | "borio-broken" | "cinnamon-burst" | "cola-splash" | "cookie-melt"
+  | "banana-split" | "blackberry-splash" | "cookies" | "cookies-broken" | "cinnamon-burst" | "cola-splash" | "cookie-melt"
   | "cotton-cloud" | "cotton-tuft-1" | "cotton-tuft-2" | "energy-ice" | "energy-orb" | "energy-sparks" | "energy-splash" | "gum-bubble" | "gum-cube-1" | "gum-cube-2" | "orange-half"
   | "orange-twist" | "popcorn-burst" | "popcorn-1" | "popcorn-2" | "popcorn-3"
   | "banana-peeled" | "banana-half" | "banana-slice-1" | "banana-slice-2" | "toffee-drip"
@@ -27,7 +27,7 @@ const FLAVOURS: [string, FruitKind[]][] = [
   ["butterscotch", ["toffee-drip", "caramel-ribbon", "toffee-drip"]],
   ["blackberr", ["blackberry-splash"]],
   ["banana", ["banana-split", "banana-half", "banana-slice-1", "banana-slice-2", "banana-peeled", "banana-split"]],
-  ["borio", ["borio", "borio-broken"]],
+  ["cookies", ["cookies", "cookies-broken"]],
   ["mixberr", ["strawberry", "blueberries", "raspberry"]],
   ["strawberr", ["strawberry", "strawberry-half"]],
   ["raspberr", ["raspberry"]],

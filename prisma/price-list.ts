@@ -40,7 +40,7 @@ export const PRICES: Record<string, Record<string, number>> = {
   toppings: all(180, [
     "white-chocolate", "chocolate", "cinnamon-biscuit", "caramel",
     // Not on the list. Feras (2026-12-28): every sauce is 180.
-    "blueberry", "borio", "pistachio", "strawberry",
+    "blueberry", "cookies", "pistachio", "strawberry",
   ]),
   "frappe-mix": { chocolate: 320, coffee: 310, vanilla: 250 },
 };

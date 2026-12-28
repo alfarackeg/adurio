@@ -1,6 +1,6 @@
 /**
  * More recipes, asked for by Feras on 2026-12-28, who also asked that none be invented: every recipe below follows a published one, named in `from`,
- * and keeps its measures (ounces read as 30 ml), except the syrup, which is brought down to a café dose at the end of this file (lighter()). The wording is ours. Their syrups are not ours, so a drink may still need a small adjustment
+ * and keeps its measures (ounces read as 30 ml), except the syrup, which follows Feras's own amounts (ourDose() at the end of this file). The wording is ours. Their syrups are not ours, so a drink may still need a small adjustment
  * after tasting, and the site must never call the amounts tested by us. Where a source uses a syrup and we sell that flavor as a sauce, or the other
  * way round, the amount is the same. Where our recipe departs from its source, a comment says how.
  * Previews show them from here (src/lib/recipe-overlay.ts); the first production deployment loads them into the database once (loadRecipes in seed.ts),
@@ -8,6 +8,7 @@
  */
 import { NEW_PRODUCTS } from "./price-list";
 import { products, type RecipeSeed } from "./seed-data";
+import { syrupDose } from "./syrup-dose";
 
 type Ing = RecipeSeed["ingredients"][number];
 type Text = [ar: string, en: string];
@@ -609,42 +610,15 @@ const AS_PUBLISHED: RecipeSeed[] = [
   icedCoffee("winter-in-dubai", "white-chocolate-pistachio-iced-latte", ["آيس لاتيه شوكولاتة بيضاء وفستق", "White chocolate pistachio iced latte"], ["شوكولاتة بيضاء وصوص فستق على لبن ساقع.", "White chocolate and pistachio sauce over cold milk."], [topping("white-chocolate", 15), topping("pistachio", 15)], [shots(2), milk(120)]),
   hotMilk("white-chocolate-pistachio-steamer", "white-chocolate-pistachio-steamer", ["لبن سخن شوكولاتة بيضاء وفستق", "White chocolate pistachio steamer"], ["لبن دافي بالشوكولاتة البيضاء والفستق.", "Warm milk with white chocolate and pistachio."], [topping("white-chocolate", 22.5), topping("pistachio", 22.5)], [steamed(180)]),
   icedCoffee("https://www.torani.com/dubai-chocolate-latte.html", "pistachio-chocolate-iced-latte", ["آيس لاتيه شوكولاتة وفستق", "Chocolate pistachio iced latte"], ["شوكولاتة وصوص فستق مع إسبريسو.", "Chocolate and pistachio sauce with espresso."], [topping("chocolate", 15), topping("pistachio", 30)], [shots(2), milk(180)]),
-  // These sources use whole or crushed chocolate sandwich cookies; here our Borio topping gives the cookie taste.
-  milkshake("coconut-oreo-milkshake", "coconut-borio-milkshake", ["ميلك شيك جوز هند وبوريو", "Coconut Borio milkshake"], ["جوز هند وبوريو وآيس كريم.", "Coconut, Borio and ice cream."], [syrup("coconut", 15), drizzle("borio")], [milk(240), scoops(4)]),
-  milkshake("smoreo-milkshake", "marshmallow-borio-milkshake", ["ميلك شيك مارشميلو وبوريو", "Marshmallow Borio milkshake"], ["مارشميلو محمص وبوريو وآيس كريم شوكولاتة.", "Toasted marshmallow, Borio and chocolate ice cream."], [syrup("toasted-marshmallow", 60), drizzle("borio")], [milk(120), x("3 بولات آيس كريم شوكولاتة", "3 scoops chocolate ice cream")]),
+  // These sources use whole or crushed chocolate sandwich cookies; here our chocolate cookies syrup gives the cookie taste.
+  milkshake("coconut-oreo-milkshake", "coconut-cookies-milkshake", ["ميلك شيك جوز هند وكوكيز", "Coconut cookies milkshake"], ["جوز هند وكوكيز وآيس كريم.", "Coconut, cookies and ice cream."], [syrup("coconut", 15), syrup("chocolate-cookies", 15)], [milk(240), scoops(4)]),
+  milkshake("smoreo-milkshake", "marshmallow-cookies-milkshake", ["ميلك شيك مارشميلو وكوكيز", "Marshmallow cookies milkshake"], ["مارشميلو محمص وكوكيز وآيس كريم شوكولاتة.", "Toasted marshmallow, cookies and chocolate ice cream."], [syrup("toasted-marshmallow", 60), syrup("chocolate-cookies", 15)], [milk(120), x("3 بولات آيس كريم شوكولاتة", "3 scoops chocolate ice cream")]),
 ];
 
-/**
- * Most sources are American, for large and very sweet cups. Feras found the syrup too much (2026-12-28), so a drink with more syrup than these
- * published doses gets it reduced, every syrup in the same proportion; nothing is ever raised:
- * - coffee: 15 ml in a 12 oz (about 350 ml) cup, https://business.ringtons.co.uk/insights/resources/how-to-use-syrups/; 20 ml in the larger ones
- * - other drinks: 1 part syrup to 8 parts drink, https://monin1912.com/products/monin-lavender-syrup, which gives the 20 ml in a 360 ml glass
- *   of Monin's own recipes; at least 20 and at most 30 ml
- * - with fresh lemon juice up to 30 ml, because the syrup is what balances the sour
- */
-const DOSES = [5, 7.5, 10, 15, 20, 25, 30];
-const measured = (en: string) => Number(/^(\d+(?:\.\d+)?) ml /.exec(en)?.[1] ?? 0) || (/espresso shot/.test(en) ? 30 * parseInt(en) : 0);
-
-function lighter(r: RecipeSeed): RecipeSeed {
-  if (r.kind !== "DRINK") return r;
-  const isSyrup = (i: Ing) => i.line === "syrups" && measured(i.en) > 0;
-  const sum = (list: Ing[]) => list.reduce((n, i) => n + measured(i.en), 0) / r.servings;
-  const now = sum(r.ingredients.filter(isSyrup));
-  const rest = sum(r.ingredients.filter((i) => !i.line));
-  const has = (re: RegExp) => r.ingredients.some((i) => !i.line && re.test(i.en));
-  const most = has(/espresso|coffee|cold brew\b|steamed milk/) ? (rest > 240 ? 20 : 15)
-    : sum(r.ingredients.filter((i) => /lemon juice|lime juice/.test(i.en))) >= 15 ? 30
-    : Math.min(30, Math.max(20, rest / 8));
-  if (now <= most) return r;
-  const dose = (n: number) => DOSES.reduce((a, b) => (Math.abs(b - (n * most) / now) < Math.abs(a - (n * most) / now) ? b : a));
-  return {
-    ...r,
-    ingredients: r.ingredients.map((i) => {
-      if (!isSyrup(i)) return i;
-      const to = `${dose(measured(i.en))} `;
-      return { ...i, ar: i.ar.replace(/^[\d.]+ /, to), en: i.en.replace(/^[\d.]+ /, to) };
-    }),
-  };
+/** The sources are for large and very sweet cups, with syrups that are not ours: the syrup follows Feras's own amounts (syrup-dose.ts). */
+function ourDose(r: RecipeSeed): RecipeSeed {
+  const syrups = r.ingredients.filter((i) => i.line === "syrups").length;
+  return { ...r, ingredients: r.ingredients.map((i) => (i.line === "syrups" ? { ...i, ar: syrupDose(i.ar, syrups, r.servings), en: syrupDose(i.en, syrups, r.servings) } : i)) };
 }
 
-export const MORE_RECIPES: RecipeSeed[] = AS_PUBLISHED.map(lighter);
+export const MORE_RECIPES: RecipeSeed[] = AS_PUBLISHED.map(ourDose);
