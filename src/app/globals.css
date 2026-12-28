@@ -61,7 +61,7 @@ html[data-theme="light"] {
   color-scheme: light;
   --brand-background: #F8F1E5; --brand-surface: #FFFBF4; --brand-muted: #F0E5D3; --brand-ink: #2B1B11; --brand-ink-muted: #6B5644; --brand-line: #DFCDB2;
   --brand-primary-soft: #FBDFD4; --brand-secondary-soft: #F3E5CB; --brand-accent-soft: #F3E5CB;
-  --brand-gold: #8F6224; --brand-gold-soft: #714A16; --brand-secondary: #A06E2B;
+  --brand-gold: #7F5418; --brand-gold-soft: #714A16; --brand-secondary: #A06E2B; --brand-danger: #B3261E;
   --brand-shadow-card: 0 1px 0 rgb(255 255 255 / .7) inset, 0 24px 48px -28px rgb(120 82 40 / .45); --brand-shadow-pop: 0 30px 60px -24px rgb(120 82 40 / .5); --brand-shadow-header: 0 10px 30px -16px rgb(120 82 40 / .45);
   --color-white: #3A2414; --color-black: #FFFFFF;
   --c-deep: #F0E3CC; --c-tile: #FBF4E8; --c-card: #FDF7EC; --c-card-top: #FFFCF6; --c-mix: #FBF1E0; --c-pop: #FFFAF1;

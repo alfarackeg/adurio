@@ -73,7 +73,7 @@ export function BuyBox({ product, variants, currency, waNumber, waTemplate, telH
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        {wa && <a href={wa} target="_blank" rel="noopener" className="lux-btn w-full justify-center px-4 whitespace-nowrap !bg-[linear-gradient(135deg,#2BD46C,#1FAF55_50%,#168A43)] !shadow-[0_18px_40px_-14px_rgb(31_175_85/.7)]"><WhatsAppIcon className="size-5" />{t("product.orderWhatsApp")}</a>}
+        {wa && <a href={wa} target="_blank" rel="noopener" className="lux-btn w-full justify-center px-4 whitespace-nowrap !bg-[linear-gradient(135deg,#1FA855,#178F45_50%,#0F6F34)] !shadow-[0_18px_40px_-14px_rgb(31_175_85/.7)]"><WhatsAppIcon className="size-5" />{t("product.orderWhatsApp")}</a>}
         {telHref && <a href={telHref} className="lux-btn-ghost w-full justify-center"><PhoneIcon className="size-5" />{t("product.callToOrder")}</a>}
       </div>
       {amazonUrl && (

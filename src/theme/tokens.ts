@@ -69,6 +69,7 @@ export const luxeColors: ColorTokens = {
   inkMuted: "#B5A391",
   line: "#3A2B1F",
   onPrimary: "#FFFFFF",
+  danger: "#FF8A78",
 };
 
 export const radius = {

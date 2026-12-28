@@ -440,7 +440,7 @@ function MobileDrawer({
             {(whatsappHref || telHref) && (
               <div className="grid gap-2 border-t border-gold/15 p-4">
                 {whatsappHref && (
-                  <a href={whatsappHref} target="_blank" rel="noopener" className="lux-btn w-full justify-center !bg-[linear-gradient(135deg,#2BD46C,#1FAF55_50%,#168A43)] !shadow-[0_18px_40px_-14px_rgb(31_175_85/.7)]">
+                  <a href={whatsappHref} target="_blank" rel="noopener" className="lux-btn w-full justify-center !bg-[linear-gradient(135deg,#1FA855,#178F45_50%,#0F6F34)] !shadow-[0_18px_40px_-14px_rgb(31_175_85/.7)]">
                     <WhatsAppIcon className="size-5" /> {t("common.orderWhatsApp")}
                   </a>
                 )}
