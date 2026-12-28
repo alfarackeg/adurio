@@ -45,7 +45,7 @@ export function QuickOrder({ currency, groups }: { currency: Text; groups: { slu
       </div>
       <div className="h-24" aria-hidden />
       {pieces > 0 && (
-        <div data-own-bar className="fixed inset-x-0 bottom-0 z-30 border-t border-gold/25 bg-[#0D0907]/[0.97] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div data-own-bar className="fixed inset-x-0 bottom-0 z-30 border-t border-gold/25 bg-background/[0.97] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <div className="container-page flex items-center justify-between gap-4 !px-1 md:justify-center md:gap-8">
             <div role="status" className="min-w-0 leading-snug">
               <p className="font-bold">{t("quick.chosen", { items: order.length, pieces })}</p>
@@ -73,7 +73,7 @@ function Row({ p, v, say, money, order }: { p: Item; v?: Item["variants"][number
   return (
     <li className="flex items-center gap-3 border-b border-white/[0.07] py-2.5">
       <Link href={`/products/${p.line}/${p.slug}`} className="group flex min-w-0 flex-1 items-center gap-3">
-        <span className="relative h-14 w-11 shrink-0 overflow-hidden rounded-xl" style={{ background: `radial-gradient(circle at 50% 80%, color-mix(in oklab, ${p.color} 55%, transparent), #0F0A07 80%)` }}>
+        <span className="relative h-14 w-11 shrink-0 overflow-hidden rounded-xl" style={{ background: `radial-gradient(circle at 50% 80%, color-mix(in oklab, ${p.color} 55%, transparent), var(--c-tile) 80%)` }}>
           {p.image && <Image src={p.image} alt="" fill sizes="44px" className="object-contain p-1" />}
         </span>
         <span className="min-w-0 leading-snug font-bold transition-colors group-hover:text-gold-soft">{say(p.name)}<span className="block text-sm font-normal text-ink-muted">{[size && say(size), v?.price != null ? money(v.price) : t("askForPrice")].filter(Boolean).join(" · ")}</span></span>

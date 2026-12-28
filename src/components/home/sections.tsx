@@ -122,7 +122,7 @@ export async function KitSection({ tiers, text, categories }: { tiers: HomeData[
               {categories.flatMap((c) => c.showcase.find((p) => p.image?.width && p.image.height) ?? []).map(({ image }) => {
                 const ratio = image!.width! / image!.height!;
                 return (
-                  <span key={image!.id} className="relative mb-3 drop-shadow-[0_18px_18px_rgba(0,0,0,0.5)]" style={{ height: ratio > 0.35 ? "62%" : "92%", aspectRatio: String(ratio) }}>
+                  <span key={image!.id} className="relative mb-3 drop-shadow-[0_18px_18px_rgb(var(--shade)/0.5)]" style={{ height: ratio > 0.35 ? "62%" : "92%", aspectRatio: String(ratio) }}>
                     <Image src={image!.url} alt="" fill sizes="(min-width: 768px) 10vw, 22vw" className="object-contain" />
                   </span>
                 );
@@ -134,7 +134,7 @@ export async function KitSection({ tiers, text, categories }: { tiers: HomeData[
               {tiers.map((tier) => (
                 <li key={tier.id} className="flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
                   <span className="font-bold">{L(tier.label, locale) || t("kitTier", { min: tier.minItems })}</span>
-                  {tier.percentOff > 0 && <span className="rounded-pill bg-secondary px-3 py-1 text-sm font-black text-white">{t("kitOff", { pct: tier.percentOff })}</span>}
+                  {tier.percentOff > 0 && <span className="rounded-pill bg-secondary px-3 py-1 text-sm font-black text-on-primary">{t("kitOff", { pct: tier.percentOff })}</span>}
                 </li>
               ))}
             </ul>
@@ -165,7 +165,7 @@ export async function WhySection({ cards, text }: { cards: HomeData["valueCards"
           const Icon = ICONS[c.icon] ?? DropIcon;
           return (
             <Reveal key={c.id} delay={i * 0.1} className="h-full">
-              <div className="group relative h-full overflow-hidden bg-[#110B08] p-8 transition-colors duration-500 hover:bg-[#1A110B]">
+              <div className="group relative h-full overflow-hidden bg-(--c-card) p-8 transition-colors duration-500 hover:bg-(--c-card-top)">
                 <span aria-hidden className="absolute -end-10 -top-10 size-40 rounded-full bg-primary/0 blur-3xl transition-colors duration-700 group-hover:bg-primary/25" />
                 <span className="font-display text-5xl text-gold/30 transition-colors duration-500 group-hover:text-gold/70">{String(i + 1).padStart(2, "0")}</span>
                 <span className="mt-6 grid size-12 place-items-center rounded-full border border-gold/30 text-gold transition-transform duration-500 group-hover:scale-110 group-hover:rotate-12"><Icon className="size-5" /></span>
@@ -208,7 +208,7 @@ export async function VideoSection({ videos, text }: { videos: HomeData["videos"
                 ) : (
                   <a href={v.url} target="_blank" rel="noopener" className="group absolute inset-0 grid place-items-center">
                     {v.poster && <Image src={v.poster} alt="" fill sizes="(min-width: 1024px) 33vw, 100vw" className="object-cover opacity-80" />}
-                    <span className="relative grid size-16 place-items-center rounded-pill bg-white/90 text-ink transition-transform group-hover:scale-110"><PlayIcon className="size-7" /></span>
+                    <span className="relative grid size-16 place-items-center rounded-pill bg-[#fff]/90 text-[#1A120B] transition-transform group-hover:scale-110"><PlayIcon className="size-7" /></span>
                     <span className="sr-only">{t("watch")}</span>
                   </a>
                 )}
@@ -306,7 +306,7 @@ export async function SocialSection({ images, text, instagram }: { images: HomeD
           const inner = (
             <>
               <Image src={img.url} alt={img.alt} fill sizes="(min-width: 640px) 17vw, 33vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
-              <span className="absolute inset-0 grid place-items-center bg-black/0 text-white opacity-0 transition group-hover:bg-black/30 group-hover:opacity-100"><InstagramIcon className="size-7" /></span>
+              <span className="absolute inset-0 grid place-items-center bg-black/0 text-on-primary opacity-0 transition group-hover:bg-black/30 group-hover:opacity-100"><InstagramIcon className="size-7" /></span>
             </>
           );
           const href = img.link || instagram;

@@ -108,7 +108,7 @@ export function OrderClient({ currency, note, telHref }: Props) {
             const key = { productId: i.productId, variantId: i.variantId };
             return (
               <li key={`${i.productId}-${i.variantId ?? ""}`} className="flex items-center gap-3 p-3 max-sm:flex-wrap sm:gap-4 sm:p-4">
-                <Link href={`/products/${i.line}/${i.slug}`} className="relative size-18 shrink-0 overflow-hidden rounded-2xl bg-[radial-gradient(circle_at_50%_70%,rgb(235_84_53/.35),#120C08_75%)]">
+                <Link href={`/products/${i.line}/${i.slug}`} className="relative size-18 shrink-0 overflow-hidden rounded-2xl bg-[radial-gradient(circle_at_50%_70%,rgb(235_84_53/.35),var(--c-mix)_75%)]">
                   {i.image ? <Image src={i.image} alt="" fill sizes="64px" className="object-contain p-1" /> : <ListIcon className="absolute inset-0 m-auto size-6 text-ink-muted" />}
                 </Link>
                 <div className="min-w-0 flex-1 max-sm:basis-[60%]">
@@ -192,7 +192,7 @@ export function OrderClient({ currency, note, telHref }: Props) {
         </FormField>
         <Honeypot />
         {formError && <p className="rounded-md bg-danger/10 p-3 text-sm font-semibold text-danger" role="alert">{formError}</p>}
-        <button type="submit" disabled={pending} className="lux-btn w-full justify-center !bg-[linear-gradient(135deg,#2BD46C,#1FAF55_50%,#168A43)] !shadow-[0_18px_40px_-14px_rgb(31_175_85/.7)] disabled:opacity-60">
+        <button type="submit" disabled={pending} className="lux-btn w-full justify-center !bg-[linear-gradient(135deg,#1FA855,#178F45_50%,#0F6F34)] !shadow-[0_18px_40px_-14px_rgb(31_175_85/.7)] disabled:opacity-60">
           <WhatsAppIcon className="size-5" />{pending ? t("common.sending") : t("order.submit")}
         </button>
         {telHref && <a href={telHref} className="lux-btn-ghost w-full justify-center">{t("common.callToOrder")}</a>}

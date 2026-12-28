@@ -30,13 +30,13 @@ export function SearchResults({ q, onPick }: { q: string; onPick: () => void }) 
   const found = search(index.products, query);
   const recipes = search(index.recipes.map((r) => ({ ...r, name: r.title, line: "", lineName: { ar: "", en: "" } })), query).slice(0, 3);
   return (
-    <div className="glass mx-auto mt-3 max-h-[min(60dvh,30rem)] max-w-2xl overflow-y-auto overscroll-contain rounded-[1.6rem] !bg-[#150E09] p-2 shadow-[0_30px_80px_-20px_rgb(0_0_0/.9)]">
+    <div className="glass mx-auto mt-3 max-h-[min(60dvh,30rem)] max-w-2xl overflow-y-auto overscroll-contain rounded-[1.6rem] !bg-(--c-pop) p-2 shadow-[0_30px_80px_-20px_rgb(var(--shade)/.9)]">
       <p role="status" className="eyebrow px-3 pt-2 pb-1">{t("products.results", { count: found.length })}</p>
       <ul>
         {found.slice(0, 6).map((p) => (
           <li key={`${p.line}/${p.slug}`}>
             <Link href={`/products/${p.line}/${p.slug}`} onClick={onPick} className="flex items-center gap-4 rounded-2xl p-2 transition-colors hover:bg-white/[0.05]">
-              <span className="relative h-14 w-12 shrink-0 overflow-hidden rounded-xl" style={{ background: `radial-gradient(circle at 50% 80%, color-mix(in oklab, ${p.color} 55%, transparent), #0F0A07 80%)` }}>
+              <span className="relative h-14 w-12 shrink-0 overflow-hidden rounded-xl" style={{ background: `radial-gradient(circle at 50% 80%, color-mix(in oklab, ${p.color} 55%, transparent), var(--c-tile) 80%)` }}>
                 {p.image && <Image src={p.image} alt="" fill sizes="48px" className="object-contain p-1" />}
               </span>
               <span className="min-w-0">

@@ -25,7 +25,7 @@ export function ProductGallery({ images, line, color, name, locale }: { images: 
     <div>
       <div
         className="relative aspect-square overflow-hidden rounded-[2rem] [perspective:1200px]"
-        style={{ background: `radial-gradient(60% 55% at 50% 62%, color-mix(in oklab, ${color} 60%, transparent), transparent 72%), radial-gradient(circle at 50% 120%, color-mix(in oklab, ${color} 35%, #0D0907), #0D0907 70%)`, boxShadow: "0 0 0 1px rgb(212 163 90 / .16) inset" }}
+        style={{ background: `radial-gradient(60% 55% at 50% 62%, color-mix(in oklab, ${color} 60%, transparent), transparent 72%), radial-gradient(circle at 50% 120%, color-mix(in oklab, ${color} 35%, var(--color-background)), var(--color-background) 70%)`, boxShadow: "0 0 0 1px rgb(212 163 90 / .16) inset" }}
         onPointerMove={(e) => {
           if (reduce) return;
           const r = e.currentTarget.getBoundingClientRect();
@@ -40,7 +40,7 @@ export function ProductGallery({ images, line, color, name, locale }: { images: 
               <span className="absolute top-1/2 -left-1 size-2 rounded-full bg-gold shadow-[0_0_18px_4px_rgb(212_163_90/.6)]" />
             </div>
             <div aria-hidden className="absolute top-1/2 left-1/2 aspect-square w-[60%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/5" />
-            <span aria-hidden className="absolute inset-x-[22%] bottom-[9%] h-8 rounded-[100%] bg-[radial-gradient(closest-side,rgb(0_0_0/.75),transparent)]" />
+            <span aria-hidden className="absolute inset-x-[22%] bottom-[9%] h-8 rounded-[100%] bg-[radial-gradient(closest-side,rgb(var(--shade)/.75),transparent)]" />
           </>
         )}
 
@@ -71,7 +71,7 @@ export function ProductGallery({ images, line, color, name, locale }: { images: 
             <li key={im.id}>
               <button type="button" onClick={() => setI(k)} aria-label={`${name} ${k + 1}`} aria-current={k === i}
                 className={clsx("relative size-20 overflow-hidden rounded-2xl border transition", k === i ? "border-gold shadow-[0_0_24px_-6px_rgb(212_163_90/.7)]" : "border-white/10 opacity-70 hover:opacity-100")}
-                style={{ background: `radial-gradient(circle at 50% 70%, color-mix(in oklab, ${color} 45%, transparent), #120C08 75%)` }}>
+                style={{ background: `radial-gradient(circle at 50% 70%, color-mix(in oklab, ${color} 45%, transparent), var(--c-mix) 75%)` }}>
                 <Image src={im.url} alt="" fill sizes="80px" className={im.kind === "LIFESTYLE" ? "object-cover" : "object-contain p-1.5"} />
               </button>
             </li>

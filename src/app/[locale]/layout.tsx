@@ -5,6 +5,7 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing, localeDir } from "@/i18n/routing";
 import { alexandria, pageFonts } from "@/theme/fonts";
+import { LOOK_BAR, lookScript } from "@/theme/look";
 import { tokensToCss } from "@/theme/tokens";
 import { getSiteSettings } from "@/lib/settings";
 import { loc, siteUrl } from "@/config/site";
@@ -58,7 +59,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
 }
 
 export const viewport: Viewport = {
-  themeColor: "#0D0907",
+  themeColor: LOOK_BAR.dark,
   colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
@@ -86,6 +87,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
       <body className="flex min-h-dvh flex-col">
         {/* Kept out of <head>: with a <head> here React lost its place while hydrating on slow loads and rebuilt the whole page. */}
         <style id="brand-tokens" dangerouslySetInnerHTML={{ __html: tokensToCss(settings.brand.colors, "luxe") }} />
+        <script id="look-run" dangerouslySetInnerHTML={{ __html: lookScript }} />
         <Intro logo={<Logo logo={settings.brand.logo} locale={locale} tone="dark" alt="" priority />} since={loc(settings.brand.since, locale)} />
         <NextIntlClientProvider>
           <NavDataProvider value={nav}>

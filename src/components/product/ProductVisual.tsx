@@ -39,9 +39,9 @@ function Placeholder({ line, color, label, className }: { line: string; color: s
     <svg viewBox="0 0 200 200" className={clsx("coming-soon absolute inset-0 m-auto h-full w-full", className)} role="img" aria-label={label}>
       <defs>
         <linearGradient id={id} x1="0" x2="1">
-          <stop offset="0" stopColor={`color-mix(in oklab, ${color} 45%, #120C08)`} />
-          <stop offset=".45" stopColor={`color-mix(in oklab, ${color} 75%, #120C08)`} />
-          <stop offset="1" stopColor={`color-mix(in oklab, ${color} 25%, #080504)`} />
+          <stop offset="0" stopColor={`color-mix(in oklab, ${color} 45%, var(--c-mix))`} />
+          <stop offset=".45" stopColor={`color-mix(in oklab, ${color} 75%, var(--c-mix))`} />
+          <stop offset="1" stopColor={`color-mix(in oklab, ${color} 25%, var(--c-deep))`} />
         </linearGradient>
         <linearGradient id={`${id}s`} x1="0" x2="1">
           <stop offset="0" stopColor="#fff" stopOpacity="0" />
