@@ -298,23 +298,31 @@ async function fillSocial() {
 }
 
 /**
- * The first blog articles, from prisma/blog/<slug>.<ar|en>.md, once: afterwards they are edited or deleted in the admin like any other.
- * Runs on previews too: until the blog is live, nothing on the live site reads this table.
+ * The first blog articles, from prisma/blog/<slug>.<ar|en>.md. Raise BLOG_VERSION after changing those files: the new text then replaces only articles
+ * nobody has saved in the admin since. An article deleted in the admin does not come back. Runs on previews too, which share the live database.
  */
+const BLOG_VERSION = 2;
 async function seedBlog() {
-  const key = "blog2026-12";
-  if (await db.siteSetting.findUnique({ where: { key } })) return;
+  const key = "blogArticles";
+  const had = ((await db.siteSetting.findUnique({ where: { key } }))?.value as { version?: number } | null)?.version ?? 0;
+  if (had >= BLOG_VERSION) return;
   const dir = join(process.cwd(), "prisma/blog");
   const files = readdirSync(dir).filter((f) => f.endsWith(".md")).sort().map((f) => parseBlogFile(readFileSync(join(dir, f), "utf8"), f));
-  const posts = files.filter((f) => f.locale === "ar").map((ar) => {
+  for (const ar of files.filter((f) => f.locale === "ar")) {
     const en = files.find((f) => f.locale === "en" && f.slug === ar.slug);
-    return {
-      slug: ar.slug, titleAr: ar.title, excerptAr: ar.excerpt, bodyAr: ar.body, titleEn: en?.title ?? "", excerptEn: en?.excerpt ?? "", bodyEn: en?.body ?? "",
+    const data = {
+      titleAr: ar.title, excerptAr: ar.excerpt, bodyAr: ar.body, titleEn: en?.title ?? "", excerptEn: en?.excerpt ?? "", bodyEn: en?.body ?? "",
       products: ar.products, recipes: ar.recipes, published: true,
     };
-  });
-  await db.$transaction([db.blogPost.createMany({ data: posts, skipDuplicates: true }), db.siteSetting.create({ data: { key, value: { loaded: true } } })]);
-  console.log(`✓ blog: ${posts.length} articles`);
+    const row = await db.blogPost.findUnique({ where: { slug: ar.slug } });
+    const now = new Date();
+    // Rows written here carry the same two dates; saving in the admin moves updatedAt.
+    if (!row && !had) await db.blogPost.create({ data: { slug: ar.slug, ...data, createdAt: now, updatedAt: now } });
+    else if (row && Math.abs(row.updatedAt.getTime() - row.createdAt.getTime()) < 2000) await db.blogPost.update({ where: { id: row.id }, data: { ...data, createdAt: now, updatedAt: now } });
+  }
+  const value = { version: BLOG_VERSION };
+  await db.siteSetting.upsert({ where: { key }, create: { key, value }, update: { value } });
+  console.log(`✓ blog articles, version ${BLOG_VERSION}`);
 }
 
 async function main() {

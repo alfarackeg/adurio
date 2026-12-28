@@ -10,7 +10,7 @@ Use syrup for coffee and light drinks, fruit sauce for smoothies and drinks that
 
 | Type | Texture | Best for | Starting amount |
 |---|---|---|---|
-| [Syrup](/products/syrups) | Light and runny | Coffee, mojitos, sodas, iced tea | 15 to 30 ml |
+| [Syrup](/products/syrups) | Light and runny | Coffee, mojitos, sodas, iced tea | About 5 ml |
 | [Fruit sauce](/products/pure-sauces) | Thicker than syrup | Smoothies, mojitos, lemonade, desserts | 30 to 60 ml |
 | [Topping sauce](/products/toppings) | Thick and creamy | Ice cream, waffles, cakes, mochas | A drizzle to decorate, 15 to 30 ml in a drink |
 
@@ -20,9 +20,9 @@ The amounts are for one cup. Adjust them to taste.
 
 Choose it when you want flavor and color without changing the texture. Syrup mixes quickly into hot and cold drinks, which makes it the first choice for:
 
-- **Coffee:** vanilla, caramel or hazelnut, about 15 ml per cup. See [how much syrup goes in iced coffee](/blog/syrup-amount-iced-coffee).
-- **Sodas and mojitos:** [mojito syrup](/products/syrups/mojito) or [Blue Curaçao](/products/syrups/blue-curacao), 20 to 30 ml.
-- **Iced tea:** peach, passion fruit or raspberry, 20 to 25 ml.
+- **Coffee:** vanilla, caramel or hazelnut, about 5 ml per cup, or 2 ml of each when you mix two. See [how much syrup goes in iced coffee](/blog/syrup-amount-iced-coffee).
+- **Sodas and mojitos:** [mojito syrup](/products/syrups/mojito) or [Blue Curaçao](/products/syrups/blue-curacao).
+- **Iced tea:** peach, passion fruit or raspberry.
 
 ## When to choose fruit sauce
 
