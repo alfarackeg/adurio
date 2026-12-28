@@ -21,7 +21,7 @@ const all = (price: number, slugs: string[]) => Object.fromEntries(slugs.map((s)
 
 export const PRICES: Record<string, Record<string, number>> = {
   syrups: all(180, [
-    "banana", "blackberry", "blue-cotton-candy", "blue-curacao", "blueberry", "bubble-gum", "butterscotch", "candy",
+    "banana", "blackberry", "blue-cotton-candy", "blue-curacao", "blueberry", "bubble-gum", "butterscotch",
     "caramel", "cherry", "chocolate", "grape", "hazelnut", "lemon", "mango", "peach",
     "pineapple", "raspberry", "strawberry", "sugar-cane", "toasted-marshmallow", "vanilla",
     // Not on the list. Feras (2026-12-28): every syrup is 180.
@@ -63,10 +63,10 @@ export const NEW_PRODUCTS: Record<string, P[]> = {
     { slug: "banana", ar: "موز", en: "Banana", color: "#F2CF4A", tastes: ["fruity", "tropical"], uses: ["milkshake", "smoothie"] },
     { slug: "pineapple", ar: "أناناس", en: "Pineapple", color: "#FDD835", tastes: ["tropical", "fruity"], uses: ["mojito", "juice", "smoothie"] },
     { slug: "blackberry", ar: "توت أسود", en: "Blackberry", color: "#5E3A8C", tastes: ["fruity"], uses: ["mojito", "lemonade", "smoothie"] },
-    { slug: "bubble-gum", ar: "بابل جم", en: "Bubble Gum", color: "#EC4899", tastes: ["sweet-creamy"], uses: ["milkshake", "soda"] },
-    { slug: "blue-cotton-candy", ar: "غزل بنات أزرق", en: "Blue Cotton Candy", color: "#5BB8F0", tastes: ["sweet-creamy"], uses: ["milkshake", "soda"] },
+    { slug: "bubble-gum", ar: "بابل جام", en: "Bubble Gum", color: "#EC4899", tastes: ["sweet-creamy"], uses: ["milkshake", "soda"] },
+    { slug: "blue-cotton-candy", ar: "غزل البنات", en: "Blue Cotton Candy", color: "#5BB8F0", tastes: ["sweet-creamy"], uses: ["milkshake", "soda"] },
     { slug: "butterscotch", ar: "باترسكوتش", en: "Butterscotch", color: "#C98A2E", tastes: ["sweet-creamy"], uses: ["coffee", "frappe", "milkshake"] },
-    { slug: "candy", ar: "كاندي", en: "Candy", color: "#F06292", tastes: ["sweet-creamy"], uses: ["milkshake", "soda"] },
+    // "Candy" on the list is the bubble gum syrup (Feras, 2026-12-28), so it has no entry of its own.
     { slug: "grape", ar: "عنب", en: "Grape", color: "#6A1B9A", tastes: ["fruity"], uses: ["soda", "mojito", "juice"] },
     { slug: "lemon", ar: "ليمون", en: "Lemon", color: "#F4D03F", tastes: ["citrus-mint"], uses: ["lemonade", "mojito", "tea"] },
     { slug: "cinnamon", ar: "قرفة", en: "Cinnamon", color: "#C8713A", tastes: ["coffee-nutty"], uses: ["coffee", "hotChoc", "cakes"] },
