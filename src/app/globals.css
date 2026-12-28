@@ -410,6 +410,15 @@ html[data-eco].luxe body::after { display: none; }
 }
 [data-eco] .burst-shadow { filter: none; }
 [data-eco] .burst-bloom, [data-eco] [data-piece="far"] { display: none; }
+/* Lightning behind the energy bottle. It dims and comes back softly every few seconds, never a fast flash (safe for photosensitive visitors). */
+.storm { opacity: 0; }
+[data-burst] .storm { opacity: .9; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-burst] .storm { animation: storm-in .9s cubic-bezier(.16, 1, .3, 1) backwards, storm-glow 5s .9s ease-in-out infinite; }
+  [data-eco] .storm { animation: storm-in .7s ease-out backwards; }
+}
+@keyframes storm-in { from { opacity: 0; transform: scale(.35); } }
+@keyframes storm-glow { 0%, 100% { opacity: .9; } 45% { opacity: .72; } 60% { opacity: 1; } }
 @keyframes burst-x { from { opacity: 0; transform: translateX(var(--dx)); } 25% { opacity: 1; } }
 @keyframes burst-y { from { transform: translateY(var(--dy)) translate(-50%, -50%) rotate(calc(var(--r) + var(--spin))) scale(.15); } }
 @keyframes burst-bloom { from { opacity: 0; transform: scale(.35); } 30% { opacity: .55; } to { opacity: 0; transform: scale(1.35); } }
