@@ -399,6 +399,7 @@ html[data-eco].luxe body::after { display: none; }
 .burst-x { position: absolute; top: 0; left: 0; opacity: 0; }
 .burst-y { transform: translate(-50%, -50%) rotate(var(--r)); }
 .burst-shadow { filter: drop-shadow(0 14px 14px rgb(0 0 0 / .5)); }
+[data-piece="far"] .burst-shadow { filter: blur(1.5px); opacity: .6; }
 .burst-bloom { position: absolute; inset: 12%; border-radius: 50%; opacity: 0; pointer-events: none; }
 [data-burst] .burst-x { opacity: 1; animation: in-fade .3s var(--d) ease-out backwards; }
 @media (prefers-reduced-motion: no-preference) {
@@ -408,7 +409,7 @@ html[data-eco].luxe body::after { display: none; }
   [data-eco] .burst-x, [data-eco] .burst-y { animation-duration: .9s; }
 }
 [data-eco] .burst-shadow { filter: none; }
-[data-eco] .burst-bloom { display: none; }
+[data-eco] .burst-bloom, [data-eco] [data-piece="far"] { display: none; }
 @keyframes burst-x { from { opacity: 0; transform: translateX(var(--dx)); } 25% { opacity: 1; } }
 @keyframes burst-y { from { transform: translateY(var(--dy)) translate(-50%, -50%) rotate(calc(var(--r) + var(--spin))) scale(.15); } }
 @keyframes burst-bloom { from { opacity: 0; transform: scale(.35); } 30% { opacity: .55; } to { opacity: 0; transform: scale(1.35); } }

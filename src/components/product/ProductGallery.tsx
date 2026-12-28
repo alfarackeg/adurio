@@ -9,9 +9,15 @@ import { Fruit, type FruitKind } from "@/components/luxe/Fruit";
 import { useEco } from "@/components/luxe/useEco";
 import { ProductVisual } from "./ProductVisual";
 
-const SPOTS = [
-  { x: 14, y: 22, s: 78, r: -18 }, { x: 86, y: 18, s: 90, r: 16 }, { x: 8, y: 72, s: 56, r: 28 }, { x: 90, y: 70, s: 68, r: -10 },
-  { x: 23, y: 47, s: 46, r: 40 }, { x: 77, y: 44, s: 42, r: -34 },
+/**
+ * Where the pieces settle: x and y in percent, s the size, r the tilt. Dealt left, right, right, left, so a flavour with two or
+ * three kinds shows each of them on both sides (Feras, 2026-12-28: a mix, not one kind per side). Uneven on purpose.
+ * far: small, dim and out of focus behind the rest, for depth. Light mode leaves those out.
+ */
+const SPOTS: { x: number; y: number; s: number; r: number; far?: true }[] = [
+  { x: 16, y: 21, s: 104, r: -18 }, { x: 85, y: 15, s: 88, r: 14 }, { x: 74, y: 37, s: 58, r: -32 }, { x: 27, y: 44, s: 62, r: 38 },
+  { x: 11, y: 65, s: 92, r: 24 }, { x: 88, y: 61, s: 108, r: -12 }, { x: 71, y: 83, s: 66, r: 30 }, { x: 29, y: 85, s: 74, r: -28 },
+  { x: 33, y: 9, s: 40, r: 64, far: true }, { x: 67, y: 60, s: 36, r: -58, far: true }, { x: 95, y: 38, s: 42, r: 48, far: true }, { x: 5, y: 43, s: 38, r: -44, far: true },
 ];
 
 /**
@@ -77,14 +83,14 @@ export function ProductGallery({ images, line, color, name, locale, fruits = [] 
         {!lifestyle && (
           <>
             {fruits.length > 0 && <span aria-hidden className="burst-bloom" style={{ background: `radial-gradient(closest-side, color-mix(in oklab, ${color} 75%, white), transparent)` }} />}
-            {fruits.slice(0, SPOTS.length).map((f, k) => {
-              const s = SPOTS[k];
+            {fruits.length > 0 && SPOTS.map((s, k) => {
+              const f = fruits[k % fruits.length];
               return (
-                <motion.div key={`${f}-${k}`} data-piece aria-hidden className="absolute" style={{ left: `${s.x}%`, top: `${s.y}%`, x: fx, y: fy }}>
-                  <div className="burst-x" style={{ "--dx": `${50 - s.x}cqw`, "--dy": `${52 - s.y}cqw`, "--r": `${s.r}deg`, "--spin": `${s.x < 50 ? 220 : -220}deg`, "--d": `${k * 70}ms` } as CSSProperties}>
+                <motion.div key={`${f}-${k}`} data-piece={s.far ? "far" : ""} aria-hidden className="absolute" style={{ left: `${s.x}%`, top: `${s.y}%`, x: fx, y: fy }}>
+                  <div className="burst-x" style={{ "--dx": `${50 - s.x}cqw`, "--dy": `${52 - s.y}cqw`, "--r": `${s.r}deg`, "--spin": `${s.x < 50 ? 220 : -220}deg`, "--d": `${(k * 5 % 12) * 55}ms` } as CSSProperties}>
                     <div className="burst-y">
-                      <div className="float-y burst-shadow [&>img]:h-auto [&>img]:w-full" style={{ width: `max(${s.s}px, ${s.s * 0.24}cqw)`, "--float-r": "10deg", "--float-t": `${3.6 + k * 0.7}s` } as CSSProperties}>
-                        <Fruit kind={f} size={Math.round(s.s * 1.6)} eager />
+                      <div className="float-y burst-shadow [&>img]:h-auto [&>img]:w-full" style={{ width: `max(${s.s * 0.86}px, ${s.s * 0.23}cqw)`, "--float-r": "10deg", "--float-t": `${3.6 + k * 0.7}s` } as CSSProperties}>
+                        <Fruit kind={f} flip={k % 4 > 1} size={Math.round(s.s * 1.5)} eager />
                       </div>
                     </div>
                   </div>

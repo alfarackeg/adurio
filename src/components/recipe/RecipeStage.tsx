@@ -6,7 +6,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Fruit, type FruitKind } from "@/components/luxe/Fruit";
 
 type Shot = { url: string; width: number; height: number };
-const SPOTS = [{ x: 16, y: 20, s: 84 }, { x: 84, y: 16, s: 72 }, { x: 10, y: 66, s: 58 }, { x: 90, y: 62, s: 64 }, { x: 50, y: 10, s: 44 }];
+const SPOTS = [{ x: 16, y: 20, s: 84 }, { x: 84, y: 16, s: 72 }, { x: 90, y: 62, s: 64 }, { x: 10, y: 66, s: 58 }, { x: 50, y: 10, s: 44 }];
 
 /**
  * Recipe visual built from the Adurio products it uses: their cut-outs rise onto a stage lit in
