@@ -45,11 +45,11 @@ export const categories = [
   {
     slug: "toppings", nameAr: "صوص التوبينج", nameEn: "Toppings", color: "#6B3A1E",
     blurbAr: "لمسة حلوة على الآيس كريم والوافل والكيك", blurbEn: "A sweet finish for ice cream, waffles and cakes",
-    introAr: "صوص توبينج أدوريو في زجاجات ضغط سهلة: شوكولاتة، كراميل، فستق، بوريو وأكتر لتزيين الآيس كريم والوافل والكيك والمشروبات.",
-    introEn: "Adurio dessert toppings in easy squeeze bottles: chocolate, caramel, pistachio, Borio and more for ice cream, waffles, cakes and drinks.",
+    introAr: "صوص توبينج أدوريو في زجاجات ضغط سهلة: شوكولاتة، كراميل، فستق، كوكيز وأكتر لتزيين الآيس كريم والوافل والكيك والمشروبات.",
+    introEn: "Adurio dessert toppings in easy squeeze bottles: chocolate, caramel, pistachio, cookies and more for ice cream, waffles, cakes and drinks.",
     seoTitleAr: "صوص توبينج شوكولاتة وكراميل وفستق", seoTitleEn: "Chocolate, caramel and pistachio toppings",
-    seoDescAr: "صوص توبينج أدوريو للآيس كريم والوافل والكيك: شوكولاتة، شوكولاتة بيضاء، كراميل، فستق، بوريو. اطلب على واتساب.",
-    seoDescEn: "Adurio toppings for ice cream, waffles and cakes: chocolate, white chocolate, caramel, pistachio, Borio. Order on WhatsApp.",
+    seoDescAr: "صوص توبينج أدوريو للآيس كريم والوافل والكيك: شوكولاتة، شوكولاتة بيضاء، كراميل، فستق، كوكيز. اطلب على واتساب.",
+    seoDescEn: "Adurio toppings for ice cream, waffles and cakes: chocolate, white chocolate, caramel, pistachio, cookies. Order on WhatsApp.",
   },
   {
     slug: "frappe-mix", nameAr: "فرابيه ميكس", nameEn: "Frappé Mix", color: "#C9A27A",
@@ -124,7 +124,7 @@ export const toppings: P[] = [
   { slug: "strawberry", ar: "فراولة", en: "Strawberry", color: "#E53935", tastes: ["fruity"], uses: ["iceCream", "waffles", "milkshake"] },
   { slug: "blueberry", ar: "توت أزرق", en: "Blueberry", color: "#3949AB", tastes: ["fruity"], uses: ["iceCream", "cakes", "yogurt"] },
   { slug: "pistachio", ar: "فستق", en: "Pistachio", color: "#9CCC65", tastes: ["coffee-nutty"], uses: ["iceCream", "waffles", "cakes", "milkshake"], featured: true },
-  { slug: "borio", ar: "بوريو", en: "Borio", color: "#263238", tastes: ["sweet-creamy"], uses: ["milkshake", "iceCream", "waffles"], noteAr: "طعم البسكويت بالكريمة.", noteEn: "Cookies & cream taste." },
+  { slug: "cookies", ar: "كوكيز", en: "Cookies", color: "#263238", tastes: ["sweet-creamy"], uses: ["milkshake", "iceCream", "waffles"], noteAr: "طعم البسكويت بالكريمة.", noteEn: "Cookies & cream taste." },
   { slug: "cinnamon-biscuit", ar: "بسكويت بالقرفة", en: "Cinnamon Biscuit", color: "#A0522D", tastes: ["sweet-creamy"], uses: ["coffee", "iceCream", "waffles", "cakes"] },
 ];
 
