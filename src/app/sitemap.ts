@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getCategories, getProducts, getPublishedPageSlugs, getRecipes } from "@/lib/catalog";
+import { getPosts, postLocales } from "@/lib/blog";
 import { siteUrl } from "@/config/site";
 
 export const revalidate = 3600;
@@ -7,7 +8,7 @@ export const revalidate = 3600;
 /** Every public page in both languages, with hreflang alternates. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
-  const [categories, products, recipes, pages] = await Promise.all([getCategories(), getProducts(), getRecipes(), getPublishedPageSlugs()]);
+  const [categories, products, recipes, pages, posts] = await Promise.all([getCategories(), getProducts(), getRecipes(), getPublishedPageSlugs(), getPosts()]);
   const entry = (path: string, opts: { lastModified?: string; priority?: number } = {}): MetadataRoute.Sitemap[number] => ({
     url: `${base}/ar${path}`,
     lastModified: opts.lastModified,
@@ -22,6 +23,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry("/quick-order", { priority: 0.6 }),
     entry("/recipes", { priority: 0.6 }),
     ...recipes.map((r) => entry(`/recipes/${r.slug}`, { lastModified: r.updatedAt, priority: 0.5 })),
+    ...(posts.length ? [entry("/blog", { lastModified: posts[0].publishedAt, priority: 0.6 })] : []),
+    ...posts.flatMap((p) => {
+      const langs = postLocales(p);
+      const at = (l: string) => `${base}/${l}/blog/${p.slug}`;
+      return langs.length ? [{ url: at(langs[0]), lastModified: p.updatedAt, priority: 0.6, alternates: { languages: { ...(langs.includes("ar") && { "ar-EG": at("ar") }), ...(langs.includes("en") && { en: at("en") }), "x-default": at(langs[0]) } } }] : [];
+    }),
     entry("/wholesale", { priority: 0.7 }),
     entry("/contact", { priority: 0.5 }),
     entry("/faq", { priority: 0.5 }),

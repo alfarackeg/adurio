@@ -50,6 +50,7 @@ export async function Footer({ settings, locale, logo, whatsappHref, telHref, li
           ))}
           <li><Link href="/quick-order" className="transition-colors hover:text-gold-soft">{t("quick.title")}</Link></li>
           <li><Link href="/recipes" className="transition-colors hover:text-gold-soft">{t("nav.recipes")}</Link></li>
+          <li><Link href="/blog" className="transition-colors hover:text-gold-soft">{t("nav.blog")}</Link></li>
           <li><Link href="/wholesale" className="transition-colors hover:text-gold-soft">{t("nav.wholesale")}</Link></li>
         </FooterCol>
 

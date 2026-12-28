@@ -1,0 +1,11 @@
+/* Article text: what .prose-adurio does not cover. Colours come from the brand variables, so it follows light and dark mode. */
+.blog-body { overflow-wrap: break-word; }
+.blog-body :is(h2, h3) { scroll-margin-top: calc(var(--header-h) + 1.5rem); }
+.blog-body img { display: block; width: 100%; height: auto; border-radius: 1.2rem; }
+.blog-body hr { border: 0; height: 1px; margin-block: 2.5em; background: linear-gradient(90deg, transparent, #D4A35A80, transparent); }
+.blog-body code { font-size: .9em; padding: .1em .4em; border-radius: .4em; background: color-mix(in oklab, var(--brand-ink) 9%, transparent); }
+.blog-body .table-scroll { overflow-x: auto; margin-block: 1.6em; border: 1px solid #D4A35A40; border-radius: 1.2rem; }
+.blog-body table { width: 100%; border-collapse: collapse; font-size: .95em; line-height: 1.55; }
+.blog-body :is(th, td) { padding: .85em 1.1em; text-align: start; vertical-align: top; }
+.blog-body th { font-weight: 700; color: var(--brand-ink); background: #D4A35A1F; white-space: nowrap; }
+.blog-body tbody tr { border-top: 1px solid #D4A35A2E; }

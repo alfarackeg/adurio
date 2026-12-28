@@ -5,6 +5,8 @@
  */
 import "dotenv/config";
 import { randomUUID } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import bcrypt from "bcryptjs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
@@ -14,6 +16,7 @@ import { MORE_RECIPES } from "./recipe-list";
 import { productPhotos } from "./product-photos";
 import { newPhotos } from "../src/lib/new-photos";
 import { defaultSettings } from "../src/config/site";
+import { parseBlogFile } from "../src/lib/blog-file";
 
 /** Previews share the live database, so what changes it for good runs on production deployments only (or locally with COPY_FIXES=1). */
 const live = process.env.VERCEL_ENV === "production" || process.env.COPY_FIXES === "1";
@@ -294,6 +297,26 @@ async function fillSocial() {
   console.log("✓ social links");
 }
 
+/**
+ * The first blog articles, from prisma/blog/<slug>.<ar|en>.md, once: afterwards they are edited or deleted in the admin like any other.
+ * Runs on previews too: until the blog is live, nothing on the live site reads this table.
+ */
+async function seedBlog() {
+  const key = "blog2026-12";
+  if (await db.siteSetting.findUnique({ where: { key } })) return;
+  const dir = join(process.cwd(), "prisma/blog");
+  const files = readdirSync(dir).filter((f) => f.endsWith(".md")).sort().map((f) => parseBlogFile(readFileSync(join(dir, f), "utf8"), f));
+  const posts = files.filter((f) => f.locale === "ar").map((ar) => {
+    const en = files.find((f) => f.locale === "en" && f.slug === ar.slug);
+    return {
+      slug: ar.slug, titleAr: ar.title, excerptAr: ar.excerpt, bodyAr: ar.body, titleEn: en?.title ?? "", excerptEn: en?.excerpt ?? "", bodyEn: en?.body ?? "",
+      products: ar.products, recipes: ar.recipes, published: true,
+    };
+  });
+  await db.$transaction([db.blogPost.createMany({ data: posts, skipDuplicates: true }), db.siteSetting.create({ data: { key, value: { loaded: true } } })]);
+  console.log(`✓ blog: ${posts.length} articles`);
+}
+
 async function main() {
   await seedCatalogue();
   await fillContactBlanks();
@@ -305,6 +328,7 @@ async function main() {
   await loadRecipes();
   await fixYear();
   await fillSocial();
+  await seedBlog();
   await seedOwner();
 }
 

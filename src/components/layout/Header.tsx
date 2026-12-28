@@ -22,6 +22,7 @@ type Props = {
 
 const navLinks = [
   { href: "/recipes", key: "recipes" },
+  { href: "/blog", key: "blog" },
   { href: "/wholesale", key: "wholesale" },
   { href: "/about", key: "about" },
   { href: "/contact", key: "contact" },
