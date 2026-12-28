@@ -21,8 +21,8 @@ const LINE_WORDS: Record<string, string> = {
   "frappe-mix": "فرابيه فرابية frappe",
 };
 
-/** Arabic words without their long vowels, so مانجا finds مانجو and شكولاته finds شوكولاتة. */
-const bones = (word: string) => word.replace(/^ال(?=..)/, "").replace(/[اويهءئؤ]/g, "");
+/** Words without their vowels and doubled letters, so مانجا finds مانجو, شكولاته finds شوكولاتة and vanila finds vanilla. */
+const bones = (word: string) => word.replace(/^ال(?=..)/, "").replace(/[اويهءئؤ]/g, "").replace(/(?<=[a-z])[aeiouy]/g, "").replace(/([a-z])\1+/g, "$1");
 
 /** Finds products by name or line, forgiving spelling. */
 export function search<T extends Pick<FilterItem, "name" | "line" | "lineName">>(list: T[], q: string): T[] {
@@ -34,7 +34,7 @@ export function search<T extends Pick<FilterItem, "name" | "line" | "lineName">>
     const parts = hay.get(p)!.split(" ").map(bones);
     return words.every((w) => {
       const b = bones(w);
-      return hay.get(p)!.includes(w) || (b.length >= 2 && parts.some((x) => x.startsWith(b)));
+      return hay.get(p)!.includes(w) || (b.length >= (/[a-z]/.test(b) ? 3 : 2) && parts.some((x) => x.startsWith(b)));
     });
   });
 }

@@ -29,7 +29,7 @@ export function ProductList({ rows, sortable }: { rows: Row[]; sortable: boolean
         <div className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-md" style={{ background: `${r.color}22` }}>
           {r.image ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={r.image} alt="" className="size-full object-contain" />
+            <img src={r.image} alt="" className="size-12 object-contain p-0.5" />
           ) : (
             <span className="size-5 rounded-pill" style={{ background: r.color }} />
           )}

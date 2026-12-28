@@ -64,7 +64,7 @@ export function WholesaleForm() {
           });
           if (!r.ok) {
             if (r.error === "phone") setErrors({ phone: t("order.invalidPhone") });
-            else if (r.fields?.length) setErrors(Object.fromEntries(r.fields.map((f) => [f, t("common.required")])));
+            else if (r.fields?.length) setErrors(Object.fromEntries(r.fields.map((f) => [f, t(f === "phone" ? "order.invalidPhone" : "common.required")])));
             setFormError(r.error === "tooMany" ? t("common.tooMany") : r.error === "server" ? t("common.errorGeneric") : t("order.fixErrors"));
             return;
           }
