@@ -81,9 +81,9 @@ export function BuyBox({ product, variants, currency, waNumber, waTemplate, telH
       )}
       {/* Phones: this product stays one tap away while reading down the page. In <body>, because the box around it is animated. */}
       {mounted && createPortal(
-        <div data-own-bar className="fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t border-gold/20 bg-[#0D0907]/[0.97] p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden">
+        <div data-own-bar className="fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t border-gold/20 bg-background/[0.97] p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden">
           <AddToOrderButton lux className="h-12 min-w-0 flex-1" item={item} />
-          {wa && <a href={wa} target="_blank" rel="noopener" aria-label={t("product.orderWhatsApp")} className="grid size-12 shrink-0 place-items-center rounded-pill bg-[#1FAF55] text-white"><WhatsAppIcon className="size-6" /></a>}
+          {wa && <a href={wa} target="_blank" rel="noopener" aria-label={t("product.orderWhatsApp")} className="grid size-12 shrink-0 place-items-center rounded-pill bg-[#1FAF55] text-on-primary"><WhatsAppIcon className="size-6" /></a>}
           {telHref && <a href={telHref} aria-label={t("product.callToOrder")} className="grid size-12 shrink-0 place-items-center rounded-pill border border-gold/50 text-ink"><PhoneIcon className="size-5" /></a>}
         </div>, document.body)}
     </div>

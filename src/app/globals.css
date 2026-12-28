@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "../theme/fonts.css";
 
 /*
  * Tailwind utilities are mapped to the runtime brand variables, which are
@@ -39,9 +40,40 @@
   --font-arabic: var(--font-alexandria);
   --font-latin: var(--font-outfit);
   --font-display: var(--font-display-stack);
-  --color-gold: #D4A35A;
-  --color-gold-soft: #F3D9A4;
+  --color-gold: var(--brand-gold);
+  --color-gold-soft: var(--brand-gold-soft);
 }
+
+/*
+ * The two looks of the public site. Dark is what a new visitor sees; the button in the header (ThemeToggle.tsx) sets data-theme="light" on <html>.
+ * Components never name a dark or light colour themselves: they use the brand colours and the variables below.
+ * bg-white/5, border-white/10 and bg-black/30 are "a little lighter / darker than the page", so white and black trade places in the light look;
+ * text on orange and green buttons is text-on-primary, which stays white.
+ */
+:root {
+  --brand-gold: #D4A35A; --brand-gold-soft: #F3D9A4;
+  --c-deep: #080504; --c-tile: #0F0A07; --c-card: #110B08; --c-card-top: #1A120C; --c-mix: #120C08; --c-pop: #150E09;
+  --shade: 0 0 0; --grain: .07;
+  --sheen-1: #A8742F; --sheen-2: #F3D9A4; --sheen-3: #D4A35A; --sheen-4: #FBE7BF;
+  --hero-1: 88%; --hero-2: 68%; --hero-3: 40%; --hero-mix: #170B05; --hero-shade: rgb(0 0 0 / .35); --hero-word: #FFF;
+}
+html[data-theme="light"] {
+  color-scheme: light;
+  --brand-background: #F8F1E5; --brand-surface: #FFFBF4; --brand-muted: #F0E5D3; --brand-ink: #2B1B11; --brand-ink-muted: #6B5644; --brand-line: #DFCDB2;
+  --brand-primary-soft: #FBDFD4; --brand-secondary-soft: #F3E5CB; --brand-accent-soft: #F3E5CB;
+  --brand-gold: #8F6224; --brand-gold-soft: #714A16; --brand-secondary: #A06E2B;
+  --brand-shadow-card: 0 1px 0 rgb(255 255 255 / .7) inset, 0 24px 48px -28px rgb(120 82 40 / .45); --brand-shadow-pop: 0 30px 60px -24px rgb(120 82 40 / .5); --brand-shadow-header: 0 10px 30px -16px rgb(120 82 40 / .45);
+  --color-white: #3A2414; --color-black: #FFFFFF;
+  --c-deep: #F0E3CC; --c-tile: #FBF4E8; --c-card: #FDF7EC; --c-card-top: #FFFCF6; --c-mix: #FBF1E0; --c-pop: #FFFAF1;
+  --shade: 110 74 36; --grain: .035;
+  --sheen-1: #7D5117; --sheen-2: #B98232; --sheen-3: #96682A; --sheen-4: #C9954A;
+  --hero-1: 58%; --hero-2: 40%; --hero-3: 20%; --hero-mix: #FFF6E6; --hero-shade: rgb(255 246 230 / .55); --hero-word: #4A2C12;
+}
+/* The white logo of the dark look. */
+html[data-theme="light"] img[data-white-logo] { filter: brightness(0) opacity(.86); }
+/* The button shows the look it leads to. */
+html:not([data-theme="light"]) .theme-moon, html[data-theme="light"] .theme-sun { display: none; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }
 
 @layer base {
   html {
@@ -123,7 +155,7 @@ html.luxe .prose-adurio li::marker { color: var(--color-gold); }
 /* Long-form pages: the first paragraph opens large in the serif. */
 .prose-luxe > div > p:first-child { font-family: var(--font-display-stack); font-size: 1.6em; line-height: 1.45; color: var(--color-ink); }
 /* Form cards on the dark site */
-.lux-form { background: color-mix(in oklab, var(--color-surface) 90%, transparent); border: 1px solid color-mix(in oklab, var(--color-gold) 20%, transparent); border-radius: 1.6rem; box-shadow: 0 40px 80px -40px rgb(0 0 0 / .7); }
+.lux-form { background: color-mix(in oklab, var(--color-surface) 90%, transparent); border: 1px solid color-mix(in oklab, var(--color-gold) 20%, transparent); border-radius: 1.6rem; box-shadow: 0 40px 80px -40px rgb(var(--shade) / .7); }
 
 /* ---------- Product-line cards (home) ----------
    Dark lit plinths: the line's colour glows up from below, bottles fan out on hover, gold hairline frame. */
@@ -139,8 +171,8 @@ html.luxe .prose-adurio li::marker { color: var(--color-gold); }
   border-radius: 1.75rem; color: var(--color-ink);
   background:
     radial-gradient(90% 60% at 50% 100%, color-mix(in oklab, var(--c) 70%, transparent) 0%, color-mix(in oklab, var(--c) 20%, transparent) 45%, transparent 75%),
-    linear-gradient(180deg, #1A120C 0%, #110B08 100%);
-  box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-gold) 22%, transparent) inset, 0 30px 60px -30px rgb(0 0 0 / .9);
+    linear-gradient(180deg, var(--c-card-top) 0%, var(--c-card) 100%);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-gold) 22%, transparent) inset, 0 30px 60px -30px rgb(var(--shade) / .9);
   transition: transform .6s cubic-bezier(.22,1,.36,1), box-shadow .6s cubic-bezier(.22,1,.36,1);
   transform-style: preserve-3d;
 }
@@ -163,7 +195,7 @@ html.luxe .prose-adurio li::marker { color: var(--color-gold); }
   background: radial-gradient(closest-side, color-mix(in oklab, var(--c) 90%, white 10%), transparent); filter: blur(14px); opacity: .9;
 }
 .line-card-bot {
-  position: absolute; bottom: 5%; height: 82%; max-height: 22rem; max-width: 44%; filter: drop-shadow(0 22px 22px rgb(0 0 0 / .6));
+  position: absolute; bottom: 5%; height: 82%; max-height: 22rem; max-width: 44%; filter: drop-shadow(0 22px 22px rgb(var(--shade) / .6));
   transition: transform .7s cubic-bezier(.22,1,.36,1);
 }
 .line-card-bot.b-left { transform: rotate(-12deg) translateX(-62%); z-index: 1; }
@@ -189,7 +221,7 @@ html.luxe .prose-adurio li::marker { color: var(--color-gold); }
   .line-card:not([data-open]) .line-card-bot.b-right { transform: rotate(3deg) translateX(22%) translateY(9%) scale(.88); }
   .line-card:not([data-open]) .line-card-bot.b-pair-l { transform: translateX(-14%) translateY(9%) scale(.88); }
   .line-card:not([data-open]) .line-card-bot.b-pair-r { transform: translateX(14%) translateY(9%) scale(.88); }
-  .line-card[data-open] { box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-gold) 55%, transparent) inset, 0 30px 60px -30px rgb(0 0 0 / .9); }
+  .line-card[data-open] { box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-gold) 55%, transparent) inset, 0 30px 60px -30px rgb(var(--shade) / .9); }
   .line-card[data-open] .line-card-bot { transition-delay: .15s; }
   .line-card[data-open] .line-card-bot.b-left { transform: rotate(-16deg) translateX(-76%) translateY(-4%); }
   .line-card[data-open] .line-card-bot.b-center { transform: translateY(-7%) scale(1.06); }
@@ -214,13 +246,13 @@ html.luxe .prose-adurio li::marker { color: var(--color-gold); }
 
 /* Film grain over the whole site. Kept still: an animated full-screen layer costs every frame. */
 html.luxe body::after {
-  content: ""; position: fixed; inset: 0; z-index: 70; pointer-events: none; opacity: .07;
+  content: ""; position: fixed; inset: 0; z-index: 70; pointer-events: none; opacity: var(--grain);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /* Champagne-gold text and hairlines */
 .gold-text {
-  background: linear-gradient(100deg, #A8742F 0%, #F3D9A4 30%, #D4A35A 55%, #FBE7BF 75%, #A8742F 100%);
+  background: linear-gradient(100deg, var(--sheen-1) 0%, var(--sheen-2) 30%, var(--sheen-3) 55%, var(--sheen-4) 75%, var(--sheen-1) 100%);
   background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
   /* Two passes, then still: it repaints the letters on every frame. */
   animation: gold-sheen 6s ease-in-out 2;
@@ -240,11 +272,11 @@ html[lang="ar"] .eyebrow { letter-spacing: 0; font-size: .85rem; }
 
 .intro-curtain { display: none; position: fixed; inset: 0; z-index: 80; }
 html.intro-play .intro-curtain { display: block; }
-.intro-half { position: absolute; inset-inline: 0; height: 50.5%; background: #0D0907; transition: transform .8s cubic-bezier(.76,0,.24,1) .15s; }
+.intro-half { position: absolute; inset-inline: 0; height: 50.5%; background: var(--color-background); transition: transform .7s cubic-bezier(.76,0,.24,1) .05s; }
 .intro-brand { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.25rem; transition: opacity .3s; }
-.intro-logo { animation: intro-rise .9s cubic-bezier(.22,1,.36,1) both; }
-.intro-line { width: 10rem; height: 1px; background: linear-gradient(90deg, transparent, #D4A35A, transparent); animation: intro-draw .8s cubic-bezier(.76,0,.24,1) .5s both; }
-.intro-since { animation: intro-show .8s ease .7s both; }
+.intro-logo { animation: intro-rise .7s cubic-bezier(.22,1,.36,1) both; }
+.intro-line { width: 10rem; height: 1px; background: linear-gradient(90deg, transparent, var(--color-gold), transparent); animation: intro-draw .6s cubic-bezier(.76,0,.24,1) .25s both; }
+.intro-since { animation: intro-show .5s ease .35s both; }
 html.intro-open .intro-curtain { pointer-events: none; }
 html.intro-open .intro-brand { opacity: 0; }
 html.intro-open .intro-half { transform: translateY(-100%); }
@@ -274,7 +306,7 @@ html.intro-open .intro-half-low { transform: translateY(100%); }
 .lux-btn-ghost {
   display: inline-flex; align-items: center; gap: .6rem; height: 3.4rem; padding-inline: 1.8rem; border-radius: 999px; font-weight: 600;
   color: var(--color-ink); border: 1px solid color-mix(in oklab, var(--color-gold) 55%, transparent);
-  background: color-mix(in oklab, #0D0907 70%, var(--color-gold) 6%);
+  background: color-mix(in oklab, var(--color-background) 70%, var(--color-gold) 6%);
   transition: background-color .3s, border-color .3s, color .3s, transform .3s;
 }
 .lux-btn-ghost:hover { background: color-mix(in oklab, var(--color-gold) 16%, transparent); border-color: var(--color-gold); color: var(--color-gold-soft); transform: translateY(-2px); }
@@ -442,3 +474,11 @@ body:has([data-section="newsletter"] section) [data-footer-newsletter] { display
   .print-notes { margin-top: 1em; white-space: pre-line; }
   .print-url { margin-top: 2em; font-size: 10pt; color: #6b5a49; }
 }
+
+/* Cards in long lists: the ones far off screen are not laid out or painted, which roughly halves the work of opening the products page on a phone. */
+.skip-far { content-visibility: auto; contain-intrinsic-size: auto 23rem; }
+@media print { .skip-far { content-visibility: visible; } }
+
+/* Light look: cards sit softly on the paper instead of glowing out of the dark. */
+html[data-theme="light"] :is(.lux-form, .line-card, .line-card[data-open]) { box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-gold) 24%, transparent) inset, 0 26px 50px -34px rgb(var(--shade) / .55); }
+html[data-theme="light"] .lux-btn { box-shadow: 0 0 0 1px rgb(255 255 255 / .2) inset, 0 14px 28px -14px rgb(200 70 40 / .7); }

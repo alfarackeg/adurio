@@ -26,6 +26,7 @@ export function Logo({ logo, locale, tone = "light", alt, className, priority }:
       height={80}
       priority={priority}
       unoptimized={src.endsWith(".svg")}
+      data-white-logo={(tone === "dark" && src.startsWith("/brand/")) || undefined}
       className={clsx("h-auto w-auto object-contain", className)}
     />
   );

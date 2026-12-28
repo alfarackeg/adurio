@@ -45,7 +45,8 @@
     "draftNotice": "This page is a draft and is still being reviewed.",
     "calculatorCta": "Work out your cup cost",
     "exVat": "excl. VAT",
-    "alcoholFree": "Alcohol-free"
+    "alcoholFree": "Alcohol-free",
+    "theme": "Switch between dark and light"
   },
   "nav": {
     "home": "Home",

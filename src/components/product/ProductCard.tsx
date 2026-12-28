@@ -14,7 +14,7 @@ export async function ProductCard({ p, priority }: { p: ProductCardDTO; priority
   const soon = !p.image;
   return (
     <article
-      className="group relative flex flex-col overflow-hidden rounded-[1.6rem] bg-[linear-gradient(180deg,#1A120C,#110B08)] p-3 shadow-[0_0_0_1px_rgb(212_163_90/.14)_inset] transition-[box-shadow,transform] duration-500 hover:-translate-y-1.5 sm:p-4"
+      className="skip-far group relative flex flex-col overflow-hidden rounded-[1.6rem] bg-[linear-gradient(180deg,var(--c-card-top),var(--c-card))] p-3 shadow-[0_0_0_1px_rgb(212_163_90/.14)_inset] transition-[box-shadow,transform] duration-500 hover:-translate-y-1.5 sm:p-4"
       style={{ ["--c" as string]: p.color }}
       data-product-id={p.id}
     >
@@ -22,7 +22,7 @@ export async function ProductCard({ p, priority }: { p: ProductCardDTO; priority
       <Link href={`/products/${p.line}/${p.slug}`} className="relative block">
         <div
           className="relative aspect-[4/5] overflow-hidden rounded-[1.2rem]"
-          style={{ background: `radial-gradient(80% 55% at 50% 100%, color-mix(in oklab, ${p.color} 60%, transparent) 0%, color-mix(in oklab, ${p.color} 14%, transparent) 55%, transparent 80%), #0F0A07` }}
+          style={{ background: `radial-gradient(80% 55% at 50% 100%, color-mix(in oklab, ${p.color} 60%, transparent) 0%, color-mix(in oklab, ${p.color} 14%, transparent) 55%, transparent 80%), var(--c-tile)` }}
         >
           <span aria-hidden className="absolute bottom-[6%] left-1/2 h-4 w-1/2 -translate-x-1/2 " style={{ background: `radial-gradient(closest-side, color-mix(in oklab, ${p.color} 80%, white), transparent)`, opacity: 0.5 }} />
           <div className="absolute inset-x-4 top-5 bottom-4 transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover:-translate-y-2 group-hover:scale-[1.06]">
@@ -47,7 +47,7 @@ export async function ProductCard({ p, priority }: { p: ProductCardDTO; priority
         ) : <span className="text-sm font-medium text-ink-muted">{t("askForPrice")}</span>}
         <AddToOrderButton
           variant="outline"
-          className="h-9 border border-gold/40 px-3 text-xs text-ink hover:border-primary hover:bg-primary hover:text-white max-sm:w-full max-sm:px-1"
+          className="h-9 border border-gold/40 px-3 text-xs text-ink hover:border-primary hover:bg-primary hover:text-on-primary max-sm:w-full max-sm:px-1"
           item={{ productId: p.id, variantId: v?.id, slug: p.slug, line: p.line, name: p.name, size: v && (v.label.ar || v.label.en) ? v.label : undefined, price: v?.price ?? null, image: p.image?.url }}
         />
       </div>

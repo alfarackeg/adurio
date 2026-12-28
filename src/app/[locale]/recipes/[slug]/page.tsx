@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getRecipe, getRecipes } from "@/lib/catalog";
 import { getSiteSettings } from "@/lib/settings";
 import { loc, siteUrl } from "@/config/site";
-import { L } from "@/lib/format";
+import { clip, L } from "@/lib/format";
 import { cupVolume } from "@/lib/cup-volume";
 import { pieceMl } from "@/lib/price-overlay";
 import { renderMarkdown } from "@/lib/markdown";
@@ -26,9 +26,10 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/recipes/
   const { locale, slug } = await params;
   const r = await getRecipe(slug);
   if (!r) return {};
+  const what = r.ingredients.map((i) => L(i.text, locale)).join(locale === "ar" ? "، " : ", ");
   return {
     title: L(r.title, locale),
-    description: L(r.summary, locale) || undefined,
+    description: clip(`${L(r.summary, locale)} ${locale === "ar" ? "المكونات" : "Ingredients"}: ${what}`),
     alternates: { canonical: `/${locale}/recipes/${slug}`, languages: { "ar-EG": `/ar/recipes/${slug}`, en: `/en/recipes/${slug}`, "x-default": `/ar/recipes/${slug}` } },
     openGraph: r.image ? { images: [{ url: r.image }] } : undefined,
   };
@@ -138,7 +139,7 @@ export default async function RecipePage({ params }: PageProps<"/[locale]/recipe
               {steps.map((s, k) => (
                 <li key={k}>
                   <Reveal delay={k * 0.06} className="relative flex items-start gap-6 rounded-[1.2rem] p-2 transition hover:bg-white/[0.02]">
-                    <span className="relative grid size-11 shrink-0 place-items-center rounded-full border border-gold/50 bg-[#120C08] font-display text-xl font-bold text-gold shadow-[0_0_24px_-6px_rgb(212_163_90/.6)]">{k + 1}</span>
+                    <span className="relative grid size-11 shrink-0 place-items-center rounded-full border border-gold/50 bg-(--c-mix) font-display text-xl font-bold text-gold shadow-[0_0_24px_-6px_rgb(212_163_90/.6)]">{k + 1}</span>
                     <p className="pt-2 text-lg leading-relaxed">{s}</p>
                   </Reveal>
                 </li>

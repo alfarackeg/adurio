@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { clsx } from "clsx";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { useNavData } from "./NavData";
+import { ThemeToggle } from "./ThemeToggle";
 import { SearchResults } from "./SearchResults";
 import { useOrderCount } from "@/lib/order-list";
 import { buttonClass } from "@/components/ui/Button";
@@ -94,12 +95,12 @@ export function Header({ logo, whatsappHref, telHref }: Props) {
     <header
       className={clsx(
         "sticky top-0 z-50 transition-[background-color,box-shadow] duration-300",
-        scrolled ? "border-b border-gold/15 bg-[#0D0907] shadow-header" : "border-b border-transparent bg-transparent",
+        scrolled ? "border-b border-gold/15 bg-background shadow-header" : "border-b border-transparent bg-transparent",
       )}
       onMouseLeave={closeMegaSoon}
     >
       <div
-        className="container-page flex h-(--header-h) items-center gap-3"
+        className="container-page flex h-(--header-h) items-center gap-3 max-[23rem]:gap-1.5"
       >
         <button
           type="button"
@@ -156,7 +157,7 @@ export function Header({ logo, whatsappHref, telHref }: Props) {
           ))}
         </nav>
 
-        <div className="ms-auto flex items-center gap-1 sm:gap-2">
+        <div className="ms-auto flex items-center gap-1 max-[23rem]:gap-0 max-[23rem]:[&>*]:size-9 sm:gap-2">
           <button
             type="button"
             className="grid size-10 place-items-center rounded-pill hover:bg-white/[0.06]"
@@ -165,6 +166,7 @@ export function Header({ logo, whatsappHref, telHref }: Props) {
           >
             <SearchIcon className="size-5" />
           </button>
+          <ThemeToggle />
           <LanguageSwitch />
           <Link
             href="/order"
@@ -179,7 +181,7 @@ export function Header({ logo, whatsappHref, telHref }: Props) {
                   initial={reduce ? false : { scale: 0.4, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
                   exit={{ scale: 0.4, opacity: 0 }}
-                  className="absolute -end-0.5 -top-0.5 grid min-w-5 place-items-center rounded-pill bg-secondary px-1 text-[0.7rem] leading-5 font-bold text-white"
+                  className="absolute -end-0.5 -top-0.5 grid min-w-5 place-items-center rounded-pill bg-secondary px-1 text-[0.7rem] leading-5 font-bold text-on-primary"
                 >
                   {count}
                 </motion.span>
@@ -214,7 +216,7 @@ export function Header({ logo, whatsappHref, telHref }: Props) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2 }}
-            className="absolute inset-x-0 top-full hidden border-y border-gold/15 bg-[#0D0907]/[0.98] shadow-[0_40px_80px_-30px_rgb(0_0_0/.9)] lg:block"
+            className="absolute inset-x-0 top-full hidden border-y border-gold/15 bg-background/[0.98] shadow-[0_40px_80px_-30px_rgb(var(--shade)/.9)] lg:block"
             onMouseEnter={openMega}
             onMouseLeave={closeMegaSoon}
             // A taste link can lead to the page already open, where the pathname doesn't change.
@@ -247,7 +249,7 @@ function MegaMenuContent() {
                 style={{ ["--tile" as string]: line.color }}
               >
                 <span aria-hidden className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100" style={{ background: `radial-gradient(80% 120% at 10% 50%, color-mix(in oklab, ${line.color} 30%, transparent), transparent 70%)` }} />
-                <span className="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl" style={{ background: `radial-gradient(circle at 50% 80%, color-mix(in oklab, ${line.color} 60%, transparent), #120C08 75%)` }} aria-hidden>
+                <span className="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl" style={{ background: `radial-gradient(circle at 50% 80%, color-mix(in oklab, ${line.color} 60%, transparent), var(--c-mix) 75%)` }} aria-hidden>
                   {line.image ? <Image src={line.image} alt="" width={40} height={64} className="h-[86%] w-auto object-contain transition-transform duration-500 group-hover:-translate-y-1 group-hover:scale-110" /> : <span className="size-6 rounded-full bg-(--tile)" />}
                 </span>
                 <span className="relative">
@@ -330,7 +332,7 @@ function SearchOverlay({ open, onClose }: { open: boolean; onClose: () => void }
               router.push(query ? `/products?q=${encodeURIComponent(query)}` : "/products");
             }}
           >
-            <div className="glass mx-auto flex max-w-2xl items-center gap-2 rounded-pill p-2 shadow-[0_30px_80px_-20px_rgb(0_0_0/.9)]">
+            <div className="glass mx-auto flex max-w-2xl items-center gap-2 rounded-pill p-2 shadow-[0_30px_80px_-20px_rgb(var(--shade)/.9)]">
               <SearchIcon className="ms-3 size-5 shrink-0 text-ink-muted" />
               <input
                 autoFocus
@@ -373,7 +375,7 @@ function MobileDrawer({
             animate={{ x: 0 }}
             exit={{ x: offscreen }}
             transition={{ type: "spring", damping: 30, stiffness: 300 }}
-            className="fixed inset-y-0 start-0 z-50 flex w-[86vw] max-w-sm flex-col border-e border-gold/15 bg-[#0D0907] bg-[radial-gradient(80%_40%_at_0%_0%,rgb(235_84_53/.18),transparent_70%)] shadow-[0_0_80px_rgb(0_0_0/.8)] lg:hidden"
+            className="fixed inset-y-0 start-0 z-50 flex w-[86vw] max-w-sm flex-col border-e border-gold/15 bg-background bg-[radial-gradient(80%_40%_at_0%_0%,rgb(235_84_53/.18),transparent_70%)] shadow-[0_0_80px_rgb(var(--shade)/.8)] lg:hidden"
           >
             <div className="flex h-(--header-h) items-center justify-between border-b border-line px-4 [&_img]:h-9">
               {logo}

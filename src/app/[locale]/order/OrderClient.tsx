@@ -12,6 +12,9 @@ import { governorates } from "@/data/governorates";
 import { CloseIcon, ListIcon, WhatsAppIcon } from "@/components/ui/icons";
 import { FormField, Honeypot, fieldCls, useFocusError } from "@/components/forms/fields";
 
+/** The page's title takes most of a phone's screen: bring the order number into view instead. */
+const showDone = (el: HTMLElement | null) => el?.scrollIntoView({ block: "center" });
+
 const never = () => () => {};
 let known: LastOrder | null | undefined;
 const readLast = () => (known === undefined ? (known = lastOrder()) : known);
@@ -39,7 +42,7 @@ export function OrderClient({ currency, note, telHref }: Props) {
 
   if (done) {
     return (
-      <div className="lux-form mx-auto max-w-xl p-10 text-center">
+      <div ref={showDone} className="lux-form mx-auto max-w-xl scroll-mt-28 p-10 text-center max-sm:p-6">
         <span className="mx-auto grid size-16 place-items-center rounded-full border border-gold/50 text-3xl text-gold shadow-[0_0_40px_-8px_rgb(212_163_90/.7)]">✓</span>
         <h2 className="mt-4 text-3xl font-black">{t("order.thanksTitle")}</h2>
         <p className="mt-3 text-ink-muted">{t("order.thanksText", { ref: done.ref })}</p>
@@ -84,7 +87,7 @@ export function OrderClient({ currency, note, telHref }: Props) {
       });
       if (!r.ok) {
         if (r.error === "phone") setErrors({ phone: t("order.invalidPhone") });
-        else if (r.error === "invalid" && r.fields?.length) setErrors(Object.fromEntries(r.fields.map((f) => [f, t("common.required")])));
+        else if (r.error === "invalid" && r.fields?.length) setErrors(Object.fromEntries(r.fields.map((f) => [f, t(f === "phone" ? "order.invalidPhone" : "common.required")])));
         setFormError(r.error === "tooMany" ? t("common.tooMany") : r.error === "server" ? t("common.errorGeneric") : t("order.fixErrors"));
         return;
       }
@@ -94,7 +97,6 @@ export function OrderClient({ currency, note, telHref }: Props) {
       orderList.clear();
       setDone({ ref: r.ref!, waUrl: r.waUrl });
       if (r.waUrl) window.open(r.waUrl, "_blank", "noopener");
-      window.scrollTo({ top: 0, behavior: "smooth" });
     });
   };
 
@@ -106,7 +108,7 @@ export function OrderClient({ currency, note, telHref }: Props) {
             const key = { productId: i.productId, variantId: i.variantId };
             return (
               <li key={`${i.productId}-${i.variantId ?? ""}`} className="flex items-center gap-3 p-3 max-sm:flex-wrap sm:gap-4 sm:p-4">
-                <Link href={`/products/${i.line}/${i.slug}`} className="relative size-18 shrink-0 overflow-hidden rounded-2xl bg-[radial-gradient(circle_at_50%_70%,rgb(235_84_53/.35),#120C08_75%)]">
+                <Link href={`/products/${i.line}/${i.slug}`} className="relative size-18 shrink-0 overflow-hidden rounded-2xl bg-[radial-gradient(circle_at_50%_70%,rgb(235_84_53/.35),var(--c-mix)_75%)]">
                   {i.image ? <Image src={i.image} alt="" fill sizes="64px" className="object-contain p-1" /> : <ListIcon className="absolute inset-0 m-auto size-6 text-ink-muted" />}
                 </Link>
                 <div className="min-w-0 flex-1 max-sm:basis-[60%]">
