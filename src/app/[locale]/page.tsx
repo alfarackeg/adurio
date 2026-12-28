@@ -14,8 +14,8 @@ import {
 
 /** Hero product line-ups ("line/slug"; centre first). Products without a photo are skipped. */
 const HERO_SETS: Record<string, string[]> = {
-  default: ["syrups/strawberry", "pure-sauces/kiwi", "frappe-mix/coffee"],
-  "/products": ["syrups/strawberry", "pure-sauces/kiwi", "frappe-mix/coffee"],
+  default: ["frappe-mix/coffee", "pure-sauces/blueberry", "syrups/peach"],
+  "/products": ["frappe-mix/coffee", "pure-sauces/blueberry", "syrups/peach"],
   "/recipes": ["syrups/mojito", "syrups/mango", "pure-sauces/passion-fruit"],
   "/products/toppings": ["toppings/chocolate", "toppings/caramel", "toppings/cinnamon-biscuit"],
 };

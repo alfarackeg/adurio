@@ -1,6 +1,6 @@
 import "server-only";
 import type { Localized } from "@/config/site";
-import { NEW_PRODUCTS, PRICES, SIZES } from "../../prisma/price-list";
+import { BEST_SELLERS, NEW_PRODUCTS, PRICES, SIZES } from "../../prisma/price-list";
 import { USES as USE_NAMES, lineCopy } from "../../prisma/seed-data";
 import type { ImageDTO, ProductDTO, VariantDTO } from "./catalog";
 import { newPhotos } from "./new-photos";
@@ -19,6 +19,9 @@ export function withListPrice(line: string, slug: string, variants: VariantDTO[]
   return variants.map((v, i) => (i === 0 ? { ...v, price, label: L(SIZES[line].ar, SIZES[line].en) } : v));
 }
 
+/** Whether a product is a best seller: the list's choice on previews, the admin's star on production. */
+export const isFeatured = (line: string, slug: string, starred: boolean) => (ON ? BEST_SELLERS.includes(`${line}/${slug}`) : starred);
+
 /** Products on the list that are not in the database yet. `have` holds the slugs the line already has. */
 export function listProducts(line: Line, have: Set<string>, order = 1000): ProductDTO[] {
   if (!ON) return [];
@@ -31,7 +34,7 @@ export function listProducts(line: Line, have: Set<string>, order = 1000): Produ
     return {
       id, slug: p.slug, line: line.slug, lineName: line.name, name: L(p.ar, p.en), color: p.color, image, images: image ? [image] : [],
       variants: [{ id: `${id}-v`, label: L(SIZES[line.slug].ar, SIZES[line.slug].en), price: PRICES[line.slug][p.slug], sku: "" }],
-      featured: false, sugarFree: false, tastes: p.tastes, uses: usesOf(best.en, best.ar), sortOrder: order + i,
+      featured: BEST_SELLERS.includes(`${line.slug}/${p.slug}`), sugarFree: false, tastes: p.tastes, uses: usesOf(best.en, best.ar), sortOrder: order + i,
       description: L(copy.ar(p), copy.en(p)), bestUsedIn: best, amazonUrl: null,
       seoTitle: L(copy.seoAr(p), copy.seoEn(p)), seoDesc: L("", ""), pairsWith: [], recipes: [], updatedAt: "2026-12-28T00:00:00.000Z",
     };

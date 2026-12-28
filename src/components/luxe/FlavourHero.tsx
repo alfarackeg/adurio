@@ -219,7 +219,7 @@ export function FlavourHero({ scenes, since, productCta, rtl, labels }: {
     <motion.section
       ref={ref}
       data-eco={eco || undefined}
-      className="flavour-hero relative isolate -mt-[var(--header-h)] flex flex-col md:min-h-[max(44rem,calc(100svh-2.25rem))] overflow-hidden bg-[#0D0907] text-ink select-none"
+      className="flavour-hero relative isolate -mt-[var(--header-h)] flex flex-col md:min-h-[max(44rem,calc(100svh-2.25rem))] overflow-clip bg-[#0D0907] text-ink select-none"
       style={{ touchAction: "pan-y" }}
       aria-roledescription="carousel"
       aria-label={scenes[i].title}
@@ -295,6 +295,8 @@ export function FlavourHero({ scenes, since, productCta, rtl, labels }: {
 
 /** Just above the widest bottle on each screen: a bigger photo only costs memory and decoding time. */
 const BOTTLE_SIZES = "(min-width: 768px) 16vw, 30vw";
+/** Frappé cans are about twice as wide as a bottle of the same height. */
+const CAN_SIZES = "(min-width: 768px) 30vw, 48vw";
 
 // The pieces below are memoised so that changing flavour renders only the new copy, not every bottle and button again.
 
@@ -316,7 +318,7 @@ const Cast = memo(function Cast({ scene, first, rise, lite, rtl, sx, sy }: {
             <div className={`relative h-full ${rise ? "flavour-rise" : ""}`} style={{ aspectRatio: String(photo.width / photo.height) }}>
               <div className="absolute -bottom-6 left-1/2 h-14 w-[170%] -translate-x-1/2 bg-[radial-gradient(closest-side,rgb(0_0_0/.5),transparent)]" />
               <div className="flavour-bob absolute inset-0">
-                <Image src={photo.url} alt="" fill priority={first} loading={first ? undefined : "eager"} decoding="sync" sizes={BOTTLE_SIZES} draggable={false} className="object-contain md:drop-shadow-[0_30px_30px_rgba(0,0,0,0.4)]" />
+                <Image src={photo.url} alt="" fill priority={first} loading={first ? undefined : "eager"} decoding="sync" sizes={photo.width / photo.height > 0.35 ? CAN_SIZES : BOTTLE_SIZES} draggable={false} className="object-contain md:drop-shadow-[0_30px_30px_rgba(0,0,0,0.4)]" />
               </div>
             </div>
           </div>

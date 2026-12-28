@@ -46,6 +46,16 @@ export const PRICES: Record<string, Record<string, number>> = {
 };
 
 /** Products on the price list that the catalogue did not have yet. */
+/**
+ * Best sellers on the home page, in order. Blueberry, passion fruit, mojito, blue curaçao and peach were picked by Feras (2026-12-28);
+ * vanilla, caramel and hazelnut are the usual top coffee flavours in shop rankings (WebstaurantStore, Galaxus). Not Adurio's own sales figures.
+ * Loaded like the prices: from here on previews, once into the database (the admin's Featured star) on production.
+ */
+export const BEST_SELLERS = [
+  "pure-sauces/blueberry", "pure-sauces/passion-fruit", "syrups/mojito", "syrups/blue-curacao",
+  "syrups/peach", "syrups/vanilla", "syrups/caramel", "syrups/hazelnut",
+];
+
 export const NEW_PRODUCTS: Record<string, P[]> = {
   syrups: [
     { slug: "caramel", ar: "كراميل", en: "Caramel", color: "#B8742A", tastes: ["sweet-creamy"], uses: ["coffee", "frappe", "milkshake"] },

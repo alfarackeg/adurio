@@ -220,7 +220,12 @@ async function loadPriceList() {
       }));
     }
   }
-  await db.$transaction([...work, db.siteSetting.create({ data: { key, value: { loaded: true } } })]);
+  // The home page's best sellers replace the stars set by the first seed.
+  const stars = [
+    db.product.updateMany({ data: { featured: false } }),
+    ...list.BEST_SELLERS.map((k) => k.split("/")).map(([line, slug]) => db.product.updateMany({ where: { slug, category: { slug: line } }, data: { featured: true } })),
+  ];
+  await db.$transaction([...work, ...stars, db.siteSetting.create({ data: { key, value: { loaded: true } } })]);
   // Same flavour in the other lines, both ways.
   for (const slug of new Set(Object.values(list.NEW_PRODUCTS).flat().map((p) => p.slug))) {
     const same = await db.product.findMany({ where: { slug }, select: { id: true } });

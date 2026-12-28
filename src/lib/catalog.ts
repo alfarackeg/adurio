@@ -5,7 +5,7 @@ import { db } from "./db";
 import type { Prisma } from "@/generated/prisma/client";
 import { CONTENT_TAG } from "./cache";
 import { newPhotos, replacementFor } from "./new-photos";
-import { listProducts, withListPrice } from "./price-overlay";
+import { isFeatured, listProducts, withListPrice } from "./price-overlay";
 import { faq } from "../../prisma/seed-data";
 import { fromList, listRecipes } from "./recipe-overlay";
 import { usesOf } from "./uses";
@@ -132,7 +132,7 @@ function mapCard(p: ProductRow): ProductCardDTO {
     color: p.brandColor,
     image: mainImage(p),
     variants: withListPrice(p.category.slug, p.slug, p.variants.map((v) => ({ id: v.id, label: L(v.labelAr, v.labelEn), price: v.price === null ? null : Number(v.price), sku: v.sku }))),
-    featured: p.featured,
+    featured: isFeatured(p.category.slug, p.slug, p.featured),
     sugarFree: p.sugarFree,
     tastes: p.tasteGroups.map((t) => t.slug),
     uses: usesOf(p.bestUsedInEn, p.bestUsedInAr),
