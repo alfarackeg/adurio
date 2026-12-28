@@ -68,6 +68,7 @@ const MONIN_UK = "https://www.syrupsandstuff.co.uk/acatalog/Monin_";
 const MONIN_AZ = "https://a1coffee.net/pages/monin-syrup-recipes";
 const SIMPLY = "https://www.smartuk.net/wp-content/uploads/products/documents/HT811_simplyrecipe.pdf";
 const SIMPLY_WINTER = "https://www.smartuk.net/wp-content/uploads/products/documents/HT802_simplyrecipeautumnwinter.pdf";
+const POPCORN = "https://www.syrupsandstuff.co.uk/acatalog/Monin-Popcorn-Recipes.html";
 const uk = (page: string) => `${MONIN_UK}${page}_Recipes.html`;
 
 const recipe = (from: string, slug: string, title: Text, summary: Text, ingredients: Ing[], steps: Text[], minutes: number, kind: RecipeSeed["kind"] = "DRINK"): RecipeSeed => {
@@ -524,4 +525,28 @@ export const MORE_RECIPES: RecipeSeed[] = [
   cold("circus-soda", "cotton-candy-soda", ["صودا شعر البنات", "Cotton candy soda"], ["صودا زرقا بسيطة بيحبها الكل.", "A simple blue soda for everyone."], [syrup("blue-cotton-candy", 30)], [soda(180)]),
   cold("freestyle-quencher", "cotton-candy-pineapple-soda", ["صودا شعر البنات وأناناس", "Cotton candy pineapple soda"], ["شعر البنات وأناناس وليمونادة.", "Cotton candy, pineapple and lemonade."], [syrup("blue-cotton-candy", 30)], [pineJuice(60), lemonade(60), soda(60)]),
   milkshake("strawberry-cotton-candy-shake", "strawberry-cotton-candy-milkshake", ["ميلك شيك فراولة وشعر البنات", "Strawberry cotton candy milkshake"], ["فراولة وشعر البنات وآيس كريم.", "Strawberry, cotton candy and ice cream."], [syrup("blue-cotton-candy", 22.5), pure("strawberry", 22.5)], [milk(60), scoops(4)]),
+
+  // Cinnamon, popcorn and chocolate cookies
+  hotCoffee("cinnamon-cappuccino", "cinnamon-cappuccino", ["كابتشينو قرفة", "Cinnamon cappuccino"], ["كابتشينو صغير ودافي بطعم القرفة.", "A small, warm cappuccino with cinnamon."], [syrup("cinnamon", 15)], [shots(1), steamed(60)]),
+  hotCoffee("cinnamon-roll-latte", "cinnamon-vanilla-latte", ["لاتيه قرفة وفانيليا", "Cinnamon vanilla latte"], ["طعم السينابون في كوباية لاتيه.", "Cinnamon roll taste in a latte."], [syrup("cinnamon", 22.5), syrup("vanilla", 22.5)], [shots(2), steamed(180)]),
+  hotCoffee("hot-cinnamon-roll-latte", "cinnamon-caramel-latte", ["لاتيه قرفة وكراميل", "Cinnamon caramel latte"], ["قرفة كتير وكراميل، حلو ودافي.", "Plenty of cinnamon and caramel, sweet and warm."], [syrup("cinnamon", 30), syrup("caramel", 15)], [shots(1), steamed(180)]),
+  hotCoffee("cinnamon-mocha", "cinnamon-mocha", ["موكا بالقرفة", "Cinnamon mocha"], ["شوكولاتة غامقة بلمسة قرفة.", "Dark chocolate with a touch of cinnamon."], [syrup("cinnamon", 15), topping("chocolate", 30)], [shots(1), steamed(180)]),
+  hotCoffee("cinnamon-white-mocha", "cinnamon-white-mocha", ["موكا بيضاء بالقرفة", "Cinnamon white mocha"], ["شوكولاتة بيضاء كريمي مع القرفة.", "Creamy white chocolate with cinnamon."], [syrup("cinnamon", 15), topping("white-chocolate", 30)], [shots(2), steamed(180)]),
+  hotCoffee("cinnamon-french-toast-latte", "cinnamon-marshmallow-latte", ["لاتيه قرفة ومارشميلو", "Cinnamon marshmallow latte"], ["مارشميلو محمص وقرفة على لاتيه سخن.", "Toasted marshmallow and cinnamon in a hot latte."], [syrup("cinnamon", 15), syrup("toasted-marshmallow", 15)], [shots(2), steamed(180)]),
+  icedCoffee("cinnamon-shaken-espresso", "cinnamon-iced-latte", ["آيس لاتيه قرفة", "Cinnamon iced latte"], ["إسبريسو وقرفة ولبن ساقع.", "Espresso, cinnamon and cold milk."], [syrup("cinnamon", 30)], [shots(2), milk(150)]),
+  icedCoffee("cherry-spiced-iced-coffee", "cinnamon-cherry-iced-latte", ["آيس لاتيه كريز وقرفة", "Cherry cinnamon iced latte"], ["كريز بلمسة قرفة خفيفة على لبن ساقع.", "Cherry with a light touch of cinnamon over cold milk."], [syrup("cherry", 22.5), syrup("cinnamon", 7.5)], [shots(1), milk(150)]),
+  cold("apple-pie-lemonade", "apple-cinnamon-lemonade", ["ليمونادة تفاح وقرفة", "Apple cinnamon lemonade"], ["طعم فطيرة التفاح في ليمونادة.", "Apple pie taste in a lemonade."], [syrup("cinnamon", 15), pure("green-apple", 15)], [lemonade(210)]),
+  cold("cinnamon-banana-lemonade", "banana-cinnamon-lemonade", ["ليمونادة موز وقرفة", "Banana cinnamon lemonade"], ["موز وقرفة وليمونادة، خلطة مختلفة.", "Banana, cinnamon and lemonade: something different."], [syrup("cinnamon", 15), pure("banana", 15)], [lemonade(210)]),
+  cold("spiced-pom-soda", "pomegranate-cinnamon-soda", ["صودا رمان وقرفة", "Pomegranate cinnamon soda"], ["رمان وقرفة وأناناس على صودا.", "Pomegranate, cinnamon and pineapple over soda."], [syrup("cinnamon", 15), syrup("pomegranate", 15)], [pineJuice(30), soda(150)]),
+  cold("cinnamon-peach-tea", "peach-cinnamon-iced-tea", ["آيس تي خوخ وقرفة", "Peach cinnamon iced tea"], ["شاي ساقع بالخوخ والقرفة.", "Iced tea with peach and cinnamon."], [syrup("cinnamon", 15), syrup("peach", 6)], [tea(210)]),
+  milkshake("snickerdoodle-shake", "cinnamon-cookie-milkshake", ["ميلك شيك قرفة وبسكويت", "Cinnamon cookie milkshake"], ["قرفة وبسكويت وآيس كريم فانيليا.", "Cinnamon, biscuit and vanilla ice cream."], [syrup("cinnamon", 15), topping("cinnamon-biscuit", 15)], [milk(30), scoops(3)]),
+  hotCoffee("https://www.homegrounds.co/popcorn-latte/", "popcorn-latte", ["لاتيه فشار", "Popcorn latte"], ["لاتيه بطعم الفشار بالزبدة.", "A latte with a buttery popcorn taste."], [syrup("popcorn", 20)], [shots(2), steamed(150)]),
+  icedCoffee("https://www.nextdaycoffee.co.uk/blog/monin-recipe-idea/", "popcorn-caramel-iced-latte", ["آيس لاتيه فشار بالكراميل", "Caramel popcorn iced latte"], ["فشار بالكراميل بتاع السينما، على قهوة ساقعة.", "Cinema caramel popcorn over iced coffee."], [syrup("popcorn", 15), syrup("caramel", 15)], [shots(2), milk(150)]),
+  // The source uses a crème brûlée syrup; ours is caramel.
+  hotCoffee(POPCORN, "popcorn-caramel-latte", ["لاتيه فشار وكراميل", "Caramel popcorn latte"], ["فشار ولمسة كراميل على لاتيه سخن.", "Popcorn and a touch of caramel in a hot latte."], [syrup("popcorn", 20), syrup("caramel", 10)], [shots(1), steamed(120)]),
+  frappeDrink("POPCORN", "popcorn-vanilla-frappe", ["فرابيه فشار", "Popcorn frappé"], ["فشار وفانيليا مضروبين بالثلج.", "Popcorn and vanilla blended with ice."], [syrup("popcorn", 30), frappe("vanilla")], undefined, [], 120),
+  hotCoffee("https://barkonsult.no/blogs/inspiration/chocolate-cookie-latte", "chocolate-cookies-latte", ["لاتيه كوكيز الشوكولاتة", "Chocolate cookies latte"], ["لاتيه كبير بطعم الكوكيز.", "A large latte that tastes of cookies."], [syrup("chocolate-cookies", 20)], [shots(2), steamed(250)]),
+  hotCoffee(uk("chocolate_Cookie"), "chocolate-cookies-caramel-latte", ["لاتيه كوكيز وكراميل", "Caramel cookies latte"], ["كوكيز شوكولاتة وصوص كراميل.", "Chocolate cookies and caramel sauce."], [syrup("chocolate-cookies", 15), topping("caramel", 15)], [shots(1), steamed(150)]),
+  hotCoffee(uk("chocolate_Cookie"), "chocolate-cookies-cappuccino", ["كابتشينو كوكيز الشوكولاتة", "Chocolate cookies cappuccino"], ["رغوة لبن بطعم الكوكيز على إسبريسو.", "Cookie-flavored milk foam over espresso."], [syrup("chocolate-cookies", 30)], [shots(1), steamed(150)]),
+  hotCoffee(uk("chocolate_Cookie"), "chocolate-cookies-almond-latte", ["لاتيه كوكيز ولوز", "Almond cookies latte"], ["كوكيز شوكولاتة ولمسة لوز.", "Chocolate cookies with a touch of almond."], [syrup("chocolate-cookies", 20), syrup("almond", 5)], [shots(1), steamed(100)]),
 ];

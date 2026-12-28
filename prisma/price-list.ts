@@ -27,6 +27,8 @@ export const PRICES: Record<string, Record<string, number>> = {
     // Not on the list. Feras (2026-12-28): every syrup is 180.
     "almond", "cafe-coffee", "coconut", "cola", "energy", "green-mint", "mojito", "passion-fruit", "pina-colada", "pistachio",
     "pomegranate", "sweet-and-sour", "triple-sec", "watermelon", "white-mint",
+    // Added on 2026-12-28 from the labels Feras sent.
+    "chocolate-cookies", "cinnamon", "popcorn",
   ]),
   "pure-sauces": all(190, [
     "banana", "blackberry", "blueberry", "coconut", "green-apple",
@@ -57,6 +59,9 @@ export const NEW_PRODUCTS: Record<string, P[]> = {
     { slug: "candy", ar: "كاندي", en: "Candy", color: "#F06292", tastes: ["sweet-creamy"], uses: ["milkshake", "soda"] },
     { slug: "grape", ar: "عنب", en: "Grape", color: "#6A1B9A", tastes: ["fruity"], uses: ["soda", "mojito", "juice"] },
     { slug: "lemon", ar: "ليمون", en: "Lemon", color: "#F4D03F", tastes: ["citrus-mint"], uses: ["lemonade", "mojito", "tea"] },
+    { slug: "cinnamon", ar: "قرفة", en: "Cinnamon", color: "#C8713A", tastes: ["coffee-nutty"], uses: ["coffee", "hotChoc", "cakes"] },
+    { slug: "popcorn", ar: "فشار", en: "Popcorn", color: "#F4C842", tastes: ["sweet-creamy"], uses: ["coffee", "frappe", "milkshake"] },
+    { slug: "chocolate-cookies", ar: "كوكيز الشوكولاتة", en: "Chocolate Cookies", color: "#7A4A2E", tastes: ["sweet-creamy"], uses: ["coffee", "frappe", "milkshake"] },
   ],
   "pure-sauces": [
     { slug: "banana", ar: "موز", en: "Banana", color: "#F2CF4A", tastes: ["fruity", "tropical"], uses: ["milkshake", "smoothie"] },
