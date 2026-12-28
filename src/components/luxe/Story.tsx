@@ -4,7 +4,7 @@ import { animate, motion, useInView, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 
 /**
- * "Since 1882" statement: the words are simply there (Feras, 2026-12-28: no writing effect),
+ * "Since 2019" statement: the words are simply there (Feras, 2026-12-28: no writing effect),
  * and the real numbers (founding year, flavours, product lines) count up.
  */
 export function Story({ eyebrow, title, text, stats }: {

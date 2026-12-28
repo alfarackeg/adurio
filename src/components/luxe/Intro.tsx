@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 /**
- * Opening curtain, once per browser session: the logo rises out of the dark with "Since 1882", then the curtain splits.
+ * Opening curtain, once per browser session: the logo rises out of the dark with "Since 2019", then the curtain splits.
  * It has to be the first thing in <body>: the browser paints a page while it is still arriving, so anything placed
  * before it flashes on screen first. For the same reason it runs on CSS and one inline script, without waiting for React.
  */

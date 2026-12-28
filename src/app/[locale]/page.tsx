@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { getCategories, getHomeData, getProducts, getRecipes, HOME_SECTIONS, type HomeSectionKey } from "@/lib/catalog";
 import { getSiteSettings } from "@/lib/settings";
 import { L } from "@/lib/format";
+import { foundingYear } from "@/lib/founding-year";
 import { FlavourHero, type FlavourScene } from "@/components/luxe/FlavourHero";
 import { fruitsFor } from "@/components/luxe/Fruit";
 import { Story } from "@/components/luxe/Story";
@@ -11,6 +12,8 @@ import {
   BestSellersSection, KitSection, LinesSection, RecipesSection, ReviewsSection,
   SocialSection, VideoSection, WholesaleSection, WhySection,
 } from "@/components/home/sections";
+
+const HERO_OPENER = "/products/syrups/blue-curacao";
 
 /** Hero product line-ups ("line/slug"; centre first). Products without a photo are skipped. */
 const HERO_SETS: Record<string, string[]> = {
@@ -63,6 +66,10 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
     }
   }
 
+  // Blue curaçao, the best seller, opens the site (Feras, 2026-12-28); the others follow in turn.
+  const opener = scenes.findIndex((s) => s.productHref === HERO_OPENER);
+  if (opener > 0) scenes.unshift(...scenes.splice(opener, 1));
+
   const render: Record<HomeSectionKey, () => ReactNode> = {
     hero: () => (
       <FlavourHero
@@ -79,7 +86,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         title={L(text.storyTitle, locale)}
         text={L(text.storyText, locale)}
         stats={[
-          { value: 1882, label: t("home.statSince"), plain: true },
+          { value: Number(foundingYear(settings.brand.since)), label: t("home.statSince"), plain: true },
           { value: products.length, label: t("home.statProducts") },
           { value: categories.length, label: t("home.statLines") },
         ]}

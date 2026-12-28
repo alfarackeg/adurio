@@ -87,7 +87,7 @@ export async function LinesSection({ categories, text }: { categories: CategoryD
 export async function BestSellersSection({ products, text }: { products: ProductCardDTO[]; text: Text }) {
   // The chosen order first; anything else starred in the admin follows.
   const rank = (p: ProductCardDTO) => { const i = BEST_SELLERS.indexOf(`${p.line}/${p.slug}`); return i < 0 ? BEST_SELLERS.length : i; };
-  const featured = products.filter((p) => p.featured && p.image).sort((a, b) => rank(a) - rank(b)).slice(0, 8);
+  const featured = products.filter((p) => p.featured && p.image).sort((a, b) => rank(a) - rank(b)).slice(0, 12);
   if (!featured.length) return null;
   const [locale, t] = await Promise.all([getLocale(), getTranslations("home")]);
   return (

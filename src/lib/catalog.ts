@@ -4,13 +4,14 @@ import type { Localized } from "@/config/site";
 import { db } from "./db";
 import type { Prisma } from "@/generated/prisma/client";
 import { CONTENT_TAG } from "./cache";
+import { newYear } from "./founding-year";
 import { newPhotos, replacementFor } from "./new-photos";
 import { isFeatured, listProducts, withListPrice } from "./price-overlay";
 import { faq } from "../../prisma/seed-data";
-import { fromList, listRecipes } from "./recipe-overlay";
+import { fromList, isFinish, listRecipes } from "./recipe-overlay";
 import { usesOf } from "./uses";
 
-const L = (ar: string, en: string): Localized => ({ ar, en });
+const L = (ar: string, en: string): Localized => ({ ar: newYear(ar), en: newYear(en) });
 // Each deployment re-runs the seed, so its cache entries must not be shared with older deployments.
 const BUILD = process.env.VERCEL_DEPLOYMENT_ID || process.env.VERCEL_GIT_COMMIT_SHA || `local-${process.pid}`;
 const cached = <A extends unknown[], R>(fn: (...a: A) => Promise<R>, key: string) =>
@@ -109,10 +110,13 @@ const photoSelect = {
 } satisfies Prisma.ProductSelect;
 type PhotoRow = Prisma.ProductGetPayload<{ select: typeof photoSelect }>;
 
-/** A product's photos, with a new bundled photo standing in when it has none. */
+/**
+ * A product's photos. Until launch, a new bundled photo stands in when it has none; the first production deployment saves those
+ * in the database (seedProductPhotos), and from then on the admin decides.
+ */
 function mapImages(p: Pick<PhotoRow, "id" | "slug" | "nameAr" | "nameEn" | "images"> & { category: { slug: string } }): ImageDTO[] {
   if (p.images.length) return p.images.map(mapImage);
-  const photo = newPhotos[`${p.category.slug}/${p.slug}`];
+  const photo = process.env.VERCEL_ENV !== "production" && newPhotos[`${p.category.slug}/${p.slug}`];
   return photo ? [{ id: `new-${p.id}`, alt: L(p.nameAr, p.nameEn), kind: "CUTOUT", ...photo }] : [];
 }
 
@@ -121,6 +125,9 @@ function mainImage(p: Parameters<typeof mapImages>[0]): ImageDTO | null {
   const images = mapImages(p);
   return images.find((i) => i.kind === "CUTOUT") ?? images[0] ?? null;
 }
+
+/** Only products with a photo are shown to visitors (Feras, 2026-12-28). One comes back by itself once a photo is added in the admin. */
+const shown = <T extends { image: ImageDTO | null }>(list: T[]) => list.filter((p) => p.image);
 
 function mapCard(p: ProductRow): ProductCardDTO {
   return {
@@ -143,12 +150,17 @@ function mapCard(p: ProductRow): ProductCardDTO {
 const recipeProducts = {
   ingredients: { orderBy: { sortOrder: "asc" }, include: { product: { select: photoSelect } } },
 } satisfies Prisma.RecipeInclude;
-type RecipeRow = Prisma.RecipeGetPayload<object> & { ingredients: { product: PhotoRow | null }[] };
+type RecipeRow = Prisma.RecipeGetPayload<object> & { ingredients: { textEn: string; product: PhotoRow | null }[] };
+
+/** A product of ours that visitors can't see for want of a photo. */
+const hiddenProduct = (p: Parameters<typeof mainImage>[0] | null) => !!p && !mainImage(p);
+/** A recipe goes with the product it needs. One that is only an optional finish is left out of the ingredients instead. */
+const needsHidden = (list: { textEn: string; product: Parameters<typeof mainImage>[0] | null }[]) => list.some((i) => hiddenProduct(i.product) && !isFinish(i.textEn));
 
 const mapRecipeCard = (r: RecipeRow): RecipeCardDTO => ({
   id: r.id, slug: r.slug, kind: r.kind, title: L(r.titleAr, r.titleEn), summary: L(r.summaryAr, r.summaryEn), image: r.image, prepMinutes: r.prepMinutes, servings: r.servings, updatedAt: r.updatedAt.toISOString(),
   uses: usesOf(r.titleEn, r.titleAr), tastes: r.ingredients.find((i) => i.product)?.product?.tasteGroups.map((g) => g.slug) ?? [],
-  products: r.ingredients.flatMap(({ product: p }) => (p && p.active && p.category.active ? [{ id: p.id, slug: p.slug, name: L(p.nameAr, p.nameEn), color: p.brandColor, image: mainImage(p) }] : [])),
+  products: r.ingredients.flatMap(({ product: p }) => (p && p.active && p.category.active && mainImage(p) ? [{ id: p.id, slug: p.slug, name: L(p.nameAr, p.nameEn), color: p.brandColor, image: mainImage(p) }] : [])),
 });
 
 /** Recipes whose main product (or own photo) can be shown come first. */
@@ -165,7 +177,6 @@ export const getCategories = cached(
         where: { active: true },
         orderBy: { sortOrder: "asc" },
         include: {
-          _count: { select: { products: { where: { active: true } } } },
           products: {
             where: { active: true },
             orderBy: [{ featured: "desc" }, { sortOrder: "asc" }],
@@ -176,13 +187,11 @@ export const getCategories = cached(
       return rows.map((c) => {
         const listed = listProducts({ slug: c.slug, name: L(c.nameAr, c.nameEn) }, new Set(c.products.map((p) => p.slug)));
         const products = [...c.products.map((p) => ({ slug: p.slug, name: L(p.nameAr, p.nameEn), color: p.brandColor, image: mainImage(p) })), ...listed.map(({ slug, name, color, image }) => ({ slug, name, color, image }))];
-        const withPhoto = products.filter((p) => p.image);
-        // Real photos only once any exist; drawn bottles only for a line with no photos at all.
-        const showcase = (withPhoto.length ? withPhoto : products).slice(0, 3);
+        const visible = shown(products);
         return {
           id: c.id, slug: c.slug, name: L(c.nameAr, c.nameEn), blurb: L(c.blurbAr, c.blurbEn), intro: L(c.introAr, c.introEn),
-          image: c.image, color: c.color, seoTitle: L(c.seoTitleAr, c.seoTitleEn), seoDesc: L(c.seoDescAr, c.seoDescEn), count: c._count.products + listed.length,
-          showcase,
+          image: c.image, color: c.color, seoTitle: L(c.seoTitleAr, c.seoTitleEn), seoDesc: L(c.seoDescAr, c.seoDescEn), count: visible.length,
+          showcase: visible.slice(0, 3),
         };
       });
     }),
@@ -209,7 +218,7 @@ export const getProducts = cached(
       const lines = await db.category.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } });
       return lines.flatMap((c) => {
         const own = cards.filter((p) => p.line === c.slug);
-        return [...own, ...listProducts({ slug: c.slug, name: L(c.nameAr, c.nameEn) }, new Set(own.map((p) => p.slug)))];
+        return shown([...own, ...listProducts({ slug: c.slug, name: L(c.nameAr, c.nameEn) }, new Set(own.map((p) => p.slug)))]);
       });
     }),
   "products",
@@ -233,13 +242,14 @@ export const getProduct = cached(
       const extra = (await listed()).filter((x) => x.slug === slug);
       if (!p) {
         const own = extra.find((x) => x.line === line);
-        if (!own) return null;
+        if (!own?.image) return null;
         const recipes = listRecipes(await getProducts(), await hiddenRecipes(), { line, slug });
         const pairs = await db.product.findMany({ where: { slug, active: true, category: { active: true, slug: { not: line } } }, include: productInclude });
-        return { ...own, recipes, pairsWith: [...pairs.map(mapCard), ...extra.filter((x) => x.line !== line)] };
+        return { ...own, recipes, pairsWith: shown([...pairs.map(mapCard), ...extra.filter((x) => x.line !== line)]) };
       }
+      if (!mainImage(p)) return null;
       const recipes = new Map<string, RecipeCardDTO>();
-      for (const ing of p.ingredients) if (ing.recipe.published && !fromList(ing.recipe.slug)) recipes.set(ing.recipe.id, mapRecipeCard(ing.recipe));
+      for (const ing of p.ingredients) if (ing.recipe.published && !fromList(ing.recipe.slug) && !needsHidden(ing.recipe.ingredients)) recipes.set(ing.recipe.id, mapRecipeCard(ing.recipe));
       for (const r of listRecipes(await getProducts(), await hiddenRecipes(), { line, slug })) recipes.set(r.id, r);
       return {
         ...mapCard(p),
@@ -249,7 +259,7 @@ export const getProduct = cached(
         seoTitle: L(p.seoTitleAr, p.seoTitleEn),
         seoDesc: L(p.seoDescAr, p.seoDescEn),
         images: mapImages(p),
-        pairsWith: [...p.pairsWith.map(mapCard), ...extra],
+        pairsWith: shown([...p.pairsWith.map(mapCard), ...extra]),
         recipes: [...recipes.values()],
         updatedAt: p.updatedAt.toISOString(),
       };
@@ -264,7 +274,7 @@ export const getRecipes = cached(
         where: { published: true },
         orderBy: { createdAt: "desc" },
         include: recipeProducts,
-      })).map(mapRecipeCard);
+      })).filter((r) => !needsHidden(r.ingredients)).map(mapRecipeCard);
       const listed = new Map(listRecipes(await getProducts(), await hiddenRecipes()).map(({ steps: _s, notes: _n, ingredients: _i, ...card }) => [card.slug, card]));
       // A recipe that is in both keeps its place among the database's, in the list's wording.
       const first = own.map((r) => listed.get(r.slug) ?? r);
@@ -282,12 +292,12 @@ export const getRecipe = cached(
         where: { slug, published: true },
         include: { ingredients: { orderBy: { sortOrder: "asc" }, include: { product: { include: productInclude } } } },
       });
-      if (!r) return null;
+      if (!r || needsHidden(r.ingredients)) return null;
       return {
         ...mapRecipeCard(r),
         steps: L(r.stepsAr, r.stepsEn),
         notes: L(r.notesAr, r.notesEn),
-        ingredients: r.ingredients.map((i) => ({
+        ingredients: r.ingredients.filter((i) => !hiddenProduct(i.product)).map((i) => ({
           text: L(i.textAr, i.textEn),
           product: i.product && i.product.active && i.product.category.active ? mapCard(i.product) : null,
         })),

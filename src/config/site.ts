@@ -11,7 +11,7 @@ export type SiteSettings = {
   brand: {
     name: Localized;
     tagline: Localized;
-    /** Heritage line shown in the intro, hero and footer, e.g. "Since 1882". */
+    /** Heritage line shown in the intro, hero and footer, e.g. "Since 2019". */
     since: Localized;
     /** Logo files (placeholder SVGs until a real logo is uploaded in the admin). */
     logo: { light: Localized; dark: Localized; mark: string; markDark: string };
@@ -86,7 +86,7 @@ export function defaultSettings(): SiteSettings {
     brand: {
       name: L("أدوريو", "Adurio"),
       tagline: L("تذوق سحر الطبيعة", "Moments of Nature"),
-      since: L("منذ 1882", "Since 1882"),
+      since: L("منذ 2019", "Since 2019"),
       logo: {
         light: L("/brand/logo-ar.svg", "/brand/logo-en.svg"),
         dark: L("/brand/logo-ar-dark.svg", "/brand/logo-en-dark.svg"),
@@ -104,7 +104,7 @@ export function defaultSettings(): SiteSettings {
       hours: L("", ""),
       mapEmbedUrl: "",
     },
-    social: { facebook: "", instagram: "", tiktok: "", youtube: "" },
+    social: { facebook: "https://www.facebook.com/Durio.sauce/", instagram: "https://www.instagram.com/adurio.sauce/", tiktok: "", youtube: "" },
     promo: {
       enabled: true,
       text: L("اطلب الآن على واتساب أو بالتليفون", "Order now on WhatsApp or by phone"),
@@ -127,7 +127,7 @@ export function defaultSettings(): SiteSettings {
       linesTitle: L("اختار النوع اللي يناسبك", "Shop by type"),
       linesSubtitle: L("أربع أنواع لكل مشروب وكل حلو", "Four product lines for every drink and every dessert"),
       bestSellersTitle: L("الأكثر طلبًا", "Best sellers"),
-      storyTitle: L("منذ 1882 وشغفنا واحد: نكهة تحوّل كل كوباية للحظة من سحر الطبيعة.", "Since 1882, one obsession: flavor that turns every cup into a moment of nature."),
+      storyTitle: L("منذ 2019 وشغفنا واحد: نكهة تحوّل كل كوباية للحظة من سحر الطبيعة.", "Since 2019, one obsession: flavor that turns every cup into a moment of nature."),
       storyText: L("سيرب وصوص فواكه وتوبينج وفرابيه ميكس، معمولين للكافيهات والمطاعم والبيت.", "Syrups, pure fruit sauces, toppings and frappé mixes, made for cafés, restaurants and home."),
       kitTitle: L("جهّز طقم الكافيه بتاعك", "Build your café kit"),
       kitText: L(

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import type { SiteSettings } from "@/config/site";
 import { Link } from "@/i18n/navigation";
 import type { NavLine } from "./NavData";
-import { FacebookIcon, InstagramIcon, MailIcon, PhoneIcon, TikTokIcon, WhatsAppIcon } from "@/components/ui/icons";
+import { FacebookIcon, InstagramIcon, MailIcon, PhoneIcon, TikTokIcon, YoutubeIcon, WhatsAppIcon } from "@/components/ui/icons";
 import { NewsletterForm } from "./NewsletterForm";
 
 
@@ -18,6 +18,7 @@ export async function Footer({ settings, locale, logo, whatsappHref, telHref, li
     { href: social.facebook, label: "Facebook", Icon: FacebookIcon },
     { href: social.instagram, label: "Instagram", Icon: InstagramIcon },
     { href: social.tiktok, label: "TikTok", Icon: TikTokIcon },
+    { href: social.youtube, label: "YouTube", Icon: YoutubeIcon },
   ].filter((s) => s.href);
 
   return (

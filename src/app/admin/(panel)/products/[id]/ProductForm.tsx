@@ -107,6 +107,7 @@ export function ProductForm({ initial, defaultCategory, categories, tastes, prod
           <span className="text-xs text-ink-muted">{t("Images are converted to WebP automatically.")}</span>
           <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => e.target.files && addFiles(e.target.files)} />
         </label>
+        {!images.length && <p className="mt-2 text-sm font-semibold text-danger">{t("A product without a photo is not shown on the site.")}</p>}
         {err && <p className="mt-2 text-sm text-danger">{err}</p>}
         <ul className="mt-4 grid gap-3 sm:grid-cols-2">
           {images.map((im, i) => (

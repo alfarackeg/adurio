@@ -11,6 +11,11 @@ import * as d from "./seed-data";
 import * as list from "./price-list";
 import { MORE_RECIPES } from "./recipe-list";
 import { productPhotos } from "./product-photos";
+import { newPhotos } from "../src/lib/new-photos";
+import { defaultSettings } from "../src/config/site";
+
+/** Previews share the live database, so what changes it for good runs on production deployments only (or locally with COPY_FIXES=1). */
+const live = process.env.VERCEL_ENV === "production" || process.env.COPY_FIXES === "1";
 
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
 const HOME_SECTIONS = ["hero", "lines", "marquee", "bestSellers", "kit", "why", "video", "recipes", "wholesale", "reviews", "social", "newsletter"];
@@ -55,11 +60,20 @@ async function seedCatalogue() {
 /** Attach the bundled cut-out photos to products that still have no images (admin uploads are never touched). */
 async function seedProductPhotos() {
   let added = 0, refreshed = 0;
-  for (const ph of productPhotos) {
+  // The new studio photos go into the database on production only: previews share it, and show them through src/lib/catalog.ts.
+  const studio = live ? newPhotos : {};
+  const photos = [
+    ...productPhotos.filter((p) => !studio[`${p.line}/${p.slug}`]),
+    ...Object.entries(studio).map(([key, photo]) => ({ line: key.split("/")[0], slug: key.split("/")[1], ...photo })),
+  ];
+  // Each photo is attached once: one that is removed in the admin to hide a product must not come back with the next deployment.
+  const key = "photosAttached";
+  const attached = new Set(((await db.siteSetting.findUnique({ where: { key } }))?.value as { list?: string[] } | null)?.list ?? []);
+  for (const ph of photos) {
     const p = await db.product.findFirst({ where: { slug: ph.slug, category: { slug: ph.line } }, include: { images: { select: { id: true, url: true, width: true, height: true, blur: true } } } });
     if (!p) continue;
-    // Bundled photos live under /products/<line>/<slug>[-v2|-can].png; when a file is replaced, the old link is moved to it.
-    const earlier = new RegExp(`^/products/${ph.line}/${ph.slug}(-v\\d+|-can)?\\.png$`);
+    // Bundled photos live under /products/<line>/<slug>[-v2|-can|-black…].png or .webp; when a file is replaced, the old link is moved to it.
+    const earlier = new RegExp(`^/products/${ph.line}/${ph.slug}(-(v\\d+|can|black|puree|sleeve|studio)(-v?\\d+)*)?\\.(png|webp)$`);
     const own = p.images.find((i) => i.url === ph.url) ?? p.images.find((i) => earlier.test(i.url));
     if (own) {
       if (own.url !== ph.url || own.width !== ph.width || own.height !== ph.height || own.blur !== ph.blur) {
@@ -68,11 +82,15 @@ async function seedProductPhotos() {
       }
       continue;
     }
-    if (p.images.length > 0) continue; // the admin uploaded its own photos
+    if (p.images.length > 0 || attached.has(`${ph.line}/${ph.slug}`)) continue; // the admin uploaded its own photos, or removed this one
     await db.productImage.create({
       data: { productId: p.id, url: ph.url, altAr: p.nameAr, altEn: p.nameEn, kind: "CUTOUT", isMain: true, width: ph.width, height: ph.height, blur: ph.blur, sortOrder: 0 },
     });
     added++;
+  }
+  if (live) {
+    const value = { list: [...new Set([...attached, ...photos.map((p) => `${p.line}/${p.slug}`)])] };
+    await db.siteSetting.upsert({ where: { key }, create: { key, value }, update: { value } });
   }
   console.log(`✓ product photos: ${added} attached, ${refreshed} refreshed`);
 }
@@ -103,7 +121,7 @@ async function seedRecipes() {
 
 /** The recipes in recipe-list.ts and the alcohol question, once, on production only (previews share its database). Runs after the price list, which adds some of their products. */
 async function loadRecipes() {
-  if (process.env.VERCEL_ENV !== "production" && process.env.COPY_FIXES !== "1") return;
+  if (!live) return;
   const key = "recipes2026-12";
   if (await db.siteSetting.findUnique({ where: { key } })) return console.log("· new recipes already loaded");
   const have = new Set((await db.recipe.findMany({ select: { slug: true } })).map((r) => r.slug));
@@ -169,7 +187,7 @@ async function fillContactBlanks() {
  * Previews share the live database, so this runs on production deployments only (or locally with COPY_FIXES=1).
  */
 async function fixCopy() {
-  if (process.env.VERCEL_ENV !== "production" && process.env.COPY_FIXES !== "1") return;
+  if (!live) return;
   const swap = (from: string, to: string, run: (from: string, to: string) => Promise<{ count: number }>) => run(from, to);
   const line = { slug: "blueberry", category: { slug: "toppings" } };
   const counts = await Promise.all([
@@ -192,7 +210,7 @@ async function fixCopy() {
  * Production only, like fixCopy. A marker row makes sure later changes in the admin are never overwritten.
  */
 async function loadPriceList() {
-  if (process.env.VERCEL_ENV !== "production" && process.env.COPY_FIXES !== "1") return;
+  if (!live) return;
   const key = "priceList2026-12";
   if (await db.siteSetting.findUnique({ where: { key } })) return console.log("· price list already loaded");
   const work = [];
@@ -234,15 +252,54 @@ async function loadPriceList() {
   console.log(`✓ price list: ${work.length} products`);
 }
 
+/** The founding year is 2019 (Feras, 2026-12-28): corrects texts saved in the database, once, on production. */
+async function fixYear() {
+  const key = "year2019";
+  if (!live || (await db.siteSetting.findUnique({ where: { key } }))) return;
+  const fix = (s: string) => s.replaceAll("1882", "2019").replaceAll("١٨٨٢", "٢٠١٩");
+  const work = [];
+  const changed = <T extends object>(row: T) => Object.fromEntries(Object.entries(row).filter(([, v]) => typeof v === "string" && fix(v) !== v).map(([k, v]) => [k, fix(v as string)]));
+  // Ids and page addresses never hold the year, so only texts are touched.
+  for (const r of await db.siteSetting.findMany()) {
+    const now = JSON.stringify(r.value);
+    if (fix(now) !== now) work.push(db.siteSetting.update({ where: { key: r.key }, data: { value: JSON.parse(fix(now)) } }));
+  }
+  for (const r of await db.page.findMany()) if (Object.keys(changed(r)).length) work.push(db.page.update({ where: { slug: r.slug }, data: changed(r) }));
+  for (const r of await db.heroSlide.findMany()) if (Object.keys(changed(r)).length) work.push(db.heroSlide.update({ where: { id: r.id }, data: changed(r) }));
+  for (const r of await db.valueCard.findMany()) if (Object.keys(changed(r)).length) work.push(db.valueCard.update({ where: { id: r.id }, data: changed(r) }));
+  for (const r of await db.faqItem.findMany()) if (Object.keys(changed(r)).length) work.push(db.faqItem.update({ where: { id: r.id }, data: changed(r) }));
+  for (const r of await db.category.findMany()) if (Object.keys(changed(r)).length) work.push(db.category.update({ where: { id: r.id }, data: changed(r) }));
+  for (const r of await db.product.findMany()) if (Object.keys(changed(r)).length) work.push(db.product.update({ where: { id: r.id }, data: changed(r) }));
+  await db.$transaction([...work, db.siteSetting.create({ data: { key, value: { loaded: true } } })]);
+  console.log(`✓ founding year corrected in ${work.length} rows`);
+}
+
+/** Fills the Facebook and Instagram links if the social settings were saved without them; once, so a link cleared later in the admin stays cleared. */
+async function fillSocial() {
+  const key = "social2026-12";
+  if (!live || (await db.siteSetting.findUnique({ where: { key } }))) return;
+  const row = await db.siteSetting.findUnique({ where: { key: "social" } });
+  const { social } = defaultSettings();
+  // With nothing saved, the site and the admin already show the defaults.
+  if (row) {
+    const saved = row.value as Record<string, string>;
+    await db.siteSetting.update({ where: { key: "social" }, data: { value: { ...saved, facebook: saved.facebook || social.facebook, instagram: saved.instagram || social.instagram } } });
+  }
+  await db.siteSetting.create({ data: { key, value: { loaded: true } } });
+  console.log("✓ social links");
+}
+
 async function main() {
   await seedCatalogue();
-  await seedProductPhotos();
   await fillContactBlanks();
   await seedRecipes();
   await seedContent();
   await fixCopy();
   await loadPriceList();
+  await seedProductPhotos();
   await loadRecipes();
+  await fixYear();
+  await fillSocial();
   await seedOwner();
 }
 

@@ -13,15 +13,19 @@ const L = (ar: string, en: string): Localized => ({ ar, en });
 export const fromList = (slug: string) => ON && SLUGS.has(slug);
 const SLUGS = new Set(MORE_RECIPES.map((r) => r.slug));
 
-/** The recipes of the list. `hidden` holds the slugs unpublished in the admin; `using` keeps only recipes made with that product, those it leads first. */
+/** An ingredient a recipe can do without. */
+export const isFinish = (en: string) => /optional|to decorate|to garnish/i.test(en);
+
+/** The recipes of the list, without those that need a product missing from `products` (hidden, or still without a photo). `hidden` holds the slugs unpublished in the admin; `using` keeps only recipes made with that product, those it leads first. */
 export function listRecipes(products: ProductCardDTO[], hidden: Set<string>, using?: { line: string; slug: string }): RecipeDTO[] {
   if (!ON) return [];
   const byKey = new Map(products.map((p) => [`${p.line}/${p.slug}`, p]));
   const place = (r: (typeof MORE_RECIPES)[number]) => r.ingredients.findIndex((i) => i.line === using?.line && i.product === using?.slug);
-  const list = MORE_RECIPES.filter((r) => !hidden.has(r.slug) && (!using || place(r) >= 0));
+  const missing = (i: (typeof MORE_RECIPES)[number]["ingredients"][number]) => !!i.product && !byKey.has(`${i.line}/${i.product}`);
+  const list = MORE_RECIPES.filter((r) => !hidden.has(r.slug) && !r.ingredients.some((i) => missing(i) && !isFinish(i.en)) && (!using || place(r) >= 0));
   if (using) list.sort((a, b) => place(a) - place(b));
   return list.map((r) => {
-    const ingredients = r.ingredients.map((i) => ({ text: L(i.ar, i.en), product: byKey.get(`${i.line}/${i.product}`) ?? null }));
+    const ingredients = r.ingredients.filter((i) => !missing(i)).map((i) => ({ text: L(i.ar, i.en), product: byKey.get(`${i.line}/${i.product}`) ?? null }));
     const ours = ingredients.flatMap((i) => (i.product ? [i.product] : []));
     return {
       id: `list-${r.slug}`, slug: r.slug, kind: r.kind, title: L(r.titleAr, r.titleEn), summary: L(r.summaryAr, r.summaryEn), image: null,

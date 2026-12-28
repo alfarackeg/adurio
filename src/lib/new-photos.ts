@@ -1,7 +1,7 @@
 /**
  * New studio photos on trial (black-label syrups, toppings, frappe cans, purees). They are swapped in here, not in prisma/product-photos.ts, because every
  * deployment (previews too) runs the seed on the live database, and the live site must not change yet.
- * At launch: move these entries to product-photos.ts and delete this file.
+ * The first production deployment saves them in the database (seedProductPhotos in prisma/seed.ts), and later ones follow a changed file here.
  */
 export type BundledPhoto = { url: string; width: number; height: number; blur: string };
 
