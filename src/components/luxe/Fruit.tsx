@@ -3,7 +3,7 @@ import Image from "next/image";
 /** Cut-out ingredient photos in public/ingredients/fresh (juicy, melting, mid-splash) that float around the bottles. */
 export type FruitKind =
   | "banana-slice" | "bananas" | "blackberries" | "blackberry" | "bubble-gum" | "chocolate-drop" | "cookies"
-  | "cotton-candy" | "energy-drink" | "popcorn" | "popcorn-2" | "popcorn-3"
+  | "cola-glass" | "orange-peel" | "orange-slice" | "cotton-candy" | "energy-drink" | "popcorn" | "popcorn-2" | "popcorn-3"
   | "popcorn-bucket" | "toffee"
   | "almond" | "blueberries" | "blueberry" | "caramel" | "caramel-ribbon" | "caramel-stack" | "cherry" | "chocolate"
   | "chocolate-curl" | "cinnamon" | "cinnamon-biscuit" | "cinnamon-biscuit-broken" | "coconut" | "coffee-bean"
@@ -14,6 +14,7 @@ export type FruitKind =
 
 /**
  * What each flavour is made of. A flavour only ever shows its own ingredients, never a lookalike.
+ * Ice only ever goes beside a real ingredient, never alone (Feras, 2026-12-28).
  * First match wins, so the longer names come first ("white-chocolate" before "chocolate").
  */
 const FLAVOURS: [string, FruitKind[]][] = [
@@ -57,10 +58,10 @@ const FLAVOURS: [string, FruitKind[]][] = [
   ["almond", ["almond"]],
   ["hazelnut", ["hazelnut"]],
   ["pistachio", ["pistachio"]],
-  ["curacao", ["ice", "ice-cubes"]],
-  ["triple-sec", ["ice", "ice-cubes"]],
-  ["cola", ["ice", "ice-cubes"]],
-  ["energy", ["energy-drink", "ice-cubes", "ice"]],
+  ["curacao", ["orange-peel", "orange-slice", "ice", "orange-peel", "ice", "orange-peel"]],
+  ["triple-sec", ["orange-slice", "orange-peel"]],
+  ["cola", ["cola-glass", "cola-glass", "ice-cubes"]],
+  ["energy", ["energy-drink"]],
 ];
 
 /** Six pieces for a product or recipe, taken in turns from its ingredients. Empty when there is no photo that fits. */
