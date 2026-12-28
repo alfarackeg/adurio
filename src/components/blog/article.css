@@ -9,3 +9,8 @@
 .blog-body :is(th, td) { padding: .85em 1.1em; text-align: start; vertical-align: top; }
 .blog-body th { font-weight: 700; color: var(--brand-ink); background: #D4A35A1F; white-space: nowrap; }
 .blog-body tbody tr { border-top: 1px solid #D4A35A2E; }
+@media (width < 40rem) {
+  .blog-body table { font-size: .84em; }
+  .blog-body :is(th, td) { padding: .7em .65em; }
+  .blog-body th { white-space: normal; }
+}

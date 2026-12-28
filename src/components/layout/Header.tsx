@@ -148,7 +148,9 @@ export function Header({ logo, whatsappHref, telHref }: Props) {
               href={l.href}
               onMouseEnter={closeMegaSoon}
               className={clsx(
-                "flex h-10 items-center rounded-pill px-4 font-medium transition-colors hover:bg-white/[0.06]",
+                "flex h-10 items-center rounded-pill px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-white/[0.06] 2xl:px-3",
+                // Six links and the buttons don't fit a small laptop; "About" stays in the footer.
+                l.key === "about" && "hidden 2xl:flex",
                 pathname.startsWith(l.href) && "text-primary",
               )}
             >
@@ -193,7 +195,7 @@ export function Header({ logo, whatsappHref, telHref }: Props) {
               href={whatsappHref}
               target="_blank"
               rel="noopener"
-              className={buttonClass("outline", "sm", "ms-1 hidden border border-gold/50 text-ink hover:border-gold hover:bg-gold/10 hover:text-gold-soft md:inline-flex [&_svg]:text-whatsapp")}
+              className={buttonClass("outline", "sm", "ms-1 hidden border border-gold/50 text-ink hover:border-gold hover:bg-gold/10 hover:text-gold-soft md:inline-flex lg:hidden xl:inline-flex [&_svg]:text-whatsapp")}
             >
               <WhatsAppIcon className="size-4" />
               {t("common.whatsapp")}

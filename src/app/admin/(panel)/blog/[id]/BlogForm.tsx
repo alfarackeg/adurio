@@ -8,7 +8,7 @@ import { useAT, useAdminLocale } from "@/admin/client-i18n";
 import { deleteBlogPostAction, saveBlogPostAction } from "@/app/admin/_actions/blog";
 import { parseBlogFile } from "@/lib/blog-file";
 import { renderMarkdown } from "@/lib/markdown";
-import { BLOG_TEMPLATE } from "./template";
+import { BLOG_TEMPLATE } from "./example-file";
 import "@/components/blog/article.css";
 
 type Lang = "Ar" | "En";

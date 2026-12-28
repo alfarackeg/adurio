@@ -1,8 +1,8 @@
 ---
 title: كام مل سيرب في القهوة المثلجة؟ جدول بالمقاسات
-description: كمية السيرب المناسبة في الآيس لاتيه والآيس كوفي حسب حجم الكوباية، وإزاي تحسبها بالمل أو بالطلمبة، وتكلفة السيرب في كل كوباية.
+description: كمية السيرب المناسبة في الآيس لاتيه والآيس كوفي حسب حجم الكوباية، وإزاي تحسبها بالمل أو بالطلمبة، وزجاجة السيرب بتعمل كام كوباية.
 slug: syrup-amount-iced-coffee
-products: syrups/vanilla, syrups/caramel, syrups/hazelnut, syrups/coconut
+products: syrups/caramel, syrups/vanilla, syrups/hazelnut, syrups/coconut
 recipes: iced-caramel-latte, iced-hazelnut-caramel-latte, iced-coconut-latte
 ---
 
