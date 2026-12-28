@@ -192,7 +192,7 @@ export function OrderClient({ currency, note, telHref }: Props) {
         </FormField>
         <Honeypot />
         {formError && <p className="rounded-md bg-danger/10 p-3 text-sm font-semibold text-danger" role="alert">{formError}</p>}
-        <button type="submit" disabled={pending} className="lux-btn w-full justify-center !bg-[linear-gradient(135deg,#2BD46C,#1FAF55_50%,#168A43)] !shadow-[0_18px_40px_-14px_rgb(31_175_85/.7)] disabled:opacity-60">
+        <button type="submit" disabled={pending} className="lux-btn w-full justify-center !bg-[linear-gradient(135deg,#1FA855,#178F45_50%,#0F6F34)] !shadow-[0_18px_40px_-14px_rgb(31_175_85/.7)] disabled:opacity-60">
           <WhatsAppIcon className="size-5" />{pending ? t("common.sending") : t("order.submit")}
         </button>
         {telHref && <a href={telHref} className="lux-btn-ghost w-full justify-center">{t("common.callToOrder")}</a>}
