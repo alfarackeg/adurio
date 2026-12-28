@@ -3,7 +3,7 @@ import Image from "next/image";
 /** Cut-out ingredient photos in public/ingredients/fresh (juicy, melting, mid-splash) that float around the bottles. */
 export type FruitKind =
   | "banana-split" | "blackberry-splash" | "borio" | "borio-broken" | "cinnamon-burst" | "cola-splash" | "cookie-melt"
-  | "cotton-cloud" | "cotton-tuft-1" | "cotton-tuft-2" | "energy-bolt" | "gum-bubble" | "gum-cube-1" | "gum-cube-2" | "orange-half"
+  | "cotton-cloud" | "cotton-tuft-1" | "cotton-tuft-2" | "energy-ice" | "energy-orb" | "energy-sparks" | "energy-splash" | "gum-bubble" | "gum-cube-1" | "gum-cube-2" | "orange-half"
   | "orange-twist" | "popcorn-burst" | "popcorn-1" | "popcorn-2" | "popcorn-3"
   | "banana-peeled" | "banana-half" | "banana-slice-1" | "banana-slice-2" | "toffee-drip"
   | "almond" | "blueberries" | "blueberry" | "caramel" | "caramel-ribbon" | "caramel-stack" | "cherry" | "chocolate"
@@ -64,7 +64,7 @@ const FLAVOURS: [string, FruitKind[]][] = [
   ["curacao", ["orange-twist", "ice", "orange-half", "ice-cubes", "orange-half", "orange-twist"]],
   ["triple-sec", ["orange-half", "orange-twist"]],
   ["cola", ["cola-splash", "cola-splash", "ice"]],
-  ["energy", ["energy-bolt"]],
+  ["energy", ["energy-splash", "energy-ice", "energy-orb", "energy-sparks", "energy-splash", "energy-ice"]],
 ];
 
 /** Six pieces for a product or recipe, taken in turns from its ingredients. Empty when there is no photo that fits. */

@@ -38,13 +38,14 @@ export function ProductGallery({ images, line, color, name, locale, fruits = [] 
   const ry = useSpring(useTransform(mx, [-0.5, 0.5], [-10, 10]), { stiffness: 120, damping: 18 });
   const fx = useSpring(useTransform(mx, [-0.5, 0.5], [-24, 24]), { stiffness: 80, damping: 16 });
   const fy = useSpring(useTransform(my, [-0.5, 0.5], [-18, 18]), { stiffness: 80, damping: 16 });
+  const storm = fruits.some((f) => f.startsWith("energy-"));
   const lifestyle = img?.kind === "LIFESTYLE";
 
   // The product shows first. The ingredients wait until their photos are ready, so none of them pops in halfway.
   useEffect(() => {
     let live = true;
     const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
-    const photos = [...(stage.current?.querySelectorAll<HTMLImageElement>("[data-piece] img") ?? [])].map((el) => el.decode().catch(() => {}));
+    const photos = [...(stage.current?.querySelectorAll<HTMLImageElement>("[data-piece] img, .storm img") ?? [])].map((el) => el.decode().catch(() => {}));
     Promise.all([wait(350), Promise.race([Promise.all(photos), wait(2500)])]).then(() => {
       if (!live) return;
       setBurst(true);
@@ -78,6 +79,15 @@ export function ProductGallery({ images, line, color, name, locale, fruits = [] 
             <div aria-hidden className="absolute top-1/2 left-1/2 aspect-square w-[60%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/5" />
             <span aria-hidden className="absolute inset-x-[22%] bottom-[9%] h-8 rounded-[100%] bg-[radial-gradient(closest-side,rgb(0_0_0/.75),transparent)]" />
           </>
+        )}
+
+        {/* Energy: lightning strikes out from behind the bottle, as in energy drink ads. */}
+        {!lifestyle && storm && (
+          <motion.div aria-hidden className="absolute -inset-[4%]" style={{ x: fx, y: fy }}>
+            <div className="storm absolute inset-0">
+              <Image src="/ingredients/fresh/energy-storm.webp" alt="" fill loading="eager" sizes="(min-width: 1024px) 50vw, 100vw" draggable={false} />
+            </div>
+          </motion.div>
         )}
 
         {!lifestyle && (
