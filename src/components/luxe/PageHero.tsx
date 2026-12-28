@@ -28,7 +28,7 @@ export function PageHero({
   return (
     <section className="relative isolate -mt-[var(--header-h)] overflow-hidden pt-[var(--header-h)]">
       <div
-        aria-hidden className="in-fade absolute inset-0 -z-20"
+        aria-hidden className="in-fade melt-bottom absolute inset-0 -z-20"
         style={{ background: `radial-gradient(60% 90% at 75% 30%, color-mix(in oklab, ${color} 38%, transparent), transparent 70%), radial-gradient(40% 60% at 10% 0%, rgb(212 163 90 / .10), transparent 70%)` }}
       />
       <div aria-hidden className="absolute -end-40 -top-40 -z-10 aspect-square w-[44rem] rounded-full border border-gold/15 motion-safe:animate-[spin_80s_linear_infinite]">
@@ -72,7 +72,6 @@ export function PageHero({
           {aside && <div className="relative hidden lg:block">{aside}</div>}
         </div>
       </div>
-      <div className="hairline absolute inset-x-0 bottom-0" />
     </section>
   );
 }

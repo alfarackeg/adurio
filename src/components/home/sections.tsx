@@ -240,8 +240,8 @@ export async function RecipesSection({ recipes, text }: { recipes: RecipeCardDTO
 export async function WholesaleSection({ text }: { text: Text }) {
   const [locale, t] = await Promise.all([getLocale(), getTranslations("common")]);
   return (
-    <section className="relative isolate mt-32 overflow-hidden border-y border-gold/15 py-24 sm:py-32">
-      <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(60%_80%_at_50%_100%,rgb(235_84_53/.35),transparent_70%),linear-gradient(180deg,#0D0907,#140C08)]" />
+    <section className="relative isolate mt-12 overflow-hidden py-28 sm:py-40">
+      <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(50%_50%_at_50%_50%,rgb(235_84_53/.26),transparent)]" />
       <div aria-hidden dir="ltr" className="absolute top-1/2 left-1/2 -z-10 -translate-x-1/2 -translate-y-1/2 font-display text-[22vw] leading-none font-bold whitespace-nowrap text-outline opacity-30 select-none">Adurio®</div>
       <Reveal className="container-page text-center">
         <span className="mx-auto grid size-16 place-items-center rounded-full border border-gold/40 text-gold"><StoreIcon className="size-7" /></span>

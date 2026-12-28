@@ -255,6 +255,10 @@ export function FlavourHero({ scenes, since, productCta, rtl, labels }: {
         })}
       </motion.div>
 
+      {/* The colour melts into the page, so the hero and the section under it read as one. */}
+      <div aria-hidden className="melt-into-page absolute inset-x-0 bottom-0 -z-20 h-3/5" />
+      <div aria-hidden className="melt-into-page pointer-events-none absolute inset-x-0 bottom-0 z-[15] h-[22%]" />
+
       {/* ---------- Copy ---------- */}
       <motion.div style={reduce || lite ? undefined : { opacity: copyOpacity }} className="container-page relative z-20 grid pt-[calc(var(--header-h)+44svh+1.25rem)] pb-6 md:mt-auto md:pt-[var(--header-h)] md:pb-[9.5rem]">
         {layers.map(({ s, n: at, key, out }) => (

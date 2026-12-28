@@ -85,13 +85,13 @@ export default async function RecipePage({ params }: PageProps<"/[locale]/recipe
   return (
     <article data-track-recipe={r.id}>
       <section className="relative isolate -mt-[var(--header-h)] overflow-hidden pt-[var(--header-h)]">
-        <div aria-hidden className="absolute inset-0 -z-20" style={{ background: `radial-gradient(55% 70% at 25% 45%, color-mix(in oklab, ${colors[0] ?? "#EB5435"} 30%, transparent), transparent 70%)` }} />
+        <div aria-hidden className="melt-bottom absolute inset-0 -z-20" style={{ background: `radial-gradient(55% 70% at 25% 45%, color-mix(in oklab, ${colors[0] ?? "#EB5435"} 30%, transparent), transparent 70%)` }} />
         <div className="container-page pt-8 pb-16">
           <Breadcrumbs items={[{ label: t("common.home"), href: "/" }, { label: t("recipes.title"), href: "/recipes" }, { label: title }]} />
           <div className="mt-8 grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-            <Reveal y={40}>
+            <div>
               <RecipeStage image={r.image} title={title} shots={shots} colors={colors} fruits={mixedFruits(unique.slice(0, 3).map((p) => p.slug), r.slug)} />
-            </Reveal>
+            </div>
             <div>
               <Reveal>
                 <p className="eyebrow flex items-center gap-4"><span className="h-px w-10 bg-gold/70" />{t(r.kind === "DESSERT" ? "recipes.desserts" : "recipes.drinks")}</p>
@@ -128,7 +128,6 @@ export default async function RecipePage({ params }: PageProps<"/[locale]/recipe
             </div>
           </div>
         </div>
-        <div className="hairline absolute inset-x-0 bottom-0" />
       </section>
 
       <div className="container-page pb-8">

@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Image, { getImageProps, type ImageProps } from "next/image";
 import { Link } from "@/i18n/navigation";
 import type { FruitKind } from "@/components/luxe/Fruit";
@@ -27,7 +28,7 @@ export function RecipeCardView({ r }: { r: RecipeCardData }) {
   const [c1, c2] = r.colors;
   const { shots, fruits } = r;
   return (
-    <Link href={`/recipes/${r.slug}`} className="group relative block h-full w-full overflow-hidden rounded-[1.6rem] bg-[#110B08] shadow-[0_0_0_1px_rgb(212_163_90/.16)_inset] transition-transform duration-500 hover:-translate-y-1.5">
+    <Link href={`/recipes/${r.slug}`} className="sway-area group relative block h-full w-full overflow-hidden rounded-[1.6rem] bg-[#110B08] shadow-[0_0_0_1px_rgb(212_163_90/.16)_inset] transition-transform duration-500 hover:-translate-y-1.5">
       <div
         className="relative aspect-[4/3.4] overflow-hidden"
         style={{ background: `radial-gradient(70% 70% at 30% 85%, color-mix(in oklab, ${c1} 75%, transparent), transparent 70%), radial-gradient(60% 70% at 80% 20%, color-mix(in oklab, ${c2} 55%, transparent), transparent 70%), linear-gradient(160deg, color-mix(in oklab, ${c1} 35%, #120C08), #0D0907)` }}
@@ -47,16 +48,16 @@ export function RecipeCardView({ r }: { r: RecipeCardData }) {
               </span>
             ))}
             {fruits.slice(0, 3).map((f, i) => (
-              <span key={i} aria-hidden className="absolute z-20 -translate-x-1/2 rtl:translate-x-1/2 drop-shadow-[0_10px_10px_rgba(0,0,0,0.5)] transition-transform duration-700 group-hover:-translate-y-1.5" style={{ insetInlineStart: `${[14, 86, 88][i]}%`, top: `${[66, 62, 26][i]}%`, transitionDelay: `${i * 60}ms` }}>
-                <Piece kind={f} size={[58, 52, 44][i]} />
+              <span key={i} aria-hidden className="absolute z-20 -translate-x-1/2 rtl:translate-x-1/2 " style={{ insetInlineStart: `${[14, 86, 88][i]}%`, top: `${[66, 62, 26][i]}%` }}>
+                <span className="sway block drop-shadow-[0_10px_10px_rgba(0,0,0,0.5)]" style={{ "--k": i } as CSSProperties}><Piece kind={f} size={[58, 52, 44][i]} /></span>
               </span>
             ))}
           </>
         ) : (
           <span aria-hidden className="absolute inset-0">
             {fruits.slice(0, 4).map((f, i) => (
-              <span key={i} className="absolute drop-shadow-[0_16px_16px_rgba(0,0,0,0.5)] transition-transform duration-700 group-hover:-translate-y-2 group-hover:rotate-12" style={{ left: `${[38, 18, 62, 44][i]}%`, top: `${[34, 54, 52, 16][i]}%`, transitionDelay: `${i * 60}ms` }}>
-                <Piece kind={f} size={[96, 56, 64, 36][i]} />
+              <span key={i} className="absolute" style={{ left: `${[38, 18, 62, 44][i]}%`, top: `${[34, 54, 52, 16][i]}%` }}>
+                <span className="sway block drop-shadow-[0_16px_16px_rgba(0,0,0,0.5)]" style={{ "--k": i } as CSSProperties}><Piece kind={f} size={[96, 56, 64, 36][i]} /></span>
               </span>
             ))}
           </span>

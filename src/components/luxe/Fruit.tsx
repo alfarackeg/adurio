@@ -84,6 +84,6 @@ export function mixedFruits(slugs: string[], name: string): FruitKind[] {
   return Array.from({ length: 6 }, (_, i) => sets[i % sets.length][Math.floor(i / sets.length)]);
 }
 
-export function Fruit({ kind, size, eager, flip }: { kind: FruitKind; size: number; eager?: boolean; flip?: boolean }) {
-  return <Image src={`/ingredients/fresh/${kind}.webp`} alt="" width={size} height={size} loading={eager ? "eager" : "lazy"} draggable={false} className={flip ? "max-w-none -scale-x-100" : "max-w-none"} />;
+export function Fruit({ kind, size, eager }: { kind: FruitKind; size: number; eager?: boolean }) {
+  return <Image src={`/ingredients/fresh/${kind}.webp`} alt="" width={size} height={size} loading={eager ? "eager" : "lazy"} draggable={false} className="max-w-none" />;
 }

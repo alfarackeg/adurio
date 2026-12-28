@@ -4,10 +4,9 @@ import { Link } from "@/i18n/navigation";
 import type { ProductCardDTO } from "@/lib/catalog";
 import { L } from "@/lib/format";
 import type { Pairing } from "@/lib/pairings";
-import { fruitsFor } from "@/components/luxe/Fruit";
 
 /**
- * What to mix a product with. Each picture is split between the two flavors: this product's half, lit in its color with its own ingredients,
+ * What to mix a product with. Each picture is split between the two flavors: this product's half, lit in its color,
  * and the partner's half, their bottles meeting at a gold seam. The link goes to a drink that uses both when there is one.
  */
 export async function GoesWith({ of, pairs }: { of: ProductCardDTO; pairs: Pairing[] }) {
@@ -40,28 +39,17 @@ export async function GoesWith({ of, pairs }: { of: ProductCardDTO; pairs: Pairi
   );
 }
 
-/** One flavor's side of the picture: its bottle beside the seam and its ingredients towards the outer edge. */
+/** One flavor's side of the picture: its bottle beside the seam. */
 function Half({ p, side }: { p: ProductCardDTO; side: "left" | "right" }) {
   const left = side === "left";
   const ratio = p.image?.width && p.image.height ? p.image.width / p.image.height : 0.3;
-  const [big, small] = fruitsFor(p.slug);
   return (
     <span aria-hidden className={`absolute inset-y-0 w-1/2 ${left ? "left-0" : "right-0"}`}>
-      {small && <Piece kind={small} className={`top-[9%] w-[34%] ${left ? "left-[7%]" : "right-[7%]"}`} />}
       {p.image && (
-        <span className={`absolute bottom-[7%] ${ratio > 0.35 ? "top-[24%]" : "top-[12%]"} transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover:-translate-y-1.5 ${left ? "right-[12%] -rotate-3" : "left-[12%] rotate-3"}`}>
+        <span className={`absolute bottom-[7%] ${ratio > 0.35 ? "top-[24%]" : "top-[12%]"} transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover:-translate-y-1.5 ${left ? "right-[24%] -rotate-3" : "left-[24%] rotate-3"}`}>
           <Image src={p.image.url} alt="" width={Math.round(260 * ratio)} height={260} className="h-full w-auto max-w-none object-contain drop-shadow-[0_14px_12px_rgba(0,0,0,0.5)]" />
         </span>
       )}
-      {big && <Piece kind={big} className={`bottom-[5%] w-[52%] ${left ? "left-[4%]" : "right-[4%]"}`} />}
-    </span>
-  );
-}
-
-function Piece({ kind, className }: { kind: string; className: string }) {
-  return (
-    <span className={`absolute transition-transform duration-700 group-hover:-translate-y-1 ${className}`}>
-      <Image src={`/ingredients/fresh/${kind}.webp`} alt="" width={96} height={96} className="h-auto w-full" />
     </span>
   );
 }

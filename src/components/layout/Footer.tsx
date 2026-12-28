@@ -21,9 +21,8 @@ export async function Footer({ settings, locale, logo, whatsappHref, telHref, li
   ].filter((s) => s.href);
 
   return (
-    <footer className="relative isolate mt-32 overflow-hidden bg-[#080504] text-ink">
-      <div aria-hidden className="hairline" />
-      <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-64 bg-[radial-gradient(50%_100%_at_50%_0%,rgb(235_84_53/.18),transparent)]" />
+    <footer className="relative isolate mt-20 overflow-hidden bg-[linear-gradient(180deg,var(--color-background),#080504_16rem)] pt-12 text-ink">
+      <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-64 bg-[radial-gradient(50%_50%_at_50%_50%,rgb(235_84_53/.12),transparent)]" />
       <div className="container-page grid grid-cols-1 gap-10 py-14 md:grid-cols-2 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <div className={locale === "ar" ? "[&_img]:h-11" : "[&_img]:h-16"}>{logo}</div>

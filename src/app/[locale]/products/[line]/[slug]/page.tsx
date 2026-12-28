@@ -18,7 +18,6 @@ import { BuyBox } from "@/components/product/BuyBox";
 import { ProductCard, ProductGrid } from "@/components/product/ProductCard";
 import { RecipeCard } from "@/components/recipe/RecipeCard";
 import { JsonLd, breadcrumbLd } from "@/components/seo/JsonLd";
-import { fruitsFor } from "@/components/luxe/Fruit";
 import { Reveal } from "@/components/ui/Reveal";
 
 export async function generateStaticParams() {
@@ -86,12 +85,12 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
   return (
     <div data-track-product={p.id}>
       <section className="relative isolate -mt-[var(--header-h)] overflow-hidden pt-[var(--header-h)]">
-        <div aria-hidden className="absolute inset-0 -z-20" style={{ background: `radial-gradient(55% 70% at 28% 40%, color-mix(in oklab, ${p.color} 34%, transparent), transparent 70%), radial-gradient(40% 50% at 90% 10%, rgb(212 163 90 / .08), transparent 70%)` }} />
+        <div aria-hidden className="melt-bottom absolute inset-0 -z-20" style={{ background: `radial-gradient(55% 70% at 28% 40%, color-mix(in oklab, ${p.color} 34%, transparent), transparent 70%), radial-gradient(40% 50% at 90% 10%, rgb(212 163 90 / .08), transparent 70%)` }} />
         <div className="container-page pt-8 pb-16">
           <Breadcrumbs items={[{ label: t("common.home"), href: "/" }, { label: t("nav.products"), href: "/products" }, { label: L(p.lineName, locale), href: `/products/${line}` }, { label: name }]} />
           <div className="mt-8 grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
             <Reveal y={40}>
-              <ProductGallery images={p.images} line={line} color={p.color} name={name} locale={locale} fruits={fruitsFor(p.slug)} />
+              <ProductGallery images={p.images} line={line} color={p.color} name={name} locale={locale} />
             </Reveal>
             <div>
               <Reveal>
@@ -129,7 +128,6 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
             </div>
           </div>
         </div>
-        <div className="hairline absolute inset-x-0 bottom-0" />
       </section>
 
       <div className="container-page pb-8">

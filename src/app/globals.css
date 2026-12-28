@@ -394,49 +394,24 @@ html[data-eco].luxe body::after { display: none; }
 @keyframes in-word { from { transform: translateY(110%) rotate(4deg); } }
 @keyframes float-y { 50% { transform: translateY(var(--float, -12px)) rotate(var(--float-r, 0deg)); } }
 
-/* Product page: the ingredients fly out from behind the bottle. x and y ease differently, which bends the path into an arc. */
-.burst-stage { container-type: inline-size; }
-.burst-x { position: absolute; top: 0; left: 0; opacity: 0; }
-.burst-y { transform: translate(-50%, -50%) rotate(var(--r)); }
-.burst-shadow { filter: drop-shadow(0 14px 14px rgb(0 0 0 / .5)); }
-[data-piece="far"] .burst-shadow { filter: blur(1.5px); opacity: .6; }
-.burst-bloom { position: absolute; inset: 12%; border-radius: 50%; opacity: 0; pointer-events: none; }
-[data-burst] .burst-x { opacity: 1; animation: in-fade .3s var(--d) ease-out backwards; }
-@media (prefers-reduced-motion: no-preference) {
-  [data-burst] .burst-x { animation: burst-x 1.3s var(--d) cubic-bezier(.16, 1, .3, 1) backwards; }
-  [data-burst] .burst-y { animation: burst-y 1.3s var(--d) cubic-bezier(.3, 1.4, .5, 1) backwards; }
-  [data-burst] .burst-bloom { animation: burst-bloom 1.2s ease-out; }
-  [data-eco] .burst-x, [data-eco] .burst-y { animation-duration: .9s; }
+/* Recipe ingredients stay where they are and only sway: under the mouse, or, on a touch screen, gently with the scroll. They never appear or disappear. */
+.sway { transition: transform .9s calc(var(--k, 0) * 60ms) cubic-bezier(.22, 1, .36, 1); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .sway-area:hover .sway { transform: translateY(-8px) rotate(calc(9deg - var(--k, 0) * 6deg)); }
 }
-[data-eco] .burst-shadow { filter: none; }
-[data-eco] .burst-bloom, [data-eco] [data-piece="far"] { display: none; }
-/* Lightning behind the energy bottle. It dims and comes back softly every few seconds, never a fast flash (safe for photosensitive visitors). */
-.storm { opacity: 0; }
-[data-burst] .storm { opacity: .9; }
-@media (prefers-reduced-motion: no-preference) {
-  [data-burst] .storm { animation: storm-in .9s cubic-bezier(.16, 1, .3, 1) backwards, storm-glow 5s .9s ease-in-out infinite; }
-  [data-eco] .storm { animation: storm-in .7s ease-out backwards; }
+@supports (animation-timeline: view()) {
+  @media (hover: none) and (prefers-reduced-motion: no-preference) {
+    .sway { animation: sway linear both; animation-timeline: view(); }
+  }
 }
-@keyframes storm-in { from { opacity: 0; transform: scale(.35); } }
-@keyframes storm-glow { 0%, 100% { opacity: .9; } 45% { opacity: .72; } 60% { opacity: 1; } }
-@keyframes burst-x { from { opacity: 0; transform: translateX(var(--dx)); } 25% { opacity: 1; } }
-@keyframes burst-y { from { transform: translateY(var(--dy)) translate(-50%, -50%) rotate(calc(var(--r) + var(--spin))) scale(.15); } }
-@keyframes burst-bloom { from { opacity: 0; transform: scale(.35); } 30% { opacity: .55; } to { opacity: 0; transform: scale(1.35); } }
+@keyframes sway {
+  from { transform: translateY(12px) rotate(calc(var(--k, 0) * 6deg - 9deg)); }
+  to { transform: translateY(-12px) rotate(calc(9deg - var(--k, 0) * 6deg)); }
+}
 
-/* Product cards: the colour comes up and the ingredients spread from behind the bottle as the card scrolls in. */
-.card-stage { container-type: inline-size; }
-.card-colour {
-  background:
-    radial-gradient(70% 50% at 50% 100%, color-mix(in oklab, var(--c) 72%, white 6%), transparent 85%),
-    radial-gradient(95% 75% at 50% 45%, color-mix(in oklab, var(--c) 62%, #0F0A07), color-mix(in oklab, var(--c) 20%, #0F0A07) 100%);
-  opacity: 0; transition: opacity .5s ease-out;
-}
-.card-piece { position: absolute; opacity: 0; transform: translate(-50%, -50%) translate(var(--dx), var(--dy)) scale(.25); transition: opacity .3s ease-out, transform .3s ease-out; }
-[data-open] > .card-colour { opacity: 1; transition-duration: .9s; }
-[data-open] > .card-piece { opacity: 1; transform: translate(-50%, -50%) rotate(var(--r)); transition: opacity .35s var(--d) ease-out, transform 1.15s var(--d) cubic-bezier(.16, 1, .3, 1); }
-/* Phones that struggle get four pieces instead of six. */
-[data-eco] .card-piece:nth-of-type(n + 5) { display: none; }
-@media (prefers-reduced-motion: reduce) { .card-stage > .card-piece { transform: translate(-50%, -50%) rotate(var(--r)); transition: none; } }
+/* No hard edge between a coloured section and the next one. Several steps, so the eye finds no line where the fade starts or ends. */
+.melt-into-page { background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--color-background) 10%, transparent) 18%, color-mix(in srgb, var(--color-background) 42%, transparent) 46%, color-mix(in srgb, var(--color-background) 80%, transparent) 74%, var(--color-background) 96%); }
+.melt-bottom { -webkit-mask-image: linear-gradient(180deg, #000 45%, rgb(0 0 0 / .7) 65%, rgb(0 0 0 / .25) 85%, transparent); mask-image: linear-gradient(180deg, #000 45%, rgb(0 0 0 / .7) 65%, rgb(0 0 0 / .25) 85%, transparent); }
 
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
