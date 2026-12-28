@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getRecipe, getRecipes } from "@/lib/catalog";
-import { siteUrl } from "@/config/site";
+import { getSiteSettings } from "@/lib/settings";
+import { loc, siteUrl } from "@/config/site";
 import { L } from "@/lib/format";
+import { pieceMl } from "@/lib/price-overlay";
 import { renderMarkdown } from "@/lib/markdown";
-import { Link } from "@/i18n/navigation";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { RecipeCard } from "@/components/recipe/RecipeCard";
+import { RecipeIngredients } from "@/components/recipe/RecipeIngredients";
 import { AddAllButton } from "@/components/recipe/AddAllButton";
 import { JsonLd, breadcrumbLd } from "@/components/seo/JsonLd";
 import { RecipeStage } from "@/components/recipe/RecipeStage";
@@ -34,7 +36,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/recipes/
 export default async function RecipePage({ params }: PageProps<"/[locale]/recipes/[slug]">) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
-  const [r, t, all] = await Promise.all([getRecipe(slug), getTranslations(), getRecipes()]);
+  const [r, t, all, settings] = await Promise.all([getRecipe(slug), getTranslations(), getRecipes(), getSiteSettings()]);
   if (!r) notFound();
   const title = L(r.title, locale);
   const steps = L(r.steps, locale).split("\n").map((s) => s.replace(/^\s*\d+[.)-]\s*/, "").trim()).filter(Boolean);
@@ -44,6 +46,16 @@ export default async function RecipePage({ params }: PageProps<"/[locale]/recipe
   const products = r.ingredients.flatMap((i) => (i.product ? [i.product] : []));
   const unique = products.filter((p, k) => products.findIndex((x) => x.id === p.id) === k);
   const more = all.filter((x) => x.id !== r.id).slice(0, 3);
+
+  // What our own products cost in one serving. Only when every one of them has an amount in ml and a price; optional ones are left out.
+  const ours = r.ingredients.filter((i) => i.product && !/optional/i.test(i.text.en));
+  const costs = ours.map((i) => {
+    const ml = Number(/^(\d+(?:\.\d+)?)\s*ml\b/i.exec(i.text.en)?.[1]);
+    const price = i.product!.variants[0]?.price;
+    const size = pieceMl(i.product!.line, i.product!.slug);
+    return ml && price != null && size ? (price / size) * ml : null;
+  });
+  const cost = costs.length && costs.every((c) => c !== null) ? costs.reduce((a, b) => a + b!, 0) : null;
 
   const ld = {
     "@context": "https://schema.org",
@@ -78,7 +90,7 @@ export default async function RecipePage({ params }: PageProps<"/[locale]/recipe
               <Reveal>
                 <p className="eyebrow flex items-center gap-4"><span className="h-px w-10 bg-gold/70" />{t(r.kind === "DESSERT" ? "recipes.desserts" : "recipes.drinks")}</p>
                 <h1 className="mt-4 text-[clamp(2.6rem,5.5vw,5rem)] leading-[1.04] text-balance">
-                  {words.map((w, k) => <span key={k} className={`[&:not(:last-child)]:me-[0.24em] ${k === words.length - 1 && words.length > 1 ? "gold-text italic" : ""}`}>{w}</span>)}
+                  {words.map((w, k) => <span key={k} className={`inline-block [&:not(:last-child)]:me-[0.24em] ${k === words.length - 1 && words.length > 1 ? "gold-text italic" : ""}`}>{w}</span>)}
                 </h1>
                 {L(r.summary, locale) && <p className="mt-4 max-w-xl text-lg text-ink-muted">{L(r.summary, locale)}</p>}
                 {(r.prepMinutes || r.servings) && (
@@ -93,16 +105,11 @@ export default async function RecipePage({ params }: PageProps<"/[locale]/recipe
                   <h2 className="text-3xl">{t("recipes.ingredients")}</h2>
                   <span className="eyebrow">{t("eyebrow.ingredientsCount", { count: r.ingredients.length })}</span>
                 </div>
-                <ul className="mt-5 divide-y divide-white/[0.06]">
-                  {r.ingredients.map((i, k) => (
-                    <li key={k} className="flex items-center gap-4 py-3">
-                      <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ background: i.product?.color ?? "var(--color-gold)", boxShadow: `0 0 14px 2px ${i.product?.color ?? "rgb(212 163 90)"}` }} />
-                      {i.product ? (
-                        <Link href={`/products/${i.product.line}/${i.product.slug}`} className="font-semibold text-gold-soft transition hover:text-gold">{L(i.text, locale)}</Link>
-                      ) : <span>{L(i.text, locale)}</span>}
-                    </li>
-                  ))}
-                </ul>
+                <RecipeIngredients
+                  title={title} steps={steps} notes={notes} url={url} brand={loc(settings.brand.name, locale)}
+                  cost={cost} currency={loc(settings.orders.currency, locale)} servings={r.servings ?? 1} dessert={r.kind === "DESSERT"}
+                  items={r.ingredients.map((i) => ({ text: L(i.text, locale), color: i.product?.color, href: i.product ? `/products/${i.product.line}/${i.product.slug}` : undefined }))}
+                />
                 <div className="mt-6">
                   <AddAllButton items={unique.map((p) => {
                     const v = p.variants[0];
@@ -141,8 +148,8 @@ export default async function RecipePage({ params }: PageProps<"/[locale]/recipe
         {more.length > 0 && (
           <section className="mt-24">
             <div className="mb-8 flex items-center gap-6">
-              <h2 className="shrink-0 text-4xl sm:text-5xl">{t("recipes.more")}</h2>
-              <span className="hairline flex-1" />
+              <h2 className="text-4xl text-balance sm:shrink-0 sm:text-5xl">{t("recipes.more")}</h2>
+              <span className="hairline min-w-8 flex-1" />
             </div>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{more.map((x) => <RecipeCard key={x.id} r={x} />)}</div>
           </section>

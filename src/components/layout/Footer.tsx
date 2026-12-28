@@ -48,6 +48,7 @@ export async function Footer({ settings, locale, logo, whatsappHref, telHref, li
           {lines.map((l) => (
             <li key={l.slug}><Link href={`/products/${l.slug}`} className="transition-colors hover:text-gold-soft">{l.name}</Link></li>
           ))}
+          <li><Link href="/quick-order" className="transition-colors hover:text-gold-soft">{t("quick.title")}</Link></li>
           <li><Link href="/recipes" className="transition-colors hover:text-gold-soft">{t("nav.recipes")}</Link></li>
           <li><Link href="/wholesale" className="transition-colors hover:text-gold-soft">{t("nav.wholesale")}</Link></li>
         </FooterCol>

@@ -61,7 +61,7 @@ export function PageHero({
             )}
             <h1 className="mt-5 text-[clamp(2.8rem,7vw,6rem)] leading-[1.02] text-balance rtl:mt-1 rtl:leading-[1.45]" aria-label={title}>
               {words.map((w, k) => (
-                <span key={k} aria-hidden className="inline-block overflow-hidden pb-[0.12em] align-bottom [&:not(:last-child)]:me-[0.24em]">
+                <span key={k} aria-hidden className="-mx-[0.12em] -my-[0.4em] inline-block overflow-hidden px-[0.12em] pt-[0.4em] pb-[0.52em] align-bottom [&:not(:last-child)]:me-[0.12em]">
                   <span className={`in-word inline-block ${k === last ? "gold-text italic" : ""}`} style={at(0.1 + k * 0.08)}>{w}</span>
                 </span>
               ))}

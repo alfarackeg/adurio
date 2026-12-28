@@ -39,7 +39,12 @@ export async function ProductCard({ p, priority }: { p: ProductCardDTO; priority
         <h3 className="mt-1 line-clamp-2 font-display text-2xl leading-tight font-bold">{name}</h3>
       </Link>
       <div className="relative mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
-        <span className="text-sm font-medium text-ink-muted">{price != null ? formatPrice(price, locale, settings.orders.currency) : t("askForPrice")}</span>
+        {price != null ? (
+          <span className="leading-tight">
+            <span className="block font-bold text-gold-soft">{formatPrice(price, locale, settings.orders.currency)}</span>
+            <span className="text-xs text-ink-muted">{t("exVat")}</span>
+          </span>
+        ) : <span className="text-sm font-medium text-ink-muted">{t("askForPrice")}</span>}
         <AddToOrderButton
           variant="outline"
           className="h-9 border border-gold/40 px-3 text-xs text-ink hover:border-primary hover:bg-primary hover:text-white max-sm:w-full max-sm:px-1"

@@ -11,18 +11,18 @@ import { reorderSections, setSectionEnabled } from "@/app/admin/_actions/home";
 type Row = { id: string } & Record<string, unknown>;
 
 const sectionNames: Record<string, [string, string]> = {
-  hero: ["سلايدر الهيرو", "Hero slider"], story: ["قصتنا (منذ ١٨٨٢)", "Our story (Since 1882)"], showcase: ["عرض النكهات", "Flavour showcase"], lines: ["خطوط المنتجات", "Product lines"], marquee: ["شريط النكهات", "Flavor marquee"],
+  hero: ["سلايدر الهيرو", "Hero slider"], story: ["قصتنا (منذ ١٨٨٢)", "Our story (Since 1882)"], uses: ["اختار حسب المشروب", "Shop by drink"], lines: ["خطوط المنتجات", "Product lines"],
   bestSellers: ["الأكثر طلبًا", "Best sellers"], kit: ["جهّز طقم الكافيه", "Build your café kit"], why: ["ليه أدوريو", "Why Adurio"],
   video: ["الفيديوهات", "Videos"], recipes: ["الوصفات", "Recipes"], wholesale: ["شريط الجملة", "Wholesale band"],
-  reviews: ["آراء العملاء", "Reviews"], social: ["شريط إنستجرام", "Instagram strip"], newsletter: ["الاشتراك في العروض", "Newsletter"],
+  reviews: ["آراء العملاء", "Reviews"], social: ["شريط إنستجرام", "Instagram strip"],
 };
 
 const textFields: [string, string, boolean?][] = [
-  ["storyTitle", "Our story (Since 1882)", true], ["storyText", "Our story (Since 1882)", true], ["showcaseTitle", "Flavour showcase"], ["showcaseSubtitle", "Flavour showcase", true],
+  ["storyTitle", "Our story (Since 1882)", true], ["storyText", "Our story (Since 1882)", true],
   ["linesTitle", "Product lines"], ["linesSubtitle", "Product lines", true], ["bestSellersTitle", "Best sellers"], ["kitTitle", "Build your café kit"],
   ["kitText", "Build your café kit", true], ["whyTitle", "Why Adurio"], ["videoTitle", "Videos"], ["recipesTitle", "Recipes"],
   ["wholesaleTitle", "Wholesale band"], ["wholesaleText", "Wholesale band", true], ["reviewsTitle", "Reviews"], ["socialTitle", "Instagram strip"],
-  ["newsletterTitle", "Newsletter"], ["newsletterText", "Newsletter", true], ["aboutBlurb", "Footer"],
+  ["newsletterTitle", "Newsletter (footer)"], ["newsletterText", "Newsletter (footer)", true], ["aboutBlurb", "Footer"],
 ];
 
 export function HomeEditor({ sections, slides, cards, tiers, videos, social, promo, homeText }: {

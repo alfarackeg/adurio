@@ -1,12 +1,12 @@
 import type { ProductCardDTO } from "./catalog";
 import { fromPrice } from "./format";
 
-export type ProductQuery = { line?: string; taste?: string; q?: string; sort?: string };
+export type ProductQuery = { line?: string; use?: string; taste?: string; q?: string; sort?: string };
 /** What filtering needs to know about a product; small enough to send to the browser for the whole list. */
-export type FilterItem = Pick<ProductCardDTO, "id" | "line" | "lineName" | "name" | "featured" | "tastes"> & { price: number | null; hasPhoto: boolean };
+export type FilterItem = Pick<ProductCardDTO, "id" | "line" | "lineName" | "name" | "featured" | "tastes" | "uses"> & { price: number | null; hasPhoto: boolean };
 
 export const toFilterItem = (p: ProductCardDTO): FilterItem => ({
-  id: p.id, line: p.line, lineName: p.lineName, name: p.name, featured: p.featured, tastes: p.tastes, price: fromPrice(p.variants), hasPhoto: !!p.image,
+  id: p.id, line: p.line, lineName: p.lineName, name: p.name, featured: p.featured, tastes: p.tastes, uses: p.uses, price: fromPrice(p.variants), hasPhoto: !!p.image,
 });
 
 const norm = (s: string) =>
@@ -24,7 +24,8 @@ const LINE_WORDS: Record<string, string> = {
 /** Arabic words without their long vowels, so مانجا finds مانجو and شكولاته finds شوكولاتة. */
 const bones = (word: string) => word.replace(/^ال(?=..)/, "").replace(/[اويهءئؤ]/g, "");
 
-function search<T extends FilterItem>(list: T[], q: string): T[] {
+/** Finds products by name or line, forgiving spelling. */
+export function search<T extends Pick<FilterItem, "name" | "line" | "lineName">>(list: T[], q: string): T[] {
   const words = norm(q).split(" ").filter(Boolean);
   const hay = new Map(list.map((p) => [p, norm(`${p.name.ar} ${p.name.en} ${p.lineName.ar} ${p.lineName.en} ${LINE_WORDS[p.line] ?? ""}`)]));
   const exact = list.filter((p) => words.every((w) => hay.get(p)!.includes(w)));
@@ -41,6 +42,7 @@ function search<T extends FilterItem>(list: T[], q: string): T[] {
 export function filterProducts<T extends FilterItem>(all: T[], q: ProductQuery, locale: string): T[] {
   let list = all;
   if (q.line) list = list.filter((p) => p.line === q.line);
+  if (q.use) list = list.filter((p) => p.uses.includes(q.use!));
   if (q.taste) list = list.filter((p) => p.tastes.includes(q.taste!));
   if (q.q?.trim()) list = search(list, q.q);
   const name = (p: T) => (locale === "ar" ? p.name.ar : p.name.en);

@@ -79,6 +79,36 @@ export const orderList = {
   },
 };
 
+/** The visitor's last sent order and details, kept on their own device only, so the next order takes a moment. */
+const LAST = "adurio-last-order-v1";
+export type LastOrder = { items: OrderItem[]; details: Record<string, string> };
+
+export function saveLastOrder(last: LastOrder) {
+  try {
+    window.localStorage.setItem(LAST, JSON.stringify(last));
+  } catch {
+    /* storage full or blocked */
+  }
+}
+
+/** Browser only. */
+export function lastOrder(): LastOrder | null {
+  try {
+    const last = JSON.parse(window.localStorage.getItem(LAST) ?? "null") as LastOrder | null;
+    return last && Array.isArray(last.items) && last.items.length ? last : null;
+  } catch {
+    return null;
+  }
+}
+
+export function forgetLastOrder() {
+  try {
+    window.localStorage.removeItem(LAST);
+  } catch {
+    /* blocked */
+  }
+}
+
 export function useOrderList(): OrderItem[] {
   return useSyncExternalStore(subscribe, read, () => EMPTY);
 }

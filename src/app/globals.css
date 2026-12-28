@@ -41,18 +41,6 @@
   --font-display: var(--font-display-stack);
   --color-gold: #D4A35A;
   --color-gold-soft: #F3D9A4;
-
-  --animate-marquee: marquee var(--marquee-duration, 40s) linear infinite;
-  --animate-marquee-rtl: marquee-rtl var(--marquee-duration, 40s) linear infinite;
-
-  @keyframes marquee {
-    from { transform: translateX(0); }
-    to { transform: translateX(-50%); }
-  }
-  @keyframes marquee-rtl {
-    from { transform: translateX(0); }
-    to { transform: translateX(50%); }
-  }
 }
 
 @layer base {
@@ -222,8 +210,10 @@ html.luxe body::after {
   animation: gold-sheen 6s ease-in-out 2;
 }
 @keyframes gold-sheen { 0%, 100% { background-position: 0% 0; } 50% { background-position: 100% 0; } }
-/* Room for the slant, which the clipped background would otherwise cut off. */
-.gold-text.italic { padding-inline: .06em; }
+/* The gold is a background cut to the letters, so any part of a letter outside the box disappears: tall Arabic strokes, deep tails, the
+   italic slant. The padding gives every letter room and the margin takes the space back, so nothing moves. */
+.gold-text, .in-word { padding-block: .4em; margin-block: -.4em; }
+.gold-text.italic { padding-inline: .12em; margin-inline-start: -.06em; }
 .hairline { height: 1px; background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--color-gold) 70%, transparent), transparent); }
 .eyebrow { font-size: .72rem; font-weight: 600; letter-spacing: .32em; text-transform: uppercase; color: var(--color-gold); }
 html[lang="ar"] .eyebrow { letter-spacing: 0; font-size: .85rem; }
@@ -397,3 +387,23 @@ html[data-eco].luxe body::after { display: none; }
 footer .gold-text { animation: none; }
 /* The homepage has its own newsletter section right above the footer. */
 body:has([data-section="newsletter"] section) [data-footer-newsletter] { display: none; }
+
+/* A page with its own bottom bar (product, quick order) hides the general call / WhatsApp bar. */
+@media (max-width: 767px) { body:has([data-own-bar]) .contact-bar { display: none; } }
+
+/* Recipe card for the bar: on paper only the card is left, dark on white. */
+.print-card { display: none; }
+@media print {
+  @page { margin: 16mm; }
+  html:has(.print-card), body:has(> .print-card) { background: #fff !important; }
+  html.luxe body:has(> .print-card)::after { display: none; }
+  body:has(> .print-card) > *:not(.print-card) { display: none !important; }
+  .print-card { display: block; color: #1F1A17; font-size: 13pt; line-height: 1.7; }
+  .print-card ul { list-style: disc; padding-inline-start: 1.4em; }
+  .print-card ol { list-style: decimal; padding-inline-start: 1.4em; }
+  .print-brand { font-weight: 700; color: #8A5A1E; }
+  .print-title { font-family: var(--font-display); font-size: 30pt; font-weight: 700; line-height: 1.4; }
+  .print-head { margin-top: 1.2em; border-bottom: 1px solid #C9A36A; font-size: 15pt; font-weight: 700; }
+  .print-notes { margin-top: 1em; white-space: pre-line; }
+  .print-url { margin-top: 2em; font-size: 10pt; color: #6b5a49; }
+}

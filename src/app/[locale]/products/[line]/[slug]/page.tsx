@@ -5,6 +5,8 @@ import { getCategories, getProduct, getProducts, getTasteGroups } from "@/lib/ca
 import { getSiteSettings } from "@/lib/settings";
 import { loc, siteUrl } from "@/config/site";
 import { L } from "@/lib/format";
+import { onList } from "@/lib/price-overlay";
+import { PIECES_PER_CARTON } from "../../../../../../prisma/price-list";
 import { telLink } from "@/lib/whatsapp";
 import { renderMarkdown } from "@/lib/markdown";
 import { Link } from "@/i18n/navigation";
@@ -108,6 +110,7 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
                   telHref={telLink(settings.contact.phone)}
                   url={url}
                   amazonUrl={p.amazonUrl}
+                  carton={onList(line, slug) ? PIECES_PER_CARTON : undefined}
                 />
               </Reveal>
               {bestUsedIn && (
@@ -162,8 +165,8 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
 function SubTitle({ children }: { children: React.ReactNode }) {
   return (
     <div className="mb-8 flex items-center gap-6">
-      <h2 className="shrink-0 text-4xl sm:text-5xl">{children}</h2>
-      <span className="hairline flex-1" />
+      <h2 className="text-4xl text-balance sm:shrink-0 sm:text-5xl">{children}</h2>
+      <span className="hairline min-w-8 flex-1" />
     </div>
   );
 }

@@ -27,6 +27,7 @@ export function RecipeFilters({ recipes }: { recipes: { id: string; kind: "DRINK
           <button type="button" aria-pressed={kind === "desserts"} className={chipClass(kind === "desserts")} onClick={() => pick("desserts")}>{t("desserts")}</button>
         </div>
       )}
+      <h2 className="sr-only">{t("title")}</h2>
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {recipes.map((r) => <div key={r.id} hidden={!!kind && r.kind !== KINDS[kind]} className="card-in grid">{r.card}</div>)}
       </div>

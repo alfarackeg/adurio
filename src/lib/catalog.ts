@@ -5,6 +5,8 @@ import { db } from "./db";
 import type { Prisma } from "@/generated/prisma/client";
 import { CONTENT_TAG } from "./cache";
 import { newPhotos, replacementFor } from "./new-photos";
+import { listProducts, withListPrice } from "./price-overlay";
+import { usesOf } from "./uses";
 
 const L = (ar: string, en: string): Localized => ({ ar, en });
 // Each deployment re-runs the seed, so its cache entries must not be shared with older deployments.
@@ -38,6 +40,8 @@ export type ProductCardDTO = {
   featured: boolean;
   sugarFree: boolean;
   tastes: string[];
+  /** What it is good for ("coffee", "mojito"…), see lib/uses.ts. */
+  uses: string[];
   sortOrder: number;
 };
 export type ProductDTO = ProductCardDTO & {
@@ -122,10 +126,11 @@ function mapCard(p: ProductRow): ProductCardDTO {
     name: L(p.nameAr, p.nameEn),
     color: p.brandColor,
     image: mainImage(p),
-    variants: p.variants.map((v) => ({ id: v.id, label: L(v.labelAr, v.labelEn), price: v.price === null ? null : Number(v.price), sku: v.sku })),
+    variants: withListPrice(p.category.slug, p.slug, p.variants.map((v) => ({ id: v.id, label: L(v.labelAr, v.labelEn), price: v.price === null ? null : Number(v.price), sku: v.sku }))),
     featured: p.featured,
     sugarFree: p.sugarFree,
     tastes: p.tasteGroups.map((t) => t.slug),
+    uses: usesOf(p.bestUsedInEn, p.bestUsedInAr),
     sortOrder: p.sortOrder,
   };
 }
@@ -156,19 +161,19 @@ export const getCategories = cached(
           products: {
             where: { active: true },
             orderBy: [{ featured: "desc" }, { sortOrder: "asc" }],
-            take: 40,
             select: photoSelect,
           },
         },
       });
       return rows.map((c) => {
-        const products = c.products.map((p) => ({ slug: p.slug, name: L(p.nameAr, p.nameEn), color: p.brandColor, image: mainImage(p) }));
+        const listed = listProducts({ slug: c.slug, name: L(c.nameAr, c.nameEn) }, new Set(c.products.map((p) => p.slug)));
+        const products = [...c.products.map((p) => ({ slug: p.slug, name: L(p.nameAr, p.nameEn), color: p.brandColor, image: mainImage(p) })), ...listed.map(({ slug, name, color, image }) => ({ slug, name, color, image }))];
         const withPhoto = products.filter((p) => p.image);
         // Real photos only once any exist; drawn bottles only for a line with no photos at all.
         const showcase = (withPhoto.length ? withPhoto : products).slice(0, 3);
         return {
           id: c.id, slug: c.slug, name: L(c.nameAr, c.nameEn), blurb: L(c.blurbAr, c.blurbEn), intro: L(c.introAr, c.introEn),
-          image: c.image, color: c.color, seoTitle: L(c.seoTitleAr, c.seoTitleEn), seoDesc: L(c.seoDescAr, c.seoDescEn), count: c._count.products,
+          image: c.image, color: c.color, seoTitle: L(c.seoTitleAr, c.seoTitleEn), seoDesc: L(c.seoDescAr, c.seoDescEn), count: c._count.products + listed.length,
           showcase,
         };
       });
@@ -192,7 +197,12 @@ export const getProducts = cached(
         include: productInclude,
         orderBy: [{ category: { sortOrder: "asc" } }, { sortOrder: "asc" }],
       });
-      return rows.map(mapCard);
+      const cards = rows.map(mapCard);
+      const lines = await db.category.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } });
+      return lines.flatMap((c) => {
+        const own = cards.filter((p) => p.line === c.slug);
+        return [...own, ...listProducts({ slug: c.slug, name: L(c.nameAr, c.nameEn) }, new Set(own.map((p) => p.slug)))];
+      });
     }),
   "products",
 );
@@ -208,7 +218,17 @@ export const getProduct = cached(
           ingredients: { include: { recipe: { include: recipeProducts } } },
         },
       });
-      if (!p) return null;
+      // The same flavour in the other lines, including products that so far exist only on the price list.
+      const listed = async () =>
+        (await db.category.findMany({ where: { active: true }, include: { products: { select: { slug: true } } } }))
+          .flatMap((c) => listProducts({ slug: c.slug, name: L(c.nameAr, c.nameEn) }, new Set(c.products.map((x) => x.slug))));
+      const extra = (await listed()).filter((x) => x.slug === slug);
+      if (!p) {
+        const own = extra.find((x) => x.line === line);
+        if (!own) return null;
+        const pairs = await db.product.findMany({ where: { slug, active: true, category: { active: true, slug: { not: line } } }, include: productInclude });
+        return { ...own, pairsWith: [...pairs.map(mapCard), ...extra.filter((x) => x.line !== line)] };
+      }
       const recipes = new Map<string, RecipeCardDTO>();
       for (const ing of p.ingredients) if (ing.recipe.published) recipes.set(ing.recipe.id, mapRecipeCard(ing.recipe));
       return {
@@ -219,7 +239,7 @@ export const getProduct = cached(
         seoTitle: L(p.seoTitleAr, p.seoTitleEn),
         seoDesc: L(p.seoDescAr, p.seoDescEn),
         images: mapImages(p),
-        pairsWith: p.pairsWith.map(mapCard),
+        pairsWith: [...p.pairsWith.map(mapCard), ...extra],
         recipes: [...recipes.values()],
         updatedAt: p.updatedAt.toISOString(),
       };
@@ -306,7 +326,7 @@ export const getPage = cached(
 
 /** Home section keys in default order (admin can toggle & reorder). */
 export const HOME_SECTIONS = [
-  "hero", "story", "showcase", "lines", "marquee", "bestSellers", "kit", "why", "video", "recipes", "wholesale", "reviews", "social", "newsletter",
+  "hero", "story", "uses", "lines", "bestSellers", "kit", "why", "video", "recipes", "wholesale", "reviews", "social",
 ] as const;
 export type HomeSectionKey = (typeof HOME_SECTIONS)[number];
 

@@ -10,7 +10,6 @@ import { ProductCard, ProductGrid } from "@/components/product/ProductCard";
 import { RecipeCard } from "@/components/recipe/RecipeCard";
 import { ProductVisual } from "@/components/product/ProductVisual";
 import { LineHeading } from "./LineHeading";
-import { NewsletterForm } from "@/components/layout/NewsletterForm";
 import { Tilt } from "@/components/luxe/Tilt";
 import {
   ArrowIcon, CupIcon, DropIcon, HeartIcon, InstagramIcon, LeafIcon, ListIcon, PlayIcon, SparkIcon, StarIcon, StoreIcon, TruckIcon,
@@ -81,41 +80,6 @@ export async function LinesSection({ categories, text }: { categories: CategoryD
   );
 }
 
-// ---------- Marquee ----------
-
-export async function MarqueeSection({ products }: { products: ProductCardDTO[] }) {
-  const locale = await getLocale();
-  // One entry per flavor name (the same flavor can exist in several lines).
-  const seen = new Set<string>();
-  const items = products.filter((p) => (seen.has(p.name.en) ? false : (seen.add(p.name.en), true))).slice(0, 18);
-  if (items.length < 4) return null;
-  const rtl = locale === "ar";
-  const row = (list: ProductCardDTO[], reverse: boolean, outline: boolean) => (
-    <ul className={`flex w-max items-center gap-10 ${(rtl ? !reverse : reverse) ? "animate-marquee-rtl" : "animate-marquee"} hover:[animation-play-state:paused]`} style={{ ["--marquee-duration" as string]: "60s" }}>
-      {[...list, ...list].map((p, i) => (
-        <li key={i} aria-hidden={i >= list.length || undefined} className="flex items-center gap-10">
-          <Link
-            href={`/products/${p.line}/${p.slug}`} tabIndex={i >= list.length ? -1 : undefined}
-            className={`font-display text-5xl whitespace-nowrap italic transition-colors duration-300 sm:text-7xl ${outline ? "text-outline hover:text-ink" : "text-ink hover:text-gold"}`}
-          >
-            {L(p.name, locale)}
-          </Link>
-          <span aria-hidden className="size-3 rotate-45 rounded-[3px]" style={{ background: p.color, boxShadow: `0 0 18px 3px color-mix(in oklab, ${p.color} 60%, transparent)` }} />
-        </li>
-      ))}
-    </ul>
-  );
-  const half = Math.ceil(items.length / 2);
-  return (
-    <div className="relative mt-24 -rotate-2 overflow-hidden border-y border-gold/20 bg-[#0A0705] py-6 [mask-image:linear-gradient(90deg,transparent,black_8%,black_92%,transparent)] sm:py-8">
-      <div className="space-y-3">
-        {row(items.slice(0, half), false, false)}
-        {row(items.slice(half), true, true)}
-      </div>
-    </div>
-  );
-}
-
 // ---------- Best sellers ----------
 
 export async function BestSellersSection({ products, text }: { products: ProductCardDTO[]; text: Text }) {
@@ -146,7 +110,7 @@ export async function KitSection({ tiers, text, categories }: { tiers: HomeData[
             <span className="grid size-14 place-items-center rounded-pill border border-gold/40 text-gold"><ListIcon className="size-6" /></span>
             <h2 className="mt-6 text-4xl sm:text-5xl">{title}</h2>
             {L(text.kitText, locale) && <p className="mt-3 max-w-xl leading-relaxed text-ink-muted">{L(text.kitText, locale)}</p>}
-            <Link href="/products" className="lux-btn mt-8">{t("kitCta")}<ArrowIcon className="size-5 rtl:-scale-x-100" /></Link>
+            <Link href="/quick-order" className="lux-btn mt-8">{t("kitCta")}<ArrowIcon className="size-5 rtl:-scale-x-100" /></Link>
           </div>
           {tiers.length === 0 && (
             <div aria-hidden className="relative flex h-64 items-end justify-center gap-3 sm:h-80 sm:gap-5">
@@ -279,7 +243,10 @@ export async function WholesaleSection({ text }: { text: Text }) {
         <span className="mx-auto grid size-16 place-items-center rounded-full border border-gold/40 text-gold"><StoreIcon className="size-7" /></span>
         <h2 className="mx-auto mt-6 max-w-3xl text-4xl text-balance sm:text-6xl">{L(text.wholesaleTitle, locale)}</h2>
         {L(text.wholesaleText, locale) && <p className="mx-auto mt-5 max-w-2xl text-lg text-ink-muted">{L(text.wholesaleText, locale)}</p>}
-        <Link href="/wholesale" className="lux-btn mt-10">{t("wholesaleCta")}<ArrowIcon className="size-5 rtl:-scale-x-100" /></Link>
+        <div className="mt-10 flex flex-wrap justify-center gap-3">
+          <Link href="/wholesale" className="lux-btn">{t("wholesaleCta")}<ArrowIcon className="size-5 rtl:-scale-x-100" /></Link>
+          <Link href="/wholesale#calculator" className="lux-btn-ghost">{t("calculatorCta")}</Link>
+        </div>
       </Reveal>
     </section>
   );
@@ -346,24 +313,6 @@ export async function SocialSection({ images, text, instagram }: { images: HomeD
           );
         })}
       </ul>
-    </section>
-  );
-}
-
-// ---------- Newsletter ----------
-
-export async function NewsletterSection({ text }: { text: Text }) {
-  const locale = await getLocale();
-  return (
-    <section className="container-page mt-32">
-      <Reveal>
-        <div className="glass relative isolate mx-auto max-w-3xl overflow-hidden rounded-[2rem] p-10 text-center sm:p-14">
-          <span aria-hidden className="absolute -top-24 left-1/2 -z-10 size-72 -translate-x-1/2 rounded-full bg-primary/25 blur-3xl" />
-          <h2 className="text-4xl sm:text-5xl">{L(text.newsletterTitle, locale)}</h2>
-          {L(text.newsletterText, locale) && <p className="mt-2 text-ink-muted">{L(text.newsletterText, locale)}</p>}
-          <div className="mx-auto max-w-md text-start"><NewsletterForm source="home" tone="light" /></div>
-        </div>
-      </Reveal>
     </section>
   );
 }

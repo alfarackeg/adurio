@@ -6,9 +6,9 @@ import { L } from "@/lib/format";
 import { FlavourHero, type FlavourScene } from "@/components/luxe/FlavourHero";
 import { fruitsFor } from "@/components/luxe/Fruit";
 import { Story } from "@/components/luxe/Story";
-import { Showcase, type ShowcaseItem } from "@/components/luxe/Showcase";
+import { UsesSection } from "@/components/home/UsesSection";
 import {
-  BestSellersSection, KitSection, LinesSection, MarqueeSection, NewsletterSection, RecipesSection, ReviewsSection,
+  BestSellersSection, KitSection, LinesSection, RecipesSection, ReviewsSection,
   SocialSection, VideoSection, WholesaleSection, WhySection,
 } from "@/components/home/sections";
 
@@ -63,14 +63,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
     }
   }
 
-  // Flavour showcase: every product with a cut-out photo, one per flavour and line.
-  const showcaseItems: ShowcaseItem[] = products
-    .filter((p) => p.image?.width && p.image.height)
-    .map((p) => ({
-      id: p.id, href: `/products/${p.line}/${p.slug}`, name: L(p.name, locale), lineName: L(p.lineName, locale), color: p.color,
-      image: { url: p.image!.url, width: p.image!.width!, height: p.image!.height! }, fruits: fruitsFor(p.slug),
-    }));
-
   const render: Record<HomeSectionKey, () => ReactNode> = {
     hero: () => (
       <FlavourHero
@@ -93,11 +85,8 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         ]}
       />
     ),
-    showcase: () => showcaseItems.length > 1 && (
-      <Showcase title={L(text.showcaseTitle, locale)} subtitle={L(text.showcaseSubtitle, locale)} items={showcaseItems} cta={t("home.showcaseCta")} rtl={locale === "ar"} />
-    ),
+    uses: () => <UsesSection products={products} />,
     lines: () => <LinesSection categories={categories} text={text} />,
-    marquee: () => <MarqueeSection products={products} />,
     bestSellers: () => <BestSellersSection products={products} text={text} />,
     kit: () => <KitSection tiers={home.bundleTiers} text={text} categories={categories} />,
     why: () => <WhySection cards={home.valueCards} text={text} />,
@@ -106,7 +95,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
     wholesale: () => <WholesaleSection text={text} />,
     reviews: () => <ReviewsSection reviews={home.reviews} text={text} />,
     social: () => <SocialSection images={home.socialImages} text={text} instagram={settings.social.instagram} />,
-    newsletter: () => <NewsletterSection text={text} />,
   };
 
   // Order and visibility come from the admin (Homepage → Sections); unknown sections fall back to the default order.

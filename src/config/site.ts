@@ -49,8 +49,6 @@ export type SiteSettings = {
   homeText: {
     storyTitle: Localized;
     storyText: Localized;
-    showcaseTitle: Localized;
-    showcaseSubtitle: Localized;
     linesTitle: Localized;
     linesSubtitle: Localized;
     bestSellersTitle: Localized;
@@ -131,8 +129,6 @@ export function defaultSettings(): SiteSettings {
       bestSellersTitle: L("الأكثر طلبًا", "Best sellers"),
       storyTitle: L("منذ 1882 وشغفنا واحد: نكهة تحوّل كل كوباية للحظة من سحر الطبيعة.", "Since 1882, one obsession: flavor that turns every cup into a moment of nature."),
       storyText: L("سيرب وصوص فواكه وتوبينج وفرابيه ميكس، معمولين للكافيهات والمطاعم والبيت.", "Syrups, pure fruit sauces, toppings and frappé mixes, made for cafés, restaurants and home."),
-      showcaseTitle: L("اختار نكهتك", "Choose your flavor"),
-      showcaseSubtitle: L("اضغط على أي نكهة وشوفها بتنور", "Tap a flavor and watch it come alive"),
       kitTitle: L("جهّز طقم الكافيه بتاعك", "Build your café kit"),
       kitText: L(
         "اختار النكهات والكميات وابعت القائمة كلها في رسالة واتساب واحدة.",

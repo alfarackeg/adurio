@@ -8,6 +8,7 @@ import bcrypt from "bcryptjs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
 import * as d from "./seed-data";
+import * as list from "./price-list";
 import { productPhotos } from "./product-photos";
 
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
@@ -151,6 +152,48 @@ async function fixCopy() {
   console.log(`✓ wording corrected in ${counts.reduce((n, r) => n + r.count, 0)} places`);
 }
 
+/**
+ * Loads the owner's price list (price-list.ts) once: sizes and prices for products without a price, and the products the catalogue lacked.
+ * Production only, like fixCopy. A marker row makes sure later changes in the admin are never overwritten.
+ */
+async function loadPriceList() {
+  if (process.env.VERCEL_ENV !== "production" && process.env.COPY_FIXES !== "1") return;
+  const key = "priceList2026-12";
+  if (await db.siteSetting.findUnique({ where: { key } })) return console.log("· price list already loaded");
+  const work = [];
+  for (const [line, prices] of Object.entries(list.PRICES)) {
+    const category = await db.category.findUnique({ where: { slug: line }, include: { products: { include: { variants: { orderBy: { sortOrder: "asc" } } } } } });
+    if (!category) continue;
+    const size = { labelAr: list.SIZES[line].ar, labelEn: list.SIZES[line].en };
+    for (const p of category.products) {
+      if (prices[p.slug] === undefined || !p.variants.length || p.variants.some((v) => v.price !== null)) continue;
+      work.push(db.productVariant.update({ where: { id: p.variants[0].id }, data: { ...size, price: prices[p.slug] } }));
+    }
+    const copy = d.lineCopy[line];
+    const have = new Set(category.products.map((p) => p.slug));
+    for (const [i, p] of (list.NEW_PRODUCTS[line] ?? []).entries()) {
+      if (have.has(p.slug)) continue;
+      work.push(db.product.create({
+        data: {
+          slug: p.slug, categoryId: category.id, nameAr: p.ar, nameEn: p.en, brandColor: p.color,
+          descriptionAr: copy.ar(p), descriptionEn: copy.en(p),
+          bestUsedInAr: p.uses.map((u) => d.USES[u][0]).join("، "), bestUsedInEn: p.uses.map((u) => d.USES[u][1]).join(", "),
+          seoTitleAr: copy.seoAr(p), seoTitleEn: copy.seoEn(p), sortOrder: category.products.length + i,
+          tasteGroups: { connect: p.tastes.map((slug) => ({ slug })) },
+          variants: { create: [{ ...size, price: prices[p.slug], sortOrder: 0 }] },
+        },
+      }));
+    }
+  }
+  await db.$transaction([...work, db.siteSetting.create({ data: { key, value: { loaded: true } } })]);
+  // Same flavour in the other lines, both ways.
+  for (const slug of new Set(Object.values(list.NEW_PRODUCTS).flat().map((p) => p.slug))) {
+    const same = await db.product.findMany({ where: { slug }, select: { id: true } });
+    for (const { id } of same) await db.product.update({ where: { id }, data: { pairsWith: { connect: same.filter((x) => x.id !== id) } } });
+  }
+  console.log(`✓ price list: ${work.length} products`);
+}
+
 async function main() {
   await seedCatalogue();
   await seedProductPhotos();
@@ -158,6 +201,7 @@ async function main() {
   await seedRecipes();
   await seedContent();
   await fixCopy();
+  await loadPriceList();
   await seedOwner();
 }
 

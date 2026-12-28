@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { clsx } from "clsx";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { useNavData } from "./NavData";
+import { SearchResults } from "./SearchResults";
 import { useOrderCount } from "@/lib/order-list";
 import { buttonClass } from "@/components/ui/Button";
 import {
@@ -337,12 +338,13 @@ function SearchOverlay({ open, onClose }: { open: boolean; onClose: () => void }
                 onChange={(e) => setQ(e.target.value)}
                 placeholder={t("searchPlaceholder")}
                 aria-label={t("search")}
-                className="h-11 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-ink-muted"
+                className="h-11 min-w-0 flex-1 bg-transparent text-base outline-none [&::-webkit-search-cancel-button]:hidden placeholder:text-ink-muted"
               />
               <button type="button" onClick={onClose} className="grid size-11 place-items-center rounded-pill hover:bg-white/[0.06]" aria-label={t("close")}>
                 <CloseIcon className="size-5" />
               </button>
             </div>
+            <SearchResults q={q} onPick={onClose} />
           </motion.form>
         </motion.div>
       )}

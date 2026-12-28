@@ -8,9 +8,9 @@ import { UrlQuery, chipClass, replaceQuery } from "@/components/ui/UrlQuery";
 import { ProductGrid } from "./ProductGrid";
 
 type Option = { slug: string; name: string };
-const KEYS = ["line", "taste", "q", "sort"] as const;
+const KEYS = ["line", "use", "taste", "q", "sort"] as const;
 
-export function ProductFilters({ items, cards, lines, tastes }: { items: FilterItem[]; cards: Record<string, ReactNode>; lines: Option[]; tastes: Option[] }) {
+export function ProductFilters({ items, cards, lines, uses, tastes }: { items: FilterItem[]; cards: Record<string, ReactNode>; lines: Option[]; uses: Option[]; tastes: Option[] }) {
   const t = useTranslations("products");
   const locale = useLocale();
   const [query, setQuery] = useState<ProductQuery>({});
@@ -40,6 +40,8 @@ export function ProductFilters({ items, cards, lines, tastes }: { items: FilterI
   const shown = new Set(list.map((p) => p.id));
   const hidden = items.filter((p) => !shown.has(p.id));
 
+  const hasPrices = items.some((p) => p.price != null);
+
   // The page stays where it is. Only someone deep in the old list is brought to the top of the new one, right under the filters.
   useLayoutEffect(() => {
     const box = results.current;
@@ -53,7 +55,7 @@ export function ProductFilters({ items, cards, lines, tastes }: { items: FilterI
     else box.style.minHeight = "";
   }, [query]);
 
-  // On phones only the last row of filters stays on screen; the rows before it tuck away under the header.
+  // Only the last row of filters stays on screen; the rows before it tuck away under the header.
   useEffect(() => {
     const el = bar.current;
     if (!el) return;
@@ -66,9 +68,9 @@ export function ProductFilters({ items, cards, lines, tastes }: { items: FilterI
   }, []);
 
   return (
-    <div>
+    <div id="list" className="scroll-mt-[calc(var(--header-h)+0.5rem)]">
       <UrlQuery onChange={fromUrl} />
-      <div ref={bar} className="sticky top-[calc(var(--header-h)+0.5rem-var(--tuck,0px))] z-20 space-y-3 rounded-[1.6rem] border border-gold/20 bg-[#150E09] p-4 shadow-[0_24px_40px_-24px_rgb(0_0_0/.9)] lg:top-[calc(var(--header-h)+0.75rem)] lg:p-5">
+      <div ref={bar} className="sticky top-[calc(var(--header-h)+0.5rem-var(--tuck,0px))] z-20 space-y-3 rounded-[1.6rem] border border-gold/20 bg-[#150E09] p-4 shadow-[0_24px_40px_-24px_rgb(0_0_0/.9)] lg:p-5">
         <form className="flex flex-wrap gap-2" role="search" onSubmit={(e) => { e.preventDefault(); (document.activeElement as HTMLElement | null)?.blur(); }}>
           <label className="relative min-w-40 flex-1">
             <span className="sr-only">{t("searchLabel")}</span>
@@ -77,22 +79,24 @@ export function ProductFilters({ items, cards, lines, tastes }: { items: FilterI
           </label>
           <label className="flex items-center gap-2 text-sm">
             <span className="sr-only">{t("sort")}</span>
-            <select value={query.sort ?? ""} onChange={(e) => change({ sort: e.target.value || undefined })} className="h-11 rounded-pill border border-white/10 bg-black/30 px-4 outline-none transition focus:border-gold">
+            <select value={query.sort ?? ""} onChange={(e) => change({ sort: e.target.value || undefined })} className="h-11 rounded-pill border border-white/10 bg-black/30 px-4 outline-none transition focus:border-gold max-sm:w-32">
               <option value="">{t("sortFeatured")}</option>
               <option value="name">{t("sortName")}</option>
-              <option value="price-asc">{t("sortPriceLow")}</option>
-              <option value="price-desc">{t("sortPriceHigh")}</option>
+              {hasPrices && <option value="price-asc">{t("sortPriceLow")}</option>}
+              {hasPrices && <option value="price-desc">{t("sortPriceHigh")}</option>}
             </select>
           </label>
         </form>
         {lines.length > 0 && <ChipRow label={t("filterLine")} all={t("all")} options={lines} value={query.line} onPick={(line) => change({ line })} />}
+        {uses.length > 1 && <ChipRow label={t("filterUse")} all={t("all")} options={uses} value={query.use} onPick={(use) => change({ use })} />}
         {tastes.length > 1 && <ChipRow label={t("filterTaste")} all={t("all")} options={tastes} value={query.taste} onPick={(taste) => change({ taste })} />}
       </div>
       <div ref={results} className="pt-6">
         <div className="mb-4 flex min-h-6 items-center justify-between gap-3">
           <p className="eyebrow" role="status">{t("results", { count: list.length })}</p>
-          {KEYS.some((k) => query[k]) && <button type="button" onClick={() => change({ line: undefined, taste: undefined, q: undefined, sort: undefined })} className="text-sm font-semibold text-gold hover:text-gold-soft">{t("clear")}</button>}
+          {KEYS.some((k) => query[k]) && <button type="button" onClick={() => change({ line: undefined, use: undefined, taste: undefined, q: undefined, sort: undefined })} className="text-sm font-semibold text-gold hover:text-gold-soft">{t("clear")}</button>}
         </div>
+        <h2 className="sr-only">{t("title")}</h2>
         {/* Hidden cards stay in the page, so their photos are there at once when they come back. */}
         <ProductGrid>
           {[...list, ...hidden].map((p) => (

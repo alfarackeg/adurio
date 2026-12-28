@@ -20,6 +20,7 @@ const FLAVOURS: [string, FruitKind[]][] = [
   ["blueberr", ["blueberries", "blueberry"]],
   ["cherr", ["cherry"]],
   ["kiwi-lemonade", ["kiwi", "lemon", "kiwi-half"]],
+  ["lemon", ["lemon"]],
   ["kiwi", ["kiwi", "kiwi-half"]],
   ["mango", ["mango", "mango-slices"]],
   ["peach", ["peach"]],

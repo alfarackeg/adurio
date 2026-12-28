@@ -71,7 +71,7 @@ export const tasteGroups = [
   { slug: "mocktail-bar", nameAr: "موكتيل وبار", nameEn: "Mocktail & Bar" },
 ];
 
-type P = { slug: string; ar: string; en: string; color: string; tastes: string[]; uses: Uses; featured?: boolean; noteAr?: string; noteEn?: string };
+export type P = { slug: string; ar: string; en: string; color: string; tastes: string[]; uses: Uses; featured?: boolean; noteAr?: string; noteEn?: string };
 
 export const syrups: P[] = [
   { slug: "blue-curacao", ar: "بلو كوراساو", en: "Blue Curaçao", color: "#1E88E5", tastes: ["citrus-mint", "mocktail-bar"], uses: ["mojito", "soda", "lemonade", "iced"], featured: true, noteAr: "طعم الحمضيات ولون أزرق مميز.", noteEn: "Citrus taste with a signature blue color." },

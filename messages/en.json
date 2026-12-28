@@ -40,7 +40,9 @@
     "sugarFree": "Sugar free",
     "buyOnAmazon": "Buy on Amazon",
     "share": "Share",
-    "draftNotice": "This page is a draft and is still being reviewed."
+    "draftNotice": "This page is a draft and is still being reviewed.",
+    "calculatorCta": "Work out your cup cost",
+    "exVat": "excl. VAT"
   },
   "nav": {
     "home": "Home",
@@ -164,7 +166,8 @@
     "results": "{count, plural, =0 {No products} one {1 product} other {# products}}",
     "empty": "No products match these filters.",
     "clear": "Clear filters",
-    "productsInLine": "{count, plural, =0 {No products yet} one {1 product} other {# products}}"
+    "productsInLine": "{count, plural, =0 {No products yet} one {1 product} other {# products}}",
+    "filterUse": "Making"
   },
   "product": {
     "description": "About this product",
@@ -174,7 +177,9 @@
     "orderWhatsApp": "Order this on WhatsApp",
     "callToOrder": "Call to order",
     "related": "More from this line",
-    "viewProduct": "View product"
+    "viewProduct": "View product",
+    "perPiece": "Price per piece",
+    "carton": "{count} pieces per carton"
   },
   "order": {
     "title": "Order list",
@@ -211,7 +216,12 @@
     "waType": "Customer type",
     "waNotes": "Notes",
     "waTotal": "Estimated total",
-    "fixErrors": "Please fill in the required fields."
+    "fixErrors": "Please fill in the required fields.",
+    "repeat": "Repeat last order",
+    "remembered": "Filled in from your last order on this device.",
+    "forget": "Clear them",
+    "exVat": "excl. VAT",
+    "pricedTotal": "Total of the priced items"
   },
   "recipes": {
     "title": "Recipes",
@@ -225,7 +235,15 @@
     "addAll": "Add products to order list",
     "addedAll": "Added to your order list ✓",
     "empty": "No recipes yet.",
-    "more": "More recipes"
+    "more": "More recipes",
+    "howManyCups": "How many cups?",
+    "howManyPlates": "How many servings?",
+    "cups": "{count, plural, one {# cup} other {# cups}}",
+    "plates": "{count, plural, one {# serving} other {# servings}}",
+    "sendWhatsApp": "Send on WhatsApp",
+    "print": "Print recipe",
+    "cost": "Cost of the Adurio products:",
+    "costNote": "optional items and VAT not included"
   },
   "wholesale": {
     "title": "Cafés & wholesale",
@@ -249,7 +267,9 @@
     "thanksText": "Your reference is {ref}. Our team will contact you soon. You can also message us on WhatsApp.",
     "why1": "Special prices for quantities",
     "why2": "Help choosing flavors for your menu",
-    "why3": "Regular delivery"
+    "why3": "Regular delivery",
+    "fromList": "{count, plural, one {Add the product in my order list} other {Add the # products in my order list}}",
+    "pickFromList": "Pick from the quick order list"
   },
   "contact": {
     "title": "Contact us",
@@ -287,5 +307,36 @@
     "about": "Our story",
     "steps": "Step",
     "ingredientsCount": "{count, plural, one {# ingredient} other {# ingredients}}"
+  },
+  "uses": {
+    "eyebrow": "Shop by drink",
+    "title": "What are you making?",
+    "subtitle": "Pick the drink or dessert and see every flavor that suits it.",
+    "count": "{count, plural, one {# product} other {# products}}"
+  },
+  "quick": {
+    "eyebrow": "For busy cafés",
+    "title": "Quick order",
+    "subtitle": "Every product on one list. Set the quantities and send the order in one go.",
+    "chosen": "{items, plural, one {# product} other {# products}} · {pieces, plural, one {# piece} other {# pieces}}",
+    "review": "Review order",
+    "addMore": "Add more products",
+    "partTotal": "excl. VAT and items without a price",
+    "pricesNote": "Prices are per piece and exclude VAT."
+  },
+  "calculator": {
+    "title": "What does a cup cost you?",
+    "subtitle": "Start from our price, change any number to match your recipe, and see the syrup cost per cup and the cups per bottle.",
+    "bottlePrice": "Bottle price ({currency})",
+    "bottleSize": "Bottle size (ml)",
+    "perCup": "Amount per cup (ml)",
+    "perCupHint": "Change it to match your recipe",
+    "sellPrice": "Cup selling price ({currency})",
+    "cups": "Cups per bottle",
+    "costPerCup": "Syrup cost per cup",
+    "left": "Left from the selling price",
+    "share": "Syrup share of the selling price",
+    "note": "This covers the syrup or sauce only, not the other ingredients or running costs.",
+    "startFrom": "Start from an Adurio product"
   }
 }
