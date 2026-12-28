@@ -4,6 +4,7 @@
  * - Owner admin: created from ADMIN_EMAIL / ADMIN_PASSWORD when no admin exists.
  */
 import "dotenv/config";
+import { randomUUID } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
@@ -17,7 +18,8 @@ import { defaultSettings } from "../src/config/site";
 /** Previews share the live database, so what changes it for good runs on production deployments only (or locally with COPY_FIXES=1). */
 const live = process.env.VERCEL_ENV === "production" || process.env.COPY_FIXES === "1";
 
-const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
+// The build machine can be far from the database: the default limit of 5 seconds is too short for loading the price list in one transaction.
+const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }), transactionOptions: { maxWait: 30_000, timeout: 180_000 } });
 const HOME_SECTIONS = ["hero", "lines", "marquee", "bestSellers", "kit", "why", "video", "recipes", "wholesale", "reviews", "social", "newsletter"];
 
 async function seedCatalogue() {
@@ -95,22 +97,24 @@ async function seedProductPhotos() {
   console.log(`✓ product photos: ${added} attached, ${refreshed} refreshed`);
 }
 
-async function ingredientRows(list: d.RecipeSeed["ingredients"]) {
-  const rows = [];
-  for (const [i, ing] of list.entries()) {
-    const product = ing.product ? await db.product.findFirst({ where: { slug: ing.product, category: { slug: ing.line } } }) : null;
-    rows.push({ textAr: ing.ar, textEn: ing.en, sortOrder: i, productId: product?.id ?? null });
-  }
-  return rows;
+type IngredientSeed = d.RecipeSeed["ingredients"];
+
+/** Turns recipe ingredients into rows, linked to our products. All products are read at once: one query per ingredient takes minutes from a far build machine. */
+async function ingredientLinker() {
+  const products = await db.product.findMany({ select: { id: true, slug: true, category: { select: { slug: true } } } });
+  const ids = new Map(products.map((p) => [`${p.category.slug}/${p.slug}`, p.id]));
+  return (list: IngredientSeed) => list.map((ing, i) => ({ textAr: ing.ar, textEn: ing.en, sortOrder: i, productId: (ing.product && ids.get(`${ing.line}/${ing.product}`)) || null }));
 }
 
 async function addRecipes(recipes: d.RecipeSeed[], before?: Date) {
-  for (const [n, r] of recipes.entries()) {
-    const ingredients = await ingredientRows(r.ingredients);
-    const { ingredients: _skip, ...data } = r;
-    void _skip;
-    await db.recipe.create({ data: { ...data, ...(before && { createdAt: new Date(before.getTime() - (n + 1) * 1000) }), ingredients: { create: ingredients } } });
-  }
+  const rows = await ingredientLinker();
+  const withId = recipes.map((r) => ({ id: randomUUID(), ...r }));
+  await db.$transaction([
+    db.recipe.createMany({
+      data: withId.map(({ ingredients: _skip, ...data }, n) => { void _skip; return { ...data, ...(before && { createdAt: new Date(before.getTime() - (n + 1) * 1000) }) }; }),
+    }),
+    db.recipeIngredient.createMany({ data: withId.flatMap((r) => rows(r.ingredients).map((i) => ({ ...i, recipeId: r.id }))) }),
+  ]);
 }
 
 async function seedRecipes() {
@@ -126,13 +130,14 @@ async function loadRecipes() {
   if (await db.siteSetting.findUnique({ where: { key } })) return console.log("· new recipes already loaded");
   const have = new Set((await db.recipe.findMany({ select: { slug: true } })).map((r) => r.slug));
   const work = MORE_RECIPES.filter((r) => !have.has(r.slug));
+  const rows = await ingredientLinker();
   // Recipes the site started with whose amounts have been replaced by published ones. One edited in the admin is left alone.
   for (const was of d.recipes) {
     const now = MORE_RECIPES.find((r) => r.slug === was.slug);
     const row = now && (await db.recipe.findUnique({ where: { slug: was.slug }, include: { ingredients: { orderBy: { sortOrder: "asc" } } } }));
     if (!row || row.stepsAr !== was.stepsAr || row.titleAr !== was.titleAr || row.ingredients.map((i) => i.textAr).join() !== was.ingredients.map((i) => i.ar).join()) continue;
     const { ingredients, ...data } = now;
-    await db.recipe.update({ where: { id: row.id }, data: { ...data, ingredients: { deleteMany: {}, create: await ingredientRows(ingredients) } } });
+    await db.recipe.update({ where: { id: row.id }, data: { ...data, ingredients: { deleteMany: {}, create: rows(ingredients) } } });
     console.log(`✓ recipe amounts replaced: ${was.slug}`);
   }
   // The site lists the newest first: dated just before the existing ones, they follow them in the order written.
