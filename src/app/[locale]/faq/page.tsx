@@ -24,7 +24,7 @@ export default async function FaqPage({ params }: PageProps<"/[locale]/faq">) {
   return (
     <>
       <PageHero crumbs={<Breadcrumbs items={[{ label: t("common.home"), href: "/" }, { label: t("faq.title") }]} />}
-        eyebrow={t("eyebrow.faq")} title={t("faq.title")} subtitle={t("faq.subtitle")} ghost="FAQ" />
+        eyebrow={t("eyebrow.faq")} title={t("faq.title")} subtitle={t("faq.subtitle")} ghost={locale === "ar" ? "Adurio" : "FAQ"} />
       <div className="container-page max-w-3xl py-14">
         <div className="space-y-3">
           {items.map((f, i) => (

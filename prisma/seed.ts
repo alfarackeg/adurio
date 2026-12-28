@@ -8,7 +8,14 @@ import bcrypt from "bcryptjs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
 import * as d from "./seed-data";
+import * as list from "./price-list";
+import { MORE_RECIPES } from "./recipe-list";
 import { productPhotos } from "./product-photos";
+import { newPhotos } from "../src/lib/new-photos";
+import { defaultSettings } from "../src/config/site";
+
+/** Previews share the live database, so what changes it for good runs on production deployments only (or locally with COPY_FIXES=1). */
+const live = process.env.VERCEL_ENV === "production" || process.env.COPY_FIXES === "1";
 
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
 const HOME_SECTIONS = ["hero", "lines", "marquee", "bestSellers", "kit", "why", "video", "recipes", "wholesale", "reviews", "social", "newsletter"];
@@ -53,11 +60,20 @@ async function seedCatalogue() {
 /** Attach the bundled cut-out photos to products that still have no images (admin uploads are never touched). */
 async function seedProductPhotos() {
   let added = 0, refreshed = 0;
-  for (const ph of productPhotos) {
+  // The new studio photos go into the database on production only: previews share it, and show them through src/lib/catalog.ts.
+  const studio = live ? newPhotos : {};
+  const photos = [
+    ...productPhotos.filter((p) => !studio[`${p.line}/${p.slug}`]),
+    ...Object.entries(studio).map(([key, photo]) => ({ line: key.split("/")[0], slug: key.split("/")[1], ...photo })),
+  ];
+  // Each photo is attached once: one that is removed in the admin to hide a product must not come back with the next deployment.
+  const key = "photosAttached";
+  const attached = new Set(((await db.siteSetting.findUnique({ where: { key } }))?.value as { list?: string[] } | null)?.list ?? []);
+  for (const ph of photos) {
     const p = await db.product.findFirst({ where: { slug: ph.slug, category: { slug: ph.line } }, include: { images: { select: { id: true, url: true, width: true, height: true, blur: true } } } });
     if (!p) continue;
-    // Bundled photos live under /products/<line>/<slug>[-v2|-can].png; when a file is replaced, the old link is moved to it.
-    const earlier = new RegExp(`^/products/${ph.line}/${ph.slug}(-v\\d+|-can)?\\.png$`);
+    // Bundled photos live under /products/<line>/<slug>[-v2|-can|-black…].png or .webp; when a file is replaced, the old link is moved to it.
+    const earlier = new RegExp(`^/products/${ph.line}/${ph.slug}(-(v\\d+|can|black|puree|sleeve|studio)(-v?\\d+)*)?\\.(png|webp)$`);
     const own = p.images.find((i) => i.url === ph.url) ?? p.images.find((i) => earlier.test(i.url));
     if (own) {
       if (own.url !== ph.url || own.width !== ph.width || own.height !== ph.height || own.blur !== ph.blur) {
@@ -66,28 +82,66 @@ async function seedProductPhotos() {
       }
       continue;
     }
-    if (p.images.length > 0) continue; // the admin uploaded its own photos
+    if (p.images.length > 0 || attached.has(`${ph.line}/${ph.slug}`)) continue; // the admin uploaded its own photos, or removed this one
     await db.productImage.create({
       data: { productId: p.id, url: ph.url, altAr: p.nameAr, altEn: p.nameEn, kind: "CUTOUT", isMain: true, width: ph.width, height: ph.height, blur: ph.blur, sortOrder: 0 },
     });
     added++;
   }
+  if (live) {
+    const value = { list: [...new Set([...attached, ...photos.map((p) => `${p.line}/${p.slug}`)])] };
+    await db.siteSetting.upsert({ where: { key }, create: { key, value }, update: { value } });
+  }
   console.log(`✓ product photos: ${added} attached, ${refreshed} refreshed`);
+}
+
+async function ingredientRows(list: d.RecipeSeed["ingredients"]) {
+  const rows = [];
+  for (const [i, ing] of list.entries()) {
+    const product = ing.product ? await db.product.findFirst({ where: { slug: ing.product, category: { slug: ing.line } } }) : null;
+    rows.push({ textAr: ing.ar, textEn: ing.en, sortOrder: i, productId: product?.id ?? null });
+  }
+  return rows;
+}
+
+async function addRecipes(recipes: d.RecipeSeed[], before?: Date) {
+  for (const [n, r] of recipes.entries()) {
+    const ingredients = await ingredientRows(r.ingredients);
+    const { ingredients: _skip, ...data } = r;
+    void _skip;
+    await db.recipe.create({ data: { ...data, ...(before && { createdAt: new Date(before.getTime() - (n + 1) * 1000) }), ingredients: { create: ingredients } } });
+  }
 }
 
 async function seedRecipes() {
   if ((await db.recipe.count()) > 0) return console.log("· recipes exist, skipped");
-  for (const r of d.recipes) {
-    const ingredients = [];
-    for (const [i, ing] of r.ingredients.entries()) {
-      const product = ing.product ? await db.product.findFirst({ where: { slug: ing.product, category: { slug: ing.line } } }) : null;
-      ingredients.push({ textAr: ing.ar, textEn: ing.en, sortOrder: i, productId: product?.id ?? null });
-    }
-    const { ingredients: _skip, ...data } = r;
-    void _skip;
-    await db.recipe.create({ data: { ...data, ingredients: { create: ingredients } } });
-  }
+  await addRecipes(d.recipes);
   console.log(`✓ recipes: ${d.recipes.length}`);
+}
+
+/** The recipes in recipe-list.ts and the alcohol question, once, on production only (previews share its database). Runs after the price list, which adds some of their products. */
+async function loadRecipes() {
+  if (!live) return;
+  const key = "recipes2026-12";
+  if (await db.siteSetting.findUnique({ where: { key } })) return console.log("· new recipes already loaded");
+  const have = new Set((await db.recipe.findMany({ select: { slug: true } })).map((r) => r.slug));
+  const work = MORE_RECIPES.filter((r) => !have.has(r.slug));
+  // Recipes the site started with whose amounts have been replaced by published ones. One edited in the admin is left alone.
+  for (const was of d.recipes) {
+    const now = MORE_RECIPES.find((r) => r.slug === was.slug);
+    const row = now && (await db.recipe.findUnique({ where: { slug: was.slug }, include: { ingredients: { orderBy: { sortOrder: "asc" } } } }));
+    if (!row || row.stepsAr !== was.stepsAr || row.titleAr !== was.titleAr || row.ingredients.map((i) => i.textAr).join() !== was.ingredients.map((i) => i.ar).join()) continue;
+    const { ingredients, ...data } = now;
+    await db.recipe.update({ where: { id: row.id }, data: { ...data, ingredients: { deleteMany: {}, create: await ingredientRows(ingredients) } } });
+    console.log(`✓ recipe amounts replaced: ${was.slug}`);
+  }
+  // The site lists the newest first: dated just before the existing ones, they follow them in the order written.
+  const oldest = await db.recipe.findFirst({ orderBy: { createdAt: "asc" }, select: { createdAt: true } });
+  await addRecipes(work, oldest?.createdAt ?? new Date());
+  const q = d.faq[d.faq.length - 1];
+  if (!(await db.faqItem.findFirst({ where: { questionAr: q.questionAr } }))) await db.faqItem.create({ data: { ...q, sortOrder: await db.faqItem.count() } });
+  await db.siteSetting.create({ data: { key, value: { loaded: true } } });
+  console.log(`✓ new recipes: ${work.length}`);
 }
 
 async function seedContent() {
@@ -121,19 +175,131 @@ async function fillContactBlanks() {
   const next = { ...v };
   if (!v.phone) next.phone = "01101075493";
   if (!v.whatsapp) next.whatsapp = "201101075493";
-  if (!addr.ar && !addr.en) next.address = { ar: "العبور، جمعية المهندسين العرب، طريق ٦ تقاطع طريق ١١", en: "Al-Obour, Arab Engineers Association, Road 6, intersection with Road 11" };
+  if (!addr.ar && !addr.en) next.address = { ar: "العبور، جمعية المهندسين العرب، طريق 6 تقاطع طريق 11", en: "Al-Obour, Arab Engineers Association, Road 6, intersection with Road 11" };
   if (JSON.stringify(next) !== JSON.stringify(v)) {
     await db.siteSetting.update({ where: { key: "contact" }, data: { value: next as object } });
     console.log("✓ contact blanks filled");
   }
 }
 
+/**
+ * Wording corrections for rows seeded by earlier versions. A row changes only while it still holds the old text exactly.
+ * Previews share the live database, so this runs on production deployments only (or locally with COPY_FIXES=1).
+ */
+async function fixCopy() {
+  if (!live) return;
+  const swap = (from: string, to: string, run: (from: string, to: string) => Promise<{ count: number }>) => run(from, to);
+  const line = { slug: "blueberry", category: { slug: "toppings" } };
+  const counts = await Promise.all([
+    swap("قطع وطعم الفاكهة في كل كوباية", "طعم الفاكهة في كل كوباية", (a, b) => db.category.updateMany({ where: { blurbAr: a }, data: { blurbAr: b } })),
+    swap("توت", "توت أزرق", (a, b) => db.product.updateMany({ where: { ...line, nameAr: a }, data: { nameAr: b } })),
+    swap("صوص توبينج توت من أدوريو في زجاجة ضغط سهلة، لتزيين الآيس كريم والوافل والكيك والمشروبات.", "صوص توبينج توت أزرق من أدوريو في زجاجة ضغط سهلة، لتزيين الآيس كريم والوافل والكيك والمشروبات.", (a, b) => db.product.updateMany({ where: { ...line, descriptionAr: a }, data: { descriptionAr: b } })),
+    swap("صوص توبينج توت | توبينج للآيس كريم والوافل", "صوص توبينج توت أزرق | توبينج للآيس كريم والوافل", (a, b) => db.product.updateMany({ where: { ...line, seoTitleAr: a }, data: { seoTitleAr: b } })),
+    swap("2 بولة آيس كريم فانيليا", "بولتين آيس كريم فانيليا", (a, b) => db.recipeIngredient.updateMany({ where: { textAr: a }, data: { textAr: b } })),
+    swap("1 شوت إسبريسو (اختياري)", "شوت إسبريسو (اختياري)", (a, b) => db.recipeIngredient.updateMany({ where: { textAr: a }, data: { textAr: b } })),
+  ]);
+  for (const r of d.recipes.filter((x) => x.slug === "caramel-frappe")) {
+    await db.recipe.updateMany({ where: { slug: r.slug, stepsAr: { endsWith: "وزيّن بكريمة ورشة كراميل." } }, data: { stepsAr: r.stepsAr } });
+    await db.recipe.updateMany({ where: { slug: r.slug, stepsEn: { endsWith: "top with cream and more caramel." } }, data: { stepsEn: r.stepsEn } });
+  }
+  console.log(`✓ wording corrected in ${counts.reduce((n, r) => n + r.count, 0)} places`);
+}
+
+/**
+ * Loads the owner's price list (price-list.ts) once: sizes and prices for products without a price, and the products the catalogue lacked.
+ * Production only, like fixCopy. A marker row makes sure later changes in the admin are never overwritten.
+ */
+async function loadPriceList() {
+  if (!live) return;
+  const key = "priceList2026-12";
+  if (await db.siteSetting.findUnique({ where: { key } })) return console.log("· price list already loaded");
+  const work = [];
+  for (const [line, prices] of Object.entries(list.PRICES)) {
+    const category = await db.category.findUnique({ where: { slug: line }, include: { products: { include: { variants: { orderBy: { sortOrder: "asc" } } } } } });
+    if (!category) continue;
+    const size = { labelAr: list.SIZES[line].ar, labelEn: list.SIZES[line].en };
+    for (const p of category.products) {
+      if (prices[p.slug] === undefined || !p.variants.length || p.variants.some((v) => v.price !== null)) continue;
+      work.push(db.productVariant.update({ where: { id: p.variants[0].id }, data: { ...size, price: prices[p.slug] } }));
+    }
+    const copy = d.lineCopy[line];
+    const have = new Set(category.products.map((p) => p.slug));
+    for (const [i, p] of (list.NEW_PRODUCTS[line] ?? []).entries()) {
+      if (have.has(p.slug)) continue;
+      work.push(db.product.create({
+        data: {
+          slug: p.slug, categoryId: category.id, nameAr: p.ar, nameEn: p.en, brandColor: p.color,
+          descriptionAr: copy.ar(p), descriptionEn: copy.en(p),
+          bestUsedInAr: p.uses.map((u) => d.USES[u][0]).join("، "), bestUsedInEn: p.uses.map((u) => d.USES[u][1]).join(", "),
+          seoTitleAr: copy.seoAr(p), seoTitleEn: copy.seoEn(p), sortOrder: category.products.length + i,
+          tasteGroups: { connect: p.tastes.map((slug) => ({ slug })) },
+          variants: { create: [{ ...size, price: prices[p.slug], sortOrder: 0 }] },
+        },
+      }));
+    }
+  }
+  // The home page's best sellers replace the stars set by the first seed.
+  const stars = [
+    db.product.updateMany({ data: { featured: false } }),
+    ...list.BEST_SELLERS.map((k) => k.split("/")).map(([line, slug]) => db.product.updateMany({ where: { slug, category: { slug: line } }, data: { featured: true } })),
+  ];
+  await db.$transaction([...work, ...stars, db.siteSetting.create({ data: { key, value: { loaded: true } } })]);
+  // Same flavour in the other lines, both ways.
+  for (const slug of new Set(Object.values(list.NEW_PRODUCTS).flat().map((p) => p.slug))) {
+    const same = await db.product.findMany({ where: { slug }, select: { id: true } });
+    for (const { id } of same) await db.product.update({ where: { id }, data: { pairsWith: { connect: same.filter((x) => x.id !== id) } } });
+  }
+  console.log(`✓ price list: ${work.length} products`);
+}
+
+/** The founding year is 2019 (Feras, 2026-12-28): corrects texts saved in the database, once, on production. */
+async function fixYear() {
+  const key = "year2019";
+  if (!live || (await db.siteSetting.findUnique({ where: { key } }))) return;
+  const fix = (s: string) => s.replaceAll("1882", "2019").replaceAll("١٨٨٢", "٢٠١٩");
+  const work = [];
+  const changed = <T extends object>(row: T) => Object.fromEntries(Object.entries(row).filter(([, v]) => typeof v === "string" && fix(v) !== v).map(([k, v]) => [k, fix(v as string)]));
+  // Ids and page addresses never hold the year, so only texts are touched.
+  for (const r of await db.siteSetting.findMany()) {
+    const now = JSON.stringify(r.value);
+    if (fix(now) !== now) work.push(db.siteSetting.update({ where: { key: r.key }, data: { value: JSON.parse(fix(now)) } }));
+  }
+  for (const r of await db.page.findMany()) if (Object.keys(changed(r)).length) work.push(db.page.update({ where: { slug: r.slug }, data: changed(r) }));
+  for (const r of await db.heroSlide.findMany()) if (Object.keys(changed(r)).length) work.push(db.heroSlide.update({ where: { id: r.id }, data: changed(r) }));
+  for (const r of await db.valueCard.findMany()) if (Object.keys(changed(r)).length) work.push(db.valueCard.update({ where: { id: r.id }, data: changed(r) }));
+  for (const r of await db.faqItem.findMany()) if (Object.keys(changed(r)).length) work.push(db.faqItem.update({ where: { id: r.id }, data: changed(r) }));
+  for (const r of await db.category.findMany()) if (Object.keys(changed(r)).length) work.push(db.category.update({ where: { id: r.id }, data: changed(r) }));
+  for (const r of await db.product.findMany()) if (Object.keys(changed(r)).length) work.push(db.product.update({ where: { id: r.id }, data: changed(r) }));
+  await db.$transaction([...work, db.siteSetting.create({ data: { key, value: { loaded: true } } })]);
+  console.log(`✓ founding year corrected in ${work.length} rows`);
+}
+
+/** Fills the Facebook and Instagram links if the social settings were saved without them; once, so a link cleared later in the admin stays cleared. */
+async function fillSocial() {
+  const key = "social2026-12";
+  if (!live || (await db.siteSetting.findUnique({ where: { key } }))) return;
+  const row = await db.siteSetting.findUnique({ where: { key: "social" } });
+  const { social } = defaultSettings();
+  // With nothing saved, the site and the admin already show the defaults.
+  if (row) {
+    const saved = row.value as Record<string, string>;
+    await db.siteSetting.update({ where: { key: "social" }, data: { value: { ...saved, facebook: saved.facebook || social.facebook, instagram: saved.instagram || social.instagram } } });
+  }
+  await db.siteSetting.create({ data: { key, value: { loaded: true } } });
+  console.log("✓ social links");
+}
+
 async function main() {
   await seedCatalogue();
-  await seedProductPhotos();
   await fillContactBlanks();
   await seedRecipes();
   await seedContent();
+  await fixCopy();
+  await loadPriceList();
+  await seedProductPhotos();
+  await loadRecipes();
+  await fixYear();
+  await fillSocial();
   await seedOwner();
 }
 

@@ -38,6 +38,7 @@ export function ProductList({ rows, sortable }: { rows: Row[]; sortable: boolean
           <Link href={`/admin/products/${r.id}`} className="font-bold hover:text-primary">{locale === "ar" ? r.nameAr : r.nameEn}</Link>
           <p className="text-xs text-ink-muted">
             {locale === "ar" ? r.lineName : r.lineNameEn} · <span dir="ltr">{r.slug}</span> ·{" "}
+            {!r.image && <strong className="text-danger">{t("No photo, not shown on the site")} · </strong>}
             {priced.length ? priced.map((p) => p.toLocaleString()).join(" / ") : t("No price")}
           </p>
         </div>

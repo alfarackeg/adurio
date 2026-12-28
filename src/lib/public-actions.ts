@@ -6,7 +6,9 @@ import { db } from "@/lib/db";
 import { clientIp } from "@/lib/auth";
 import { getSiteSettings } from "@/lib/settings";
 import { loc, siteUrl } from "@/config/site";
+import { L } from "@/lib/format";
 import { whatsappLink } from "@/lib/whatsapp";
+import { getProducts } from "@/lib/catalog";
 import { governorates } from "@/data/governorates";
 
 export type PublicResult = { ok: true; ref?: string; waUrl?: string } | { ok: false; error: "invalid" | "phone" | "tooMany" | "server" | "contactInfo"; fields?: string[] };
@@ -69,20 +71,19 @@ export async function submitOrder(input: z.input<typeof orderSchema>): Promise<P
   if (!phone) return { ok: false, error: "phone", fields: ["phone"] };
   try {
     if (await limited("order", 15)) return { ok: false, error: "tooMany" };
-    const products = await db.product.findMany({
-      where: { id: { in: o.items.map((i) => i.productId) }, active: true },
-      include: { variants: true, category: true },
-    });
+    // The same catalogue the visitor sees, so the order carries the price and size shown on the page.
+    const products = await getProducts();
     const lines = o.items.flatMap((i) => {
       const p = products.find((x) => x.id === i.productId);
       if (!p) return [];
       const v = p.variants.find((x) => x.id === i.variantId) ?? (p.variants.length === 1 ? p.variants[0] : undefined);
-      const size = v ? (o.locale === "ar" ? v.labelAr : v.labelEn) || v.labelAr : "";
-      return [{ p, v, qty: i.qty, name: o.locale === "ar" ? p.nameAr : p.nameEn, size, unitPrice: v?.price == null ? null : Number(v.price) }];
+      const size = v ? L(v.label, o.locale) : "";
+      return [{ p, v, qty: i.qty, name: `${L(p.name, o.locale)} - ${L(p.lineName, o.locale)}`, size, unitPrice: v?.price ?? null }];
     });
     if (!lines.length) return { ok: false, error: "invalid", fields: ["items"] };
     const allPriced = lines.every((l) => l.unitPrice != null);
-    const total = allPriced ? lines.reduce((s, l) => s + l.unitPrice! * l.qty, 0) : null;
+    const priced = lines.reduce((s, l) => s + (l.unitPrice ?? 0) * l.qty, 0);
+    const total = allPriced ? priced : null;
 
     let ref = makeRef("AD");
     for (let i = 0; i < 3 && (await db.order.findUnique({ where: { ref } })); i++) ref = makeRef("AD");
@@ -102,11 +103,11 @@ export async function submitOrder(input: z.input<typeof orderSchema>): Promise<P
       `*${t("waHeader", { ref })}*`,
       "",
       ...lines.map((l) => `• ${l.name}${l.size ? ` (${l.size})` : ""} × ${l.qty}${l.unitPrice != null ? ` — ${l.unitPrice * l.qty} ${cur}` : ""}`),
-      ...(total != null ? ["", `${t("waTotal")}: ${total} ${cur}`] : []),
+      ...(priced ? ["", `${t(allPriced ? "waTotal" : "pricedTotal")}: ${priced} ${cur} (${t("exVat")})`] : []),
       "",
       `${t("waName")}: ${o.name}`,
       `${t("waPhone")}: ${phone}`,
-      `${t("waAddress")}: ${[o.locale === "ar" ? gov.ar : gov.en, o.city, o.address].filter(Boolean).join("، ")}`,
+      `${t("waAddress")}: ${[o.locale === "ar" ? gov.ar : gov.en, o.city, o.address].filter(Boolean).join(o.locale === "ar" ? "، " : ", ")}`,
       `${t("waType")}: ${t(o.customerType === "CAFE" ? "typeCafe" : "typeHome")}`,
       ...(o.notes ? [`${t("waNotes")}: ${o.notes}`] : []),
     ].join("\n");

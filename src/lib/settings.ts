@@ -3,6 +3,7 @@ import { unstable_cache } from "next/cache";
 import { defaultSettings, type SettingsGroup, type SiteSettings } from "@/config/site";
 import { db } from "./db";
 import { CONTENT_TAG } from "./cache";
+import { newYear } from "./founding-year";
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -21,7 +22,12 @@ export async function readSettingsFromDb(): Promise<SiteSettings> {
     const rows = await db.siteSetting.findMany();
     for (const row of rows) {
       const key = row.key as SettingsGroup;
-      if (key in base) (base as Obj)[key] = mergeDeep(base[key], row.value);
+      if (key in base) (base as Obj)[key] = mergeDeep(base[key], JSON.parse(newYear(JSON.stringify(row.value))));
+    }
+    // Until launch, links missing from the shared database show from the defaults; after it, a link cleared in the admin stays cleared.
+    if (process.env.VERCEL_ENV !== "production") {
+      const { social } = defaultSettings();
+      for (const k of Object.keys(social) as (keyof typeof social)[]) base.social[k] ||= social[k];
     }
   } catch (e) {
     // Database not reachable (e.g. first build without DATABASE_URL): fall back to defaults.

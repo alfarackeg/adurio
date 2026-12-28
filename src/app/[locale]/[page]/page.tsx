@@ -1,3 +1,4 @@
+import { foundingYear } from "@/lib/founding-year";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -43,7 +44,7 @@ export default async function ContentPage({ params }: PageProps<"/[locale]/[page
   return (
     <article>
       <PageHero crumbs={<Breadcrumbs items={[{ label: t("common.home"), href: "/" }, { label: L(p.title, locale) }]} />}
-        eyebrow={page === "about" ? loc(settings.brand.since, locale) : t("eyebrow.faq")} title={L(p.title, locale)} ghost={page === "about" ? "1882" : "Adurio"} />
+        eyebrow={page === "about" ? loc(settings.brand.since, locale) : t("eyebrow.faq")} title={L(p.title, locale)} ghost={page === "about" ? foundingYear(settings.brand.since) : "Adurio"} />
       <div className="container-page max-w-3xl py-14">
         {p.isDraft && <p className="mb-6 rounded-xl border border-gold/30 bg-gold/10 p-3 text-sm font-semibold">{t("common.draftNotice")}</p>}
         <Reveal className="prose-adurio prose-luxe text-lg">

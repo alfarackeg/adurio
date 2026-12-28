@@ -22,7 +22,7 @@ export async function ContactFab({ whatsappHref, telHref }: { whatsappHref: stri
           <WhatsAppIcon className="relative size-7" />
         </a>
       )}
-      <div className="fixed inset-x-0 bottom-0 z-30 grid grid-flow-col gap-2 border-t border-gold/20 bg-[#0D0907]/[0.97] p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden">
+      <div className="contact-bar fixed inset-x-0 bottom-0 z-30 grid grid-flow-col gap-2 border-t border-gold/20 bg-[#0D0907]/[0.97] p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden">
         {telHref && (
           <a href={telHref} className="flex h-12 items-center justify-center gap-2 rounded-pill border border-gold/50 font-semibold text-ink">
             <PhoneIcon className="size-5" />
@@ -37,7 +37,7 @@ export async function ContactFab({ whatsappHref, telHref }: { whatsappHref: stri
         )}
       </div>
       {/* Spacer so the mobile bar never covers the footer */}
-      <div className="h-16 md:hidden" aria-hidden />
+      <div className="h-20 bg-[#080504] md:hidden" aria-hidden />
     </>
   );
 }

@@ -35,7 +35,7 @@ export const categories = [
   },
   {
     slug: "pure-sauces", nameAr: "صوص الفواكه", nameEn: "Pure Sauces", color: "#D8343F",
-    blurbAr: "قطع وطعم الفاكهة في كل كوباية", blurbEn: "Real fruit taste in every cup",
+    blurbAr: "طعم الفاكهة في كل كوباية", blurbEn: "Real fruit taste in every cup",
     introAr: "صوص الفواكه (بيور) من أدوريو للعصائر والسموزي والموهيتو والميلك شيك وتزيين الحلويات. ميكس بيري، مانجو، كيوي، فراولة وغيرها في زجاجات سهلة الصب.",
     introEn: "Adurio fruit pure sauces for juices, smoothies, mojitos, milkshakes and dessert toppings. Mixberry, mango, kiwi, strawberry and more in easy-pour bottles.",
     seoTitleAr: "صوص فواكه للعصائر والكافيهات", seoTitleEn: "Fruit pure sauces for juices and cafés",
@@ -71,7 +71,7 @@ export const tasteGroups = [
   { slug: "mocktail-bar", nameAr: "موكتيل وبار", nameEn: "Mocktail & Bar" },
 ];
 
-type P = { slug: string; ar: string; en: string; color: string; tastes: string[]; uses: Uses; featured?: boolean; noteAr?: string; noteEn?: string };
+export type P = { slug: string; ar: string; en: string; color: string; tastes: string[]; uses: Uses; featured?: boolean; noteAr?: string; noteEn?: string };
 
 export const syrups: P[] = [
   { slug: "blue-curacao", ar: "بلو كوراساو", en: "Blue Curaçao", color: "#1E88E5", tastes: ["citrus-mint", "mocktail-bar"], uses: ["mojito", "soda", "lemonade", "iced"], featured: true, noteAr: "طعم الحمضيات ولون أزرق مميز.", noteEn: "Citrus taste with a signature blue color." },
@@ -122,7 +122,7 @@ export const toppings: P[] = [
   { slug: "white-chocolate", ar: "شوكولاتة بيضاء", en: "White Chocolate", color: "#EFE3C8", tastes: ["sweet-creamy"], uses: ["iceCream", "waffles", "frappe"] },
   { slug: "caramel", ar: "كراميل", en: "Caramel", color: "#B8742A", tastes: ["sweet-creamy"], uses: ["coffee", "frappe", "iceCream", "waffles"], featured: true },
   { slug: "strawberry", ar: "فراولة", en: "Strawberry", color: "#E53935", tastes: ["fruity"], uses: ["iceCream", "waffles", "milkshake"] },
-  { slug: "blueberry", ar: "توت", en: "Blueberry", color: "#3949AB", tastes: ["fruity"], uses: ["iceCream", "cakes", "yogurt"] },
+  { slug: "blueberry", ar: "توت أزرق", en: "Blueberry", color: "#3949AB", tastes: ["fruity"], uses: ["iceCream", "cakes", "yogurt"] },
   { slug: "pistachio", ar: "فستق", en: "Pistachio", color: "#9CCC65", tastes: ["coffee-nutty"], uses: ["iceCream", "waffles", "cakes", "milkshake"], featured: true },
   { slug: "borio", ar: "بوريو", en: "Borio", color: "#263238", tastes: ["sweet-creamy"], uses: ["milkshake", "iceCream", "waffles"], noteAr: "طعم البسكويت بالكريمة.", noteEn: "Cookies & cream taste." },
   { slug: "cinnamon-biscuit", ar: "بسكويت بالقرفة", en: "Cinnamon Biscuit", color: "#A0522D", tastes: ["sweet-creamy"], uses: ["coffee", "iceCream", "waffles", "cakes"] },
@@ -133,6 +133,9 @@ export const frappeMix: P[] = [
   { slug: "chocolate", ar: "شوكولاتة", en: "Chocolate", color: "#4E2A1E", tastes: ["sweet-creamy"], uses: ["frappe", "milkshake"] },
   { slug: "coffee", ar: "قهوة", en: "Coffee", color: "#5D4037", tastes: ["coffee-nutty"], uses: ["frappe", "iced"] },
 ];
+
+/** Every line's products by the line's slug. */
+export const products: Record<string, P[]> = { syrups, "pure-sauces": pureSauces, toppings, "frappe-mix": frappeMix };
 
 export const lineCopy: Record<string, { ar: (p: P) => string; en: (p: P) => string; seoAr: (p: P) => string; seoEn: (p: P) => string }> = {
   syrups: {
@@ -180,6 +183,7 @@ export const faq = [
   { questionAr: "إيه الفرق بين السيرب وصوص الفواكه؟", questionEn: "What’s the difference between a syrup and a pure sauce?", answerAr: "السيرب سائل خفيف بيدّي نكهة ولون للمشروب. صوص الفواكه (بيور) أتقل وفيه طعم الفاكهة، ومناسب للسموزي والموهيتو وتزيين الحلويات.", answerEn: "A syrup is a light liquid that adds flavor and color to a drink. A pure sauce is thicker with a fruit taste, ideal for smoothies, mojitos and dessert decoration." },
   { questionAr: "بتوصلوا لأنهي محافظات؟", questionEn: "Which governorates do you deliver to?", answerAr: "تواصل معانا على واتساب أو التليفون وهنأكدلك التوصيل لمنطقتك.", answerEn: "Contact us on WhatsApp or by phone and we’ll confirm delivery to your area." },
   { questionAr: "إزاي أحفظ المنتج بعد الفتح؟", questionEn: "How should I store the product after opening?", answerAr: "اتبع تعليمات الحفظ المكتوبة على العبوة.", answerEn: "Follow the storage instructions printed on the label." },
+  { questionAr: "هل النكهات فيها كحول؟", questionEn: "Do the flavors contain alcohol?", answerAr: "لأ. كل نكهات أدوريو خالية من الكحول، ومنها الموهيتو والبلو كوراساو والتريبل سك والبينا كولادا.", answerEn: "No. Every Adurio flavor is alcohol-free, including Mojito, Blue Curaçao, Triple Sec and Piña Colada." },
 ];
 
 const DRAFT_AR = "> **مسودة — راجعها قبل الإطلاق.**\n\n";
@@ -197,7 +201,7 @@ export const pages = [
   { slug: "terms", titleAr: "الشروط والأحكام", titleEn: "Terms & conditions", bodyAr: DRAFT_AR + "(اكتب الشروط والأحكام هنا.)", bodyEn: DRAFT_EN + "(Write the terms and conditions here.)" },
 ];
 
-type RecipeSeed = {
+export type RecipeSeed = {
   slug: string; kind: "DRINK" | "DESSERT"; titleAr: string; titleEn: string; summaryAr: string; summaryEn: string;
   prepMinutes: number; servings: number; stepsAr: string; stepsEn: string;
   ingredients: { line?: string; product?: string; ar: string; en: string }[];
@@ -225,7 +229,7 @@ export const recipes: RecipeSeed[] = [
       { line: "pure-sauces", product: "strawberry", ar: "40 مل صوص فراولة بيور أدوريو", en: "40 ml Adurio Strawberry pure sauce" },
       { line: "toppings", product: "strawberry", ar: "توبينج فراولة أدوريو للتزيين", en: "Adurio Strawberry topping, to decorate" },
       { ar: "200 مل لبن بارد", en: "200 ml cold milk" },
-      { ar: "2 بولة آيس كريم فانيليا", en: "2 scoops vanilla ice cream" },
+      { ar: "بولتين آيس كريم فانيليا", en: "2 scoops vanilla ice cream" },
     ],
     stepsAr: "زيّن جوانب الكوباية بتوبينج الفراولة.\nاخلط اللبن والآيس كريم وصوص الفراولة في الخلاط.\nصب في الكوباية وقدّم فورًا.",
     stepsEn: "Drizzle strawberry topping inside the glass.\nBlend the milk, ice cream and strawberry pure sauce.\nPour into the glass and serve right away.",
@@ -236,12 +240,12 @@ export const recipes: RecipeSeed[] = [
     ingredients: [
       { line: "frappe-mix", product: "vanilla", ar: "3 معالق فرابيه ميكس فانيليا أدوريو", en: "3 scoops Adurio Vanilla frappé mix" },
       { line: "toppings", product: "caramel", ar: "صوص توبينج كراميل أدوريو", en: "Adurio Caramel topping sauce" },
-      { ar: "1 شوت إسبريسو (اختياري)", en: "1 espresso shot (optional)" },
+      { ar: "شوت إسبريسو (اختياري)", en: "1 espresso shot (optional)" },
       { ar: "150 مل لبن", en: "150 ml milk" },
       { ar: "كوباية ثلج", en: "1 cup of ice" },
     ],
-    stepsAr: "اخلط الفرابيه ميكس واللبن والثلج والإسبريسو في الخلاط.\nزيّن الكوباية من جوه بصوص الكراميل.\nصب الفرابيه وزيّن بكريمة ورشة كراميل.",
-    stepsEn: "Blend the frappé mix, milk, ice and espresso.\nDrizzle caramel sauce inside the glass.\nPour the frappé and top with cream and more caramel.",
+    stepsAr: "اخلط الفرابيه ميكس واللبن والثلج والإسبريسو في الخلاط.\nزيّن الكوباية من جوه بصوص الكراميل.\nصب الفرابيه وزيّن برشة كراميل، وكريمة مخفوقة لو حابب.",
+    stepsEn: "Blend the frappé mix, milk, ice and espresso.\nDrizzle caramel sauce inside the glass.\nPour the frappé and finish with more caramel, and whipped cream if you like.",
   },
   {
     slug: "kiwi-lemonade", kind: "DRINK", titleAr: "ليمونادة كيوي", titleEn: "Kiwi lemonade", prepMinutes: 5, servings: 1,

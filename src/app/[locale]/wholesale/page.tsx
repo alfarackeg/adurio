@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getCategories, getProducts } from "@/lib/catalog";
+import { L } from "@/lib/format";
+import { pieceMl } from "@/lib/price-overlay";
 import { getSiteSettings } from "@/lib/settings";
 import { loc } from "@/config/site";
 import { telLink, whatsappLink } from "@/lib/whatsapp";
@@ -7,6 +10,8 @@ import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { PageHero } from "@/components/luxe/PageHero";
 import { Reveal } from "@/components/ui/Reveal";
 import { CupIcon, PhoneIcon, StoreIcon, TruckIcon, WhatsAppIcon } from "@/components/ui/icons";
+import { Link } from "@/i18n/navigation";
+import { CostCalculator } from "./CostCalculator";
 import { WholesaleForm } from "./WholesaleForm";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/wholesale">): Promise<Metadata> {
@@ -18,7 +23,12 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/wholesal
 export default async function WholesalePage({ params }: PageProps<"/[locale]/wholesale">) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const [t, settings] = await Promise.all([getTranslations(), getSiteSettings()]);
+  const [t, settings, products, categories] = await Promise.all([getTranslations(), getSiteSettings(), getProducts(), getCategories()]);
+  // One starting point per line that is sold by volume: its current price and size.
+  const presets = categories.flatMap((c) => {
+    const p = products.find((x) => x.line === c.slug && x.variants[0]?.price != null && pieceMl(x.line, x.slug));
+    return p ? [{ name: L(c.name, locale), price: p.variants[0].price!, ml: pieceMl(p.line, p.slug)! }] : [];
+  });
   const wa = whatsappLink(settings.contact.whatsapp, loc(settings.whatsapp.wholesaleIntro, locale));
   const tel = telLink(settings.contact.phone);
   const points = [{ Icon: StoreIcon, k: "why1" }, { Icon: CupIcon, k: "why2" }, { Icon: TruckIcon, k: "why3" }];
@@ -29,6 +39,7 @@ export default async function WholesalePage({ params }: PageProps<"/[locale]/who
         <div className="flex flex-wrap gap-3">
           {wa && <a href={wa} target="_blank" rel="noopener" className="lux-btn"><WhatsAppIcon className="size-5" />{t("common.whatsapp")}</a>}
           {tel && <a href={tel} className="lux-btn-ghost"><PhoneIcon className="size-5" />{t("common.call")}</a>}
+          <Link href="/quick-order" className="lux-btn-ghost">{t("quick.title")}</Link>
         </div>
       </PageHero>
       <div className="container-page py-14">
@@ -46,6 +57,11 @@ export default async function WholesalePage({ params }: PageProps<"/[locale]/who
           </ul>
           <Reveal delay={0.1}><WholesaleForm /></Reveal>
         </div>
+        <section id="calculator" className="mt-24 scroll-mt-[calc(var(--header-h)+1.5rem)]">
+          <h2 className="text-4xl text-balance sm:text-5xl">{t("calculator.title")}</h2>
+          <p className="mt-3 mb-8 max-w-2xl text-lg text-ink-muted">{t("calculator.subtitle")}</p>
+          <CostCalculator currency={settings.orders.currency} presets={presets} />
+        </section>
       </div>
     </>
   );

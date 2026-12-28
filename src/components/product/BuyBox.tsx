@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { useLocale, useTranslations } from "next-intl";
 import type { VariantDTO } from "@/lib/catalog";
 import { whatsappLink } from "@/lib/whatsapp";
@@ -8,8 +9,10 @@ import { buttonClass } from "@/components/ui/Button";
 import { PhoneIcon, WhatsAppIcon } from "@/components/ui/icons";
 import { AddToOrderButton } from "./AddToOrderButton";
 
+const never = () => () => {};
+
 type Props = {
-  product: { id: string; slug: string; line: string; name: { ar: string; en: string }; image?: string };
+  product: { id: string; slug: string; line: string; lineName: string; name: { ar: string; en: string }; image?: string };
   variants: VariantDTO[];
   currency: { ar: string; en: string };
   waNumber: string;
@@ -17,9 +20,11 @@ type Props = {
   telHref: string;
   url: string;
   amazonUrl: string | null;
+  /** Pieces in a carton, when known. */
+  carton?: number;
 };
 
-export function BuyBox({ product, variants, currency, waNumber, waTemplate, telHref, url, amazonUrl }: Props) {
+export function BuyBox({ product, variants, currency, waNumber, waTemplate, telHref, url, amazonUrl, carton }: Props) {
   const t = useTranslations();
   const locale = useLocale();
   const [vid, setVid] = useState(variants[0]?.id);
@@ -29,13 +34,16 @@ export function BuyBox({ product, variants, currency, waNumber, waTemplate, telH
   const named = variants.filter((x) => x.label.ar || x.label.en);
   const name = locale === "ar" ? product.name.ar : product.name.en;
   const cur = locale === "ar" ? currency.ar : currency.en;
-  const fmt = (n: number) => `${n.toLocaleString(locale === "ar" ? "ar-EG" : "en-US")} ${cur}`;
-  const msg = waTemplate.replace("{product}", name).replace("{size}", label(v) ? `(${label(v)})` : "").replace("{qty}", String(qty)).replace("{url}", url).replace(/ {2,}/g, " ");
+  const fmt = (n: number) => `${n.toLocaleString("en-US")} ${cur}`;
+  const msg = waTemplate.replace("{product}", `${name} - ${product.lineName}`).replace("{size}", label(v) ? `(${label(v)})` : "").replace("{qty}", String(qty)).replace("{url}", url).replace(/ {2,}/g, " ");
   const wa = whatsappLink(waNumber, msg);
+  const mounted = useSyncExternalStore(never, () => true, () => false);
+  const item = { productId: product.id, variantId: v?.id, slug: product.slug, line: product.line, name: product.name, size: v && (v.label.ar || v.label.en) ? v.label : undefined, price: v?.price ?? null, image: product.image, qty };
 
   return (
     <div className="space-y-5">
       <p className={v?.price != null ? "font-display text-4xl font-bold text-gold-soft" : "font-display text-3xl italic text-gold"}>{v?.price != null ? fmt(v.price) : t("common.askForPrice")}</p>
+      {v?.price != null && <p className="!mt-1 text-sm text-ink-muted">{[t("product.perPiece"), t("common.exVat"), carton && t("product.carton", { count: carton })].filter(Boolean).join(" · ")}</p>}
 
       {named.length > 1 && (
         <fieldset>
@@ -61,17 +69,23 @@ export function BuyBox({ product, variants, currency, waNumber, waTemplate, telH
             className="w-12 bg-transparent text-center font-bold outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none" />
           <button type="button" className="size-12 text-lg font-bold text-gold transition hover:text-gold-soft" onClick={() => setQty((q) => Math.min(999, q + 1))} aria-label="+">+</button>
         </div>
-        <AddToOrderButton lux className="flex-1"
-          item={{ productId: product.id, variantId: v?.id, slug: product.slug, line: product.line, name: product.name, size: v && (v.label.ar || v.label.en) ? v.label : undefined, price: v?.price ?? null, image: product.image, qty }} />
+        <AddToOrderButton lux className="flex-1" item={item} />
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        {wa && <a href={wa} target="_blank" rel="noopener" className="lux-btn w-full justify-center !bg-[linear-gradient(135deg,#2BD46C,#1FAF55_50%,#168A43)] !shadow-[0_18px_40px_-14px_rgb(31_175_85/.7)]"><WhatsAppIcon className="size-5" />{t("product.orderWhatsApp")}</a>}
+        {wa && <a href={wa} target="_blank" rel="noopener" className="lux-btn w-full justify-center px-4 whitespace-nowrap !bg-[linear-gradient(135deg,#2BD46C,#1FAF55_50%,#168A43)] !shadow-[0_18px_40px_-14px_rgb(31_175_85/.7)]"><WhatsAppIcon className="size-5" />{t("product.orderWhatsApp")}</a>}
         {telHref && <a href={telHref} className="lux-btn-ghost w-full justify-center"><PhoneIcon className="size-5" />{t("product.callToOrder")}</a>}
       </div>
       {amazonUrl && (
         <a href={amazonUrl} target="_blank" rel="noopener nofollow" className={buttonClass("ghost", "md", "w-full border border-line")}>{t("common.buyOnAmazon")}</a>
       )}
+      {/* Phones: this product stays one tap away while reading down the page. In <body>, because the box around it is animated. */}
+      {mounted && createPortal(
+        <div data-own-bar className="fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t border-gold/20 bg-[#0D0907]/[0.97] p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden">
+          <AddToOrderButton lux className="h-12 min-w-0 flex-1" item={item} />
+          {wa && <a href={wa} target="_blank" rel="noopener" aria-label={t("product.orderWhatsApp")} className="grid size-12 shrink-0 place-items-center rounded-pill bg-[#1FAF55] text-white"><WhatsAppIcon className="size-6" /></a>}
+          {telHref && <a href={telHref} aria-label={t("product.callToOrder")} className="grid size-12 shrink-0 place-items-center rounded-pill border border-gold/50 text-ink"><PhoneIcon className="size-5" /></a>}
+        </div>, document.body)}
     </div>
   );
 }

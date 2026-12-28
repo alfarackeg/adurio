@@ -21,11 +21,15 @@ Everything below can be added from the admin dashboard (`/admin`) once the site 
   - Syrups: blue curaçao, pomegranate, peach, passion fruit, watermelon, mojito, green mint, triple sec, hazelnut, café coffee, sweet & sour, piña colada, coconut, cola, vanilla, energy, pistachio, mango, pineapple
   - Pure sauces: mixberry
   - Toppings: white chocolate, strawberry, blueberry, pistachio, borio
-- [ ] Is **caramel syrup** a product? One photo shows an Adurio caramel syrup bottle, but it is not in the catalogue yet.
-- [ ] Confirm the **frappé price** seen on the price list (245 EGP per 1 kg can, carton of 6) before it is published.
-- [ ] **Prices and sizes** — Admin → Bulk prices (empty = “Ask for price”).
+- [x] Prices and sizes from the December 2026 price list, and the 18 products it added (caramel syrup included). They live in `prisma/price-list.ts`; previews show them from there and the first production deployment loads them into the database once.
+- [x] Prices for the 21 products that are not on that list: 180 for syrups and toppings, 190 for pure sauces (Feras, 2026-12-28).
+- [ ] Prices for the frappé pouches (they show "Ask for price").
+- [ ] Taste the 68 recipes in `prisma/recipe-list.ts`: the amounts are starting points.
+- [x] Confirmed three matches: Red Berry = raspberry syrup, Dark Chocolate = chocolate topping, Lotus Cream = cinnamon biscuit topping.
+- [x] Topping size: 1.25 L (Feras, 2026-12-28). The bottle label still says 1 kg.
+- [ ] Photos or labels for 12 new products: syrups blue cotton candy, butterscotch, candy, grape, lemon; pure sauces banana, raspberry, blackberry, guava, pink guava, lychee, lemon.
 - [ ] Check every product description — they are starter text; correct anything that isn't accurate for your products.
-- [ ] Are flavors like Mojito, Blue Curaçao, Triple Sec and Piña Colada **alcohol-free**? Customers often ask. The site makes no claim either way until you confirm — then add it to the descriptions and as an FAQ entry.
+- [x] All flavors are alcohol-free (Feras, 2026-12-28): shown on product and recipe pages and in the FAQ.
 - [ ] Amazon links (optional, per product).
 - [ ] Category tile images (optional).
 

@@ -19,6 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry("/products", { priority: 0.9 }),
     ...categories.map((c) => entry(`/products/${c.slug}`, { priority: 0.8 })),
     ...products.map((p) => entry(`/products/${p.line}/${p.slug}`, { priority: 0.7 })),
+    entry("/quick-order", { priority: 0.6 }),
     entry("/recipes", { priority: 0.6 }),
     ...recipes.map((r) => entry(`/recipes/${r.slug}`, { lastModified: r.updatedAt, priority: 0.5 })),
     entry("/wholesale", { priority: 0.7 }),

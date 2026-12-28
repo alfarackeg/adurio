@@ -1,20 +1,32 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { submitWholesale } from "@/lib/public-actions";
+import { useNavData } from "@/components/layout/NavData";
+import { useOrderList } from "@/lib/order-list";
 import { attribution, track } from "@/lib/track";
+import { Link } from "@/i18n/navigation";
 import { governorates } from "@/data/governorates";
 import { WhatsAppIcon } from "@/components/ui/icons";
-import { FormField, Honeypot, fieldCls } from "@/components/forms/fields";
+import { FormField, Honeypot, fieldCls, useFocusError } from "@/components/forms/fields";
 
 const TYPES = ["cafe", "restaurant", "juice", "dessert", "hotel", "distributor", "other"] as const;
 
 export function WholesaleForm() {
   const t = useTranslations();
   const locale = useLocale();
+  const list = useOrderList();
+  const { lines } = useNavData();
+  const wanted = useRef<HTMLTextAreaElement>(null);
+  /** The visitor's order list as text, so a café does not type the flavours again. */
+  const fillFromList = () => {
+    const say = (v?: { ar: string; en: string }) => (v ? (locale === "ar" ? v.ar : v.en) || v.ar : "");
+    if (wanted.current) wanted.current.value = list.map((i) => `${say(i.name)} - ${lines.find((l) => l.slug === i.line)?.name ?? ""}${i.size ? ` (${say(i.size)})` : ""} × ${i.qty}`).join("\n").slice(0, 1000);
+  };
   const [pending, start] = useTransition();
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const form = useFocusError(errors);
   const [formError, setFormError] = useState("");
   const [done, setDone] = useState<{ ref: string; waUrl?: string } | null>(null);
 
@@ -32,6 +44,7 @@ export function WholesaleForm() {
 
   return (
     <form
+      ref={form}
       noValidate
       className="lux-form space-y-5 p-6 sm:p-8"
       onSubmit={(e) => {
@@ -78,7 +91,12 @@ export function WholesaleForm() {
         </FormField>
         <FormField label={t("wholesale.monthlyQuantity")}><input name="monthlyQuantity" maxLength={200} className={fieldCls()} /></FormField>
       </div>
-      <FormField label={t("wholesale.productsOfInterest")}><textarea name="productsOfInterest" rows={2} maxLength={1000} className={fieldCls()} /></FormField>
+      <div>
+        <FormField label={t("wholesale.productsOfInterest")}><textarea ref={wanted} name="productsOfInterest" rows={3} maxLength={1000} className={fieldCls()} /></FormField>
+        {list.length > 0
+          ? <button type="button" onClick={fillFromList} className="mt-2 min-h-11 cursor-pointer text-sm font-semibold text-gold hover:text-gold-soft">{t("wholesale.fromList", { count: list.length })}</button>
+          : <Link href="/quick-order" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-gold hover:text-gold-soft">{t("wholesale.pickFromList")}</Link>}
+      </div>
       <FormField label={t("order.notes")}><textarea name="notes" rows={3} maxLength={2000} className={fieldCls()} /></FormField>
       <Honeypot />
       {formError && <p className="rounded-md bg-danger/10 p-3 text-sm font-semibold text-danger" role="alert">{formError}</p>}

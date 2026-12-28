@@ -13,7 +13,7 @@ export function AddAllButton({ items }: { items: Omit<OrderItem, "qty">[] }) {
   return (
     <button
       type="button"
-      className="lux-btn w-full justify-center sm:w-auto"
+      className="lux-btn w-full justify-center max-sm:px-4 sm:w-auto"
       onClick={() => {
         // Adds one of each product (increases the quantity if it is already in the list).
         for (const it of items) {

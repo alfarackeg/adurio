@@ -11,26 +11,25 @@ import { fanImages } from "@/lib/fan";
 import { JsonLd, breadcrumbLd } from "@/components/seo/JsonLd";
 import { renderMarkdown } from "@/lib/markdown";
 
-const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)?.slice(0, 100) || undefined;
+export async function generateStaticParams() {
+  return (await getCategories()).map((c) => ({ line: c.slug }));
+}
 
-export async function generateMetadata({ params, searchParams }: PageProps<"/[locale]/products/[line]">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/[locale]/products/[line]">): Promise<Metadata> {
   const { locale, line } = await params;
   const c = (await getCategories()).find((x) => x.slug === line);
   if (!c) return {};
-  const filtered = Object.keys(await searchParams).length > 0;
   return {
     title: L(c.seoTitle, locale) || L(c.name, locale),
     description: L(c.seoDesc, locale) || L(c.blurb, locale),
     alternates: { canonical: `/${locale}/products/${line}`, languages: { "ar-EG": `/ar/products/${line}`, en: `/en/products/${line}`, "x-default": `/ar/products/${line}` } },
     openGraph: c.image ? { images: [{ url: c.image }] } : undefined,
-    robots: filtered ? { index: false, follow: true } : undefined,
   };
 }
 
-export default async function LinePage({ params, searchParams }: PageProps<"/[locale]/products/[line]">) {
+export default async function LinePage({ params }: PageProps<"/[locale]/products/[line]">) {
   const { locale, line } = await params;
   setRequestLocale(locale);
-  const sp = await searchParams;
   const [t, categories, all, tastes] = await Promise.all([getTranslations(), getCategories(), getProducts(), getTasteGroups()]);
   const c = categories.find((x) => x.slug === line);
   if (!c) notFound();
@@ -43,12 +42,11 @@ export default async function LinePage({ params, searchParams }: PageProps<"/[lo
       <PageHero
         crumbs={<Breadcrumbs items={[{ label: t("common.home"), href: "/" }, { label: t("nav.products"), href: "/products" }, { label: L(c.name, locale) }]} />}
         eyebrow={t("products.productsInLine", { count: products.length })} title={L(c.name, locale)} subtitle={L(c.blurb, locale) || undefined}
-        ghost={c.name.en || L(c.name, locale)} color={c.color}
+        ghost={locale === "ar" ? "Adurio" : L(c.name, locale)} color={c.color}
         aside={fan.length ? <BottleFan images={fan} color={c.color} /> : undefined}
       />
       <div className="container-page py-12">
-        <ProductBrowser products={products} categories={categories} tastes={tastes} basePath={`/products/${line}`} showLines={false}
-          query={{ taste: one(sp.taste), q: one(sp.q), sort: one(sp.sort) }} />
+        <ProductBrowser products={products} categories={categories} tastes={tastes} showLines={false} />
         {intro && <div className="prose-adurio mt-14 max-w-3xl text-ink-muted" dangerouslySetInnerHTML={{ __html: renderMarkdown(intro) }} />}
       </div>
       <JsonLd data={breadcrumbLd([

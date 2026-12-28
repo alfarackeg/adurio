@@ -1,29 +1,21 @@
 "use client";
 
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { useRef } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 
 /**
- * Section heading for the product-line cards: the eyebrow pill scales and tilts with scroll,
- * the title grows into place when it enters the viewport. Static for reduced-motion users.
+ * Section heading for the product-line cards: an eyebrow between two gold lines,
+ * and a title that grows into place when it enters the viewport. Static for reduced-motion users.
  */
 export function LineHeading({ eyebrow, title, subtitle }: { eyebrow: string; title: string; subtitle?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const scale = useTransform(scrollYProgress, [0, 0.45, 1], [0.7, 1, 1.1]);
-  const rotate = useTransform(scrollYProgress, [0, 1], [0, 0]);
   return (
-    <div ref={ref} className="mx-auto mb-8 max-w-3xl px-4 text-center sm:mb-11">
+    <div className="mx-auto mb-8 max-w-3xl px-4 text-center sm:mb-11">
       {eyebrow && (
-        <motion.span
-          style={reduce ? undefined : { scale, rotate }}
-          className="mb-6 inline-flex items-center gap-3"
-        >
+        <span className="mb-6 inline-flex items-center gap-3">
           <span className="h-px w-10 bg-gradient-to-r from-transparent to-gold" />
           <span className="eyebrow">{eyebrow}</span>
           <span className="h-px w-10 bg-gradient-to-l from-transparent to-gold" />
-        </motion.span>
+        </span>
       )}
       <motion.h2
         initial={reduce ? false : { scale: 0.72, opacity: 0.4 }}

@@ -78,7 +78,6 @@ sessions end when a password changes, every change is written to the activity lo
 * **From the admin (recommended):** Brand & settings → Logo / Colors. Changes apply to the whole site immediately.
 * **In code (defaults):** colors live only in `src/theme/tokens.ts`; logo paths in `src/config/site.ts`; placeholder
   logo files in `public/brand/`. Components use token utilities (`bg-primary`, `text-ink`, `rounded-card`…), never raw colors.
-* Brand preview page: `/ar/styleguide` (not indexed).
 
 ## Add prices
 
@@ -96,7 +95,7 @@ price shows “Ask for price”, and structured data only includes an offer when
 
 hreflang (`ar-EG`, `en`, `x-default`) and canonical URLs on every page, `/sitemap.xml` (both languages),
 `/robots.txt` (blocks `/admin` and `/api`), JSON-LD (Organization, WebSite, Product, BreadcrumbList, Recipe, FAQPage),
-per-product Open Graph images, Search Console verification from the admin. Filtered listing URLs are `noindex`.
+per-product Open Graph images, Search Console verification from the admin. Filtered listing URLs point to the full list as canonical.
 
 ## Project map
 

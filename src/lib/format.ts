@@ -1,7 +1,8 @@
 import type { Localized } from "@/config/site";
 
+/** Western digits in both languages, like the rest of the site. */
 export function formatPrice(n: number, locale: string, currency: Localized) {
-  const num = n.toLocaleString(locale === "ar" ? "ar-EG" : "en-US", { maximumFractionDigits: 2 });
+  const num = n.toLocaleString("en-US", { maximumFractionDigits: 2 });
   return `${num} ${locale === "ar" ? currency.ar : currency.en}`;
 }
 

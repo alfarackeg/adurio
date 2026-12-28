@@ -1,3 +1,4 @@
+import { BEST_SELLERS } from "../../../prisma/price-list";
 import Image from "next/image";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ComponentType, SVGProps } from "react";
@@ -10,7 +11,7 @@ import { ProductCard, ProductGrid } from "@/components/product/ProductCard";
 import { RecipeCard } from "@/components/recipe/RecipeCard";
 import { ProductVisual } from "@/components/product/ProductVisual";
 import { LineHeading } from "./LineHeading";
-import { NewsletterForm } from "@/components/layout/NewsletterForm";
+import { LineStrip } from "./LineStrip";
 import { Tilt } from "@/components/luxe/Tilt";
 import {
   ArrowIcon, CupIcon, DropIcon, HeartIcon, InstagramIcon, LeafIcon, ListIcon, PlayIcon, SparkIcon, StarIcon, StoreIcon, TruckIcon,
@@ -46,7 +47,7 @@ export async function LinesSection({ categories, text }: { categories: CategoryD
     <section className="mt-20 overflow-hidden py-4">
       <LineHeading eyebrow={t("linesEyebrow")} title={L(text.linesTitle, locale)} subtitle={L(text.linesSubtitle, locale)} />
       <div className="container-page !px-0 lg:!px-6">
-        <div className="line-strip">
+        <LineStrip>
           {categories.map((c, ci) => {
             const name = L(c.name, locale);
             return (
@@ -60,7 +61,7 @@ export async function LinesSection({ categories, text }: { categories: CategoryD
                       {c.showcase.map((p, i) => {
                         const ratio = p.image?.width && p.image.height ? p.image.width / p.image.height : 0.42;
                         return (
-                          <span key={p.slug} className={`line-card-bot ${BOTTLE_SLOTS[c.showcase.length][i]}`} style={{ aspectRatio: String(ratio) }}>
+                          <span key={p.slug} className={`line-card-bot ${BOTTLE_SLOTS[c.showcase.length][i]}`} style={{ aspectRatio: String(ratio), ...(ratio > 0.35 ? { height: "60%", maxWidth: "36%" } : {}) }}>
                             <ProductVisual image={p.image} line={c.slug} color={p.color} name={L(p.name, locale)} sizes="(min-width: 1024px) 12vw, 30vw" />
                           </span>
                         );
@@ -75,51 +76,18 @@ export async function LinesSection({ categories, text }: { categories: CategoryD
               </Reveal>
             );
           })}
-        </div>
+        </LineStrip>
       </div>
     </section>
-  );
-}
-
-// ---------- Marquee ----------
-
-export async function MarqueeSection({ products }: { products: ProductCardDTO[] }) {
-  const locale = await getLocale();
-  // One entry per flavor name (the same flavor can exist in several lines).
-  const seen = new Set<string>();
-  const items = products.filter((p) => (seen.has(p.name.en) ? false : (seen.add(p.name.en), true))).slice(0, 18);
-  if (items.length < 4) return null;
-  const rtl = locale === "ar";
-  const row = (list: ProductCardDTO[], reverse: boolean, outline: boolean) => (
-    <ul className={`flex w-max items-center gap-10 ${(rtl ? !reverse : reverse) ? "animate-marquee-rtl" : "animate-marquee"} hover:[animation-play-state:paused]`} style={{ ["--marquee-duration" as string]: "60s" }}>
-      {[...list, ...list].map((p, i) => (
-        <li key={i} aria-hidden={i >= list.length || undefined} className="flex items-center gap-10">
-          <Link
-            href={`/products/${p.line}/${p.slug}`} tabIndex={i >= list.length ? -1 : undefined}
-            className={`font-display text-5xl whitespace-nowrap italic transition-colors duration-300 sm:text-7xl ${outline ? "text-outline hover:text-ink" : "text-ink hover:text-gold"}`}
-          >
-            {L(p.name, locale)}
-          </Link>
-          <span aria-hidden className="size-3 rotate-45 rounded-[3px]" style={{ background: p.color, boxShadow: `0 0 18px 3px color-mix(in oklab, ${p.color} 60%, transparent)` }} />
-        </li>
-      ))}
-    </ul>
-  );
-  const half = Math.ceil(items.length / 2);
-  return (
-    <div className="relative mt-24 -rotate-2 overflow-hidden border-y border-gold/20 bg-[#0A0705] py-6 [mask-image:linear-gradient(90deg,transparent,black_8%,black_92%,transparent)] sm:py-8">
-      <div className="space-y-3">
-        {row(items.slice(0, half), false, false)}
-        {row(items.slice(half), true, true)}
-      </div>
-    </div>
   );
 }
 
 // ---------- Best sellers ----------
 
 export async function BestSellersSection({ products, text }: { products: ProductCardDTO[]; text: Text }) {
-  const featured = products.filter((p) => p.featured).slice(0, 8);
+  // The chosen order first; anything else starred in the admin follows.
+  const rank = (p: ProductCardDTO) => { const i = BEST_SELLERS.indexOf(`${p.line}/${p.slug}`); return i < 0 ? BEST_SELLERS.length : i; };
+  const featured = products.filter((p) => p.featured && p.image).sort((a, b) => rank(a) - rank(b)).slice(0, 12);
   if (!featured.length) return null;
   const [locale, t] = await Promise.all([getLocale(), getTranslations("home")]);
   return (
@@ -132,7 +100,7 @@ export async function BestSellersSection({ products, text }: { products: Product
 
 // ---------- Café kit ----------
 
-export async function KitSection({ tiers, text }: { tiers: HomeData["bundleTiers"]; text: Text }) {
+export async function KitSection({ tiers, text, categories }: { tiers: HomeData["bundleTiers"]; text: Text; categories: CategoryDTO[] }) {
   const [locale, t] = await Promise.all([getLocale(), getTranslations("home")]);
   const title = L(text.kitTitle, locale);
   if (!title) return null;
@@ -146,8 +114,21 @@ export async function KitSection({ tiers, text }: { tiers: HomeData["bundleTiers
             <span className="grid size-14 place-items-center rounded-pill border border-gold/40 text-gold"><ListIcon className="size-6" /></span>
             <h2 className="mt-6 text-4xl sm:text-5xl">{title}</h2>
             {L(text.kitText, locale) && <p className="mt-3 max-w-xl leading-relaxed text-ink-muted">{L(text.kitText, locale)}</p>}
-            <Link href="/products" className="lux-btn mt-8">{t("kitCta")}<ArrowIcon className="size-5 rtl:-scale-x-100" /></Link>
+            <Link href="/quick-order" className="lux-btn mt-8">{t("kitCta")}<ArrowIcon className="size-5 rtl:-scale-x-100" /></Link>
           </div>
+          {tiers.length === 0 && (
+            <div aria-hidden className="relative flex h-64 items-end justify-center gap-3 sm:h-80 sm:gap-5">
+              <span className="absolute inset-x-[8%] bottom-0 h-8 rounded-[100%] bg-[radial-gradient(closest-side,rgb(212_163_90/.35),transparent)]" />
+              {categories.flatMap((c) => c.showcase.find((p) => p.image?.width && p.image.height) ?? []).map(({ image }) => {
+                const ratio = image!.width! / image!.height!;
+                return (
+                  <span key={image!.id} className="relative mb-3 drop-shadow-[0_18px_18px_rgba(0,0,0,0.5)]" style={{ height: ratio > 0.35 ? "62%" : "92%", aspectRatio: String(ratio) }}>
+                    <Image src={image!.url} alt="" fill sizes="(min-width: 768px) 10vw, 22vw" className="object-contain" />
+                  </span>
+                );
+              })}
+            </div>
+          )}
           {tiers.length > 0 && (
             <ul className="grid gap-3">
               {tiers.map((tier) => (
@@ -259,14 +240,17 @@ export async function RecipesSection({ recipes, text }: { recipes: RecipeCardDTO
 export async function WholesaleSection({ text }: { text: Text }) {
   const [locale, t] = await Promise.all([getLocale(), getTranslations("common")]);
   return (
-    <section className="relative isolate mt-32 overflow-hidden border-y border-gold/15 py-24 sm:py-32">
-      <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(60%_80%_at_50%_100%,rgb(235_84_53/.35),transparent_70%),linear-gradient(180deg,#0D0907,#140C08)]" />
-      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 -translate-x-1/2 -translate-y-1/2 font-display text-[22vw] leading-none font-bold whitespace-nowrap text-outline opacity-30 select-none">Adurio®</div>
+    <section className="relative isolate mt-12 overflow-hidden py-28 sm:py-40">
+      <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(50%_50%_at_50%_50%,rgb(235_84_53/.26),transparent)]" />
+      <div aria-hidden dir="ltr" className="absolute top-1/2 left-1/2 -z-10 -translate-x-1/2 -translate-y-1/2 font-display text-[22vw] leading-none font-bold whitespace-nowrap text-outline opacity-30 select-none">Adurio®</div>
       <Reveal className="container-page text-center">
         <span className="mx-auto grid size-16 place-items-center rounded-full border border-gold/40 text-gold"><StoreIcon className="size-7" /></span>
         <h2 className="mx-auto mt-6 max-w-3xl text-4xl text-balance sm:text-6xl">{L(text.wholesaleTitle, locale)}</h2>
         {L(text.wholesaleText, locale) && <p className="mx-auto mt-5 max-w-2xl text-lg text-ink-muted">{L(text.wholesaleText, locale)}</p>}
-        <Link href="/wholesale" className="lux-btn mt-10">{t("wholesaleCta")}<ArrowIcon className="size-5 rtl:-scale-x-100" /></Link>
+        <div className="mt-10 flex flex-wrap justify-center gap-3">
+          <Link href="/wholesale" className="lux-btn">{t("wholesaleCta")}<ArrowIcon className="size-5 rtl:-scale-x-100" /></Link>
+          <Link href="/wholesale#calculator" className="lux-btn-ghost">{t("calculatorCta")}</Link>
+        </div>
       </Reveal>
     </section>
   );
@@ -333,24 +317,6 @@ export async function SocialSection({ images, text, instagram }: { images: HomeD
           );
         })}
       </ul>
-    </section>
-  );
-}
-
-// ---------- Newsletter ----------
-
-export async function NewsletterSection({ text }: { text: Text }) {
-  const locale = await getLocale();
-  return (
-    <section className="container-page mt-32">
-      <Reveal>
-        <div className="glass relative isolate mx-auto max-w-3xl overflow-hidden rounded-[2rem] p-10 text-center sm:p-14">
-          <span aria-hidden className="absolute -top-24 left-1/2 -z-10 size-72 -translate-x-1/2 rounded-full bg-primary/25 blur-3xl" />
-          <h2 className="text-4xl sm:text-5xl">{L(text.newsletterTitle, locale)}</h2>
-          {L(text.newsletterText, locale) && <p className="mt-2 text-ink-muted">{L(text.newsletterText, locale)}</p>}
-          <div className="mx-auto max-w-md text-start"><NewsletterForm source="home" tone="light" /></div>
-        </div>
-      </Reveal>
     </section>
   );
 }

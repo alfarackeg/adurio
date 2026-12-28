@@ -4,18 +4,20 @@ import { useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { submitContact } from "@/lib/public-actions";
 import { track } from "@/lib/track";
-import { FormField, Honeypot, fieldCls } from "@/components/forms/fields";
+import { FormField, Honeypot, fieldCls, useFocusError } from "@/components/forms/fields";
 
 export function ContactForm() {
   const t = useTranslations();
   const locale = useLocale();
   const [pending, start] = useTransition();
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const form = useFocusError(errors);
   const [formError, setFormError] = useState("");
   const [done, setDone] = useState(false);
   if (done) return <p className="lux-form p-10 text-center font-display text-2xl font-bold" role="status">{t("contact.thanks")}</p>;
   return (
     <form
+      ref={form}
       noValidate
       className="lux-form space-y-5 p-6 sm:p-8"
       onSubmit={(e) => {

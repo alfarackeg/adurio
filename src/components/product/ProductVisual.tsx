@@ -12,12 +12,10 @@ export function ProductVisual({
     return (
       <Image
         src={image.url}
-        alt={image.alt.ar || name}
+        alt={name}
         fill
         sizes={sizes}
         priority={priority}
-        placeholder={image.blur ? "blur" : "empty"}
-        blurDataURL={image.blur ?? undefined}
         className={clsx("object-contain", className)}
         unoptimized={image.url.endsWith(".svg")}
       />

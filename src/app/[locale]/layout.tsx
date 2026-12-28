@@ -1,5 +1,5 @@
+import { PauseOffscreen } from "@/components/luxe/PauseOffscreen";
 import type { Metadata, Viewport } from "next";
-import Script from "next/script";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -20,8 +20,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { PromoBar } from "@/components/layout/PromoBar";
 import { ContactFab } from "@/components/layout/ContactFab";
-import { SmoothScroll } from "@/components/luxe/SmoothScroll";
-import { Intro, introScript } from "@/components/luxe/Intro";
+import { Intro } from "@/components/luxe/Intro";
 import "../globals.css";
 
 export function generateStaticParams() {
@@ -59,6 +58,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
 
 export const viewport: Viewport = {
   themeColor: "#0D0907",
+  colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
 };
@@ -81,11 +81,10 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
 
   return (
     <html lang={locale} dir={localeDir(locale)} className={`${alexandria.variable} ${outfit.variable} ${cormorant.variable} ${amiri.variable} luxe`} suppressHydrationWarning>
-      <head>
-        <Script id="intro-seen" strategy="beforeInteractive">{introScript}</Script>
-        <style id="brand-tokens" dangerouslySetInnerHTML={{ __html: tokensToCss(settings.brand.colors, "luxe") }} />
-      </head>
       <body className="flex min-h-dvh flex-col">
+        {/* Kept out of <head>: with a <head> here React lost its place while hydrating on slow loads and rebuilt the whole page. */}
+        <style id="brand-tokens" dangerouslySetInnerHTML={{ __html: tokensToCss(settings.brand.colors, "luxe") }} />
+        <Intro logo={<Logo logo={settings.brand.logo} locale={locale} tone="dark" alt="" priority />} since={loc(settings.brand.since, locale)} />
         <NextIntlClientProvider>
           <NavDataProvider value={nav}>
           <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[60] focus:rounded-pill focus:bg-primary focus:px-4 focus:py-2 focus:text-on-primary">
@@ -100,6 +99,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
           <main id="main" className="flex-1">
             {children}
           </main>
+          <PauseOffscreen />
           <Footer
             settings={settings}
             locale={locale}
@@ -110,8 +110,6 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
             pages={pages}
           />
           <ContactFab whatsappHref={whatsappHref} telHref={telHref} />
-          <SmoothScroll />
-          <Intro logo={<Logo logo={settings.brand.logo} locale={locale} tone="dark" alt="" />} since={loc(settings.brand.since, locale)} />
           <Tracker />
           </NavDataProvider>
         </NextIntlClientProvider>

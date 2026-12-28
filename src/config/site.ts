@@ -11,7 +11,7 @@ export type SiteSettings = {
   brand: {
     name: Localized;
     tagline: Localized;
-    /** Heritage line shown in the intro, hero and footer, e.g. "Since 1882". */
+    /** Heritage line shown in the intro, hero and footer, e.g. "Since 2019". */
     since: Localized;
     /** Logo files (placeholder SVGs until a real logo is uploaded in the admin). */
     logo: { light: Localized; dark: Localized; mark: string; markDark: string };
@@ -49,8 +49,6 @@ export type SiteSettings = {
   homeText: {
     storyTitle: Localized;
     storyText: Localized;
-    showcaseTitle: Localized;
-    showcaseSubtitle: Localized;
     linesTitle: Localized;
     linesSubtitle: Localized;
     bestSellersTitle: Localized;
@@ -88,7 +86,7 @@ export function defaultSettings(): SiteSettings {
     brand: {
       name: L("أدوريو", "Adurio"),
       tagline: L("تذوق سحر الطبيعة", "Moments of Nature"),
-      since: L("منذ ١٨٨٢", "Since 1882"),
+      since: L("منذ 2019", "Since 2019"),
       logo: {
         light: L("/brand/logo-ar.svg", "/brand/logo-en.svg"),
         dark: L("/brand/logo-ar-dark.svg", "/brand/logo-en-dark.svg"),
@@ -102,37 +100,35 @@ export function defaultSettings(): SiteSettings {
       phone: env("CONTACT_PHONE") || "01101075493",
       whatsapp: (env("CONTACT_WHATSAPP") || "201101075493").replace(/\D/g, ""),
       email: env("CONTACT_EMAIL"),
-      address: L("العبور، جمعية المهندسين العرب، طريق ٦ تقاطع طريق ١١", "Al-Obour, Arab Engineers Association, Road 6, intersection with Road 11"),
+      address: L("العبور، جمعية المهندسين العرب، طريق 6 تقاطع طريق 11", "Al-Obour, Arab Engineers Association, Road 6, intersection with Road 11"),
       hours: L("", ""),
       mapEmbedUrl: "",
     },
-    social: { facebook: "", instagram: "", tiktok: "", youtube: "" },
+    social: { facebook: "https://www.facebook.com/Durio.sauce/", instagram: "https://www.instagram.com/adurio.sauce/", tiktok: "", youtube: "" },
     promo: {
       enabled: true,
       text: L("اطلب الآن على واتساب أو بالتليفون", "Order now on WhatsApp or by phone"),
       href: "",
     },
     whatsapp: {
-      general: L("أهلًا أدوريو، عايز أستفسر عن منتجاتكم.", "Hello Adurio, I'd like to ask about your products."),
+      general: L("أهلًا أدوريو، ممكن أستفسر عن منتجاتكم؟", "Hello Adurio, I'd like to ask about your products."),
       product: L(
-        "أهلًا أدوريو، عايز أطلب:\n{product} {size} × {qty}\n{url}",
+        "أهلًا أدوريو، ده طلبي:\n{product} {size} × {qty}\n{url}",
         "Hello Adurio, I'd like to order:\n{product} {size} × {qty}\n{url}",
       ),
       orderIntro: L("أهلًا أدوريو، ده طلبي:", "Hello Adurio, here is my order:"),
-      wholesaleIntro: L("أهلًا أدوريو، عايز أسعار الجملة:", "Hello Adurio, I'd like wholesale prices:"),
+      wholesaleIntro: L("أهلًا أدوريو، محتاج أسعار الجملة:", "Hello Adurio, I'd like wholesale prices:"),
     },
     orders: {
       note: L("", ""),
       currency: L("ج.م", "EGP"),
     },
     homeText: {
-      linesTitle: L("اختار الخط بتاعك", "Pick your line"),
-      linesSubtitle: L("أربع خطوط منتجات لكل مشروب وكل حلو", "Four product lines for every drink and every dessert"),
+      linesTitle: L("اختار النوع اللي يناسبك", "Shop by type"),
+      linesSubtitle: L("أربع أنواع لكل مشروب وكل حلو", "Four product lines for every drink and every dessert"),
       bestSellersTitle: L("الأكثر طلبًا", "Best sellers"),
-      storyTitle: L("منذ ١٨٨٢ وشغفنا واحد: نكهة تحوّل كل كوباية للحظة من سحر الطبيعة.", "Since 1882, one obsession: flavour that turns every cup into a moment of nature."),
+      storyTitle: L("منذ 2019 وشغفنا واحد: نكهة تحوّل كل كوباية للحظة من سحر الطبيعة.", "Since 2019, one obsession: flavor that turns every cup into a moment of nature."),
       storyText: L("سيرب وصوص فواكه وتوبينج وفرابيه ميكس، معمولين للكافيهات والمطاعم والبيت.", "Syrups, pure fruit sauces, toppings and frappé mixes, made for cafés, restaurants and home."),
-      showcaseTitle: L("اختار نكهتك", "Choose your flavour"),
-      showcaseSubtitle: L("اضغط على أي نكهة وشوفها بتنور", "Tap a flavour and watch it come alive"),
       kitTitle: L("جهّز طقم الكافيه بتاعك", "Build your café kit"),
       kitText: L(
         "اختار النكهات والكميات وابعت القائمة كلها في رسالة واتساب واحدة.",
