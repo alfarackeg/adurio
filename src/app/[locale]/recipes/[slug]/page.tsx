@@ -5,6 +5,7 @@ import { getRecipe, getRecipes } from "@/lib/catalog";
 import { getSiteSettings } from "@/lib/settings";
 import { loc, siteUrl } from "@/config/site";
 import { L } from "@/lib/format";
+import { cupVolume } from "@/lib/cup-volume";
 import { pieceMl } from "@/lib/price-overlay";
 import { renderMarkdown } from "@/lib/markdown";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
@@ -59,6 +60,7 @@ export default async function RecipePage({ params }: PageProps<"/[locale]/recipe
     const size = pieceMl(i.product!.line, i.product!.slug);
     return ml && price != null && size ? (price / size) * ml : null;
   });
+  const volume = r.kind === "DRINK" ? cupVolume(r.ingredients, r.servings ?? 1) : null;
   const cost = costs.length && costs.every((c) => c !== null) ? costs.reduce((a, b) => a + b!, 0) : null;
 
   const ld = {
@@ -101,6 +103,7 @@ export default async function RecipePage({ params }: PageProps<"/[locale]/recipe
                   <ul className="mt-6 flex flex-wrap gap-3">
                     {r.prepMinutes && <li className="rounded-pill border border-gold/30 bg-gold/5 inline-flex items-center gap-2 px-4 py-1.5 text-sm font-semibold text-gold-soft"><ClockIcon className="size-4 text-gold" />{t("common.prepMinutes", { n: r.prepMinutes })}</li>}
                     {r.servings && <li className="rounded-pill border border-gold/30 bg-gold/5 inline-flex items-center gap-2 px-4 py-1.5 text-sm font-semibold text-gold-soft"><CupIcon className="size-4 text-gold" />{t("common.servings", { n: r.servings })}</li>}
+                    {volume && <li className="rounded-pill border border-gold/30 bg-gold/5 inline-flex items-center px-4 py-1.5 text-sm font-semibold text-gold-soft">{t(volume.ice ? "common.cupVolumeIce" : "common.cupVolume", { n: volume.ml })}</li>}
                     {r.kind === "DRINK" && <li className="rounded-pill border border-gold/30 bg-gold/5 px-4 py-1.5 text-sm font-semibold text-gold-soft">{t("common.alcoholFree")}</li>}
                   </ul>
                 )}

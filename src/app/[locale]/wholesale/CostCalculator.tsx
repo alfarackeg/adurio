@@ -19,7 +19,7 @@ export function CostCalculator({ currency, presets }: { currency: { ar: string; 
   const t = useTranslations("calculator");
   const tc = useTranslations("common");
   const locale = useLocale();
-  const [v, setV] = useState<Record<Key, string>>({ bottlePrice: String(presets[0]?.price ?? ""), bottleSize: String(presets[0]?.ml ?? ""), perCup: "30", sellPrice: "" });
+  const [v, setV] = useState<Record<Key, string>>({ bottlePrice: String(presets[0]?.price ?? ""), bottleSize: String(presets[0]?.ml ?? ""), perCup: "20", sellPrice: "" });
   const cur = locale === "ar" ? currency.ar : currency.en;
   const money = (n: number) => `${n.toLocaleString("en-US", { maximumFractionDigits: 2 })} ${cur}`;
   const price = num(v.bottlePrice), size = num(v.bottleSize), per = num(v.perCup), sell = num(v.sellPrice);

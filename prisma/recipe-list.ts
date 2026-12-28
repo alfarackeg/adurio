@@ -1,6 +1,6 @@
 /**
  * More recipes, asked for by Feras on 2026-12-28, who also asked that none be invented: every recipe below follows a published one, named in `from`,
- * and keeps its measures (ounces read as 30 ml). The wording is ours. Their syrups are not ours, so a drink may still need a small adjustment
+ * and keeps its measures (ounces read as 30 ml), except the syrup, which is brought down to a café dose at the end of this file (lighter()). The wording is ours. Their syrups are not ours, so a drink may still need a small adjustment
  * after tasting, and the site must never call the amounts tested by us. Where a source uses a syrup and we sell that flavor as a sauce, or the other
  * way round, the amount is the same. Where our recipe departs from its source, a comment says how.
  * Previews show them from here (src/lib/recipe-overlay.ts); the first production deployment loads them into the database once (loadRecipes in seed.ts),
@@ -168,7 +168,7 @@ const affogato = (from: string, slug: string, title: Text, summary: Text, ours: 
 /** Cola made from our syrup and soda, 30 ml to 210 ml, as in the cherry cola on the Monin cola syrup page. */
 const COLA_PAGE = "https://www.webstaurantstore.com/monin-750-ml-premium-sugarcane-cola-flavoring-syrup/544SYPAR111A.html";
 
-export const MORE_RECIPES: RecipeSeed[] = [
+const AS_PUBLISHED: RecipeSeed[] = [
   // Hot coffee
   hotCoffee("french-vanilla-oat-latte", "vanilla-latte", ["لاتيه فانيليا", "Vanilla latte"], ["اللاتيه الكلاسيك بلمسة فانيليا ناعمة.", "The classic latte with a soft touch of vanilla."], [syrup("vanilla", 30)], [shots(2), steamed(180)]),
   hotCoffee("vanilla-cappuccino", "vanilla-cappuccino", ["كابتشينو فانيليا", "Vanilla cappuccino"], ["كابتشينو خفيف الحلاوة برغوة عالية.", "A lightly sweet cappuccino with tall foam."], [syrup("vanilla", 15)], [shots(1), steamed(120)]),
@@ -613,3 +613,38 @@ export const MORE_RECIPES: RecipeSeed[] = [
   milkshake("coconut-oreo-milkshake", "coconut-borio-milkshake", ["ميلك شيك جوز هند وبوريو", "Coconut Borio milkshake"], ["جوز هند وبوريو وآيس كريم.", "Coconut, Borio and ice cream."], [syrup("coconut", 15), drizzle("borio")], [milk(240), scoops(4)]),
   milkshake("smoreo-milkshake", "marshmallow-borio-milkshake", ["ميلك شيك مارشميلو وبوريو", "Marshmallow Borio milkshake"], ["مارشميلو محمص وبوريو وآيس كريم شوكولاتة.", "Toasted marshmallow, Borio and chocolate ice cream."], [syrup("toasted-marshmallow", 60), drizzle("borio")], [milk(120), x("3 بولات آيس كريم شوكولاتة", "3 scoops chocolate ice cream")]),
 ];
+
+/**
+ * Most sources are American, for large and very sweet cups. Feras found the syrup too much (2026-12-28), so a drink with more syrup than these
+ * published doses gets it reduced, every syrup in the same proportion; nothing is ever raised:
+ * - coffee: 15 ml in a 12 oz (about 350 ml) cup, https://business.ringtons.co.uk/insights/resources/how-to-use-syrups/; 20 ml in the larger ones
+ * - other drinks: 1 part syrup to 8 parts drink, https://monin1912.com/products/monin-lavender-syrup, which gives the 20 ml in a 360 ml glass
+ *   of Monin's own recipes; at least 20 and at most 30 ml
+ * - with fresh lemon juice up to 30 ml, because the syrup is what balances the sour
+ */
+const DOSES = [5, 7.5, 10, 15, 20, 25, 30];
+const measured = (en: string) => Number(/^(\d+(?:\.\d+)?) ml /.exec(en)?.[1] ?? 0) || (/espresso shot/.test(en) ? 30 * parseInt(en) : 0);
+
+function lighter(r: RecipeSeed): RecipeSeed {
+  if (r.kind !== "DRINK") return r;
+  const isSyrup = (i: Ing) => i.line === "syrups" && measured(i.en) > 0;
+  const sum = (list: Ing[]) => list.reduce((n, i) => n + measured(i.en), 0) / r.servings;
+  const now = sum(r.ingredients.filter(isSyrup));
+  const rest = sum(r.ingredients.filter((i) => !i.line));
+  const has = (re: RegExp) => r.ingredients.some((i) => !i.line && re.test(i.en));
+  const most = has(/espresso|coffee|cold brew\b|steamed milk/) ? (rest > 240 ? 20 : 15)
+    : sum(r.ingredients.filter((i) => /lemon juice|lime juice/.test(i.en))) >= 15 ? 30
+    : Math.min(30, Math.max(20, rest / 8));
+  if (now <= most) return r;
+  const dose = (n: number) => DOSES.reduce((a, b) => (Math.abs(b - (n * most) / now) < Math.abs(a - (n * most) / now) ? b : a));
+  return {
+    ...r,
+    ingredients: r.ingredients.map((i) => {
+      if (!isSyrup(i)) return i;
+      const to = `${dose(measured(i.en))} `;
+      return { ...i, ar: i.ar.replace(/^[\d.]+ /, to), en: i.en.replace(/^[\d.]+ /, to) };
+    }),
+  };
+}
+
+export const MORE_RECIPES: RecipeSeed[] = AS_PUBLISHED.map(lighter);
