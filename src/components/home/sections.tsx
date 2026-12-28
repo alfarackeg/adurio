@@ -10,6 +10,7 @@ import { ProductCard, ProductGrid } from "@/components/product/ProductCard";
 import { RecipeCard } from "@/components/recipe/RecipeCard";
 import { ProductVisual } from "@/components/product/ProductVisual";
 import { LineHeading } from "./LineHeading";
+import { LineStrip } from "./LineStrip";
 import { Tilt } from "@/components/luxe/Tilt";
 import {
   ArrowIcon, CupIcon, DropIcon, HeartIcon, InstagramIcon, LeafIcon, ListIcon, PlayIcon, SparkIcon, StarIcon, StoreIcon, TruckIcon,
@@ -45,7 +46,7 @@ export async function LinesSection({ categories, text }: { categories: CategoryD
     <section className="mt-20 overflow-hidden py-4">
       <LineHeading eyebrow={t("linesEyebrow")} title={L(text.linesTitle, locale)} subtitle={L(text.linesSubtitle, locale)} />
       <div className="container-page !px-0 lg:!px-6">
-        <div className="line-strip">
+        <LineStrip>
           {categories.map((c, ci) => {
             const name = L(c.name, locale);
             return (
@@ -74,7 +75,7 @@ export async function LinesSection({ categories, text }: { categories: CategoryD
               </Reveal>
             );
           })}
-        </div>
+        </LineStrip>
       </div>
     </section>
   );

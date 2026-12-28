@@ -181,6 +181,22 @@ html.luxe .prose-adurio li::marker { color: var(--color-gold); }
 .line-card-cta-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .line-card-cta svg { width: 1rem; height: 1rem; }
 [dir="rtl"] .line-card-cta svg { transform: scaleX(-1); }
+/* Touch screens: the bottles wait close together and low, then rise and fan out when the card comes into view (LineStrip.tsx). */
+@media (hover: none), (pointer: coarse) {
+  .line-card-bot { transition-duration: .9s; will-change: transform; }
+  .line-card:not([data-open]) .line-card-bot.b-left { transform: rotate(-3deg) translateX(-22%) translateY(9%) scale(.88); }
+  .line-card:not([data-open]) .line-card-bot.b-center { transform: translateY(12%) scale(.88); }
+  .line-card:not([data-open]) .line-card-bot.b-right { transform: rotate(3deg) translateX(22%) translateY(9%) scale(.88); }
+  .line-card:not([data-open]) .line-card-bot.b-pair-l { transform: translateX(-14%) translateY(9%) scale(.88); }
+  .line-card:not([data-open]) .line-card-bot.b-pair-r { transform: translateX(14%) translateY(9%) scale(.88); }
+  .line-card[data-open] { box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-gold) 55%, transparent) inset, 0 30px 60px -30px rgb(0 0 0 / .9); }
+  .line-card[data-open] .line-card-bot { transition-delay: .15s; }
+  .line-card[data-open] .line-card-bot.b-left { transform: rotate(-16deg) translateX(-76%) translateY(-4%); }
+  .line-card[data-open] .line-card-bot.b-center { transform: translateY(-7%) scale(1.06); }
+  .line-card[data-open] .line-card-bot.b-right { transform: rotate(16deg) translateX(76%) translateY(-4%); }
+  .line-card[data-open] .line-card-bot.b-pair-l { transform: rotate(-9deg) translateX(-44%) translateY(-4%); }
+  .line-card[data-open] .line-card-bot.b-pair-r { transform: rotate(9deg) translateX(44%) translateY(-4%); }
+}
 @media (hover: hover) {
   .line-card:hover { box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-gold) 55%, transparent) inset, 0 40px 80px -30px color-mix(in oklab, var(--c) 60%, black); }
   .line-card:hover::after { opacity: 1; }
