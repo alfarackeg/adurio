@@ -7,6 +7,7 @@ import { clsx } from "clsx";
 import { useAT } from "./client-i18n";
 
 const icons: Record<string, string> = {
+  pen: "M4 20h4L19 9l-4-4L4 16v4ZM13 7l4 4M13 20h7",
   chart: "M4 20V10M10 20V4M16 20v-7M22 20H2", inbox: "M3 13h5l2 3h4l2-3h5M5 5h14l2 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6Z",
   box: "M21 8 12 3 3 8v8l9 5 9-5V8ZM3 8l9 5 9-5M12 13v8", tag: "M20 12 12 20 4 12V4h8l8 8ZM8 8h.01", grid: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
   home: "M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z", cup: "M5 8h12l-1.5 12h-9ZM4 8h14M12 8l2-6", star: "m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z",

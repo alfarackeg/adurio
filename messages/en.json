@@ -52,6 +52,7 @@
     "home": "Home",
     "products": "Products",
     "recipes": "Recipes",
+    "blog": "Blog",
     "wholesale": "For cafés & wholesale",
     "about": "About",
     "contact": "Contact",
@@ -348,5 +349,19 @@
     "share": "Syrup share of the selling price",
     "note": "This covers the syrup or sauce only, not the other ingredients or running costs.",
     "startFrom": "Start from an Adurio product"
+  },
+  "blog": {
+    "title": "Blog",
+    "subtitle": "Amounts, ideas and tips for drinks and desserts, at the café and at home.",
+    "eyebrow": "From Adurio",
+    "empty": "New articles are coming soon.",
+    "read": "Read the article",
+    "minutes": "{n, plural, one {# minute read} other {# minute read}}",
+    "toc": "In this article",
+    "products": "Products in this article",
+    "recipes": "Recipes to try",
+    "more": "More articles",
+    "updated": "Updated {date}",
+    "draft": "This is a preview of an article that is not published yet. Visitors can't see it."
   }
 }
