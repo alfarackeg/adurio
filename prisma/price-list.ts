@@ -29,9 +29,9 @@ export const PRICES: Record<string, Record<string, number>> = {
     "pomegranate", "sweet-and-sour", "triple-sec", "watermelon", "white-mint",
   ]),
   "pure-sauces": all(190, [
-    "banana", "blackberry", "blueberry", "coconut", "green-apple", "guava",
-    "kiwi", "lemon", "lychee", "mango", "passion-fruit", "peach",
-    "pineapple", "pink-guava", "raspberry", "strawberry", "watermelon",
+    "banana", "blackberry", "blueberry", "coconut", "green-apple",
+    "kiwi", "lemon", "mango", "passion-fruit", "peach",
+    "pineapple", "raspberry", "strawberry", "watermelon",
     // Not on the list: one price for every puree.
     "cherry", "mixberry",
   ]),
@@ -62,9 +62,6 @@ export const NEW_PRODUCTS: Record<string, P[]> = {
     { slug: "banana", ar: "موز", en: "Banana", color: "#F2CF4A", tastes: ["fruity", "tropical"], uses: ["milkshake", "smoothie"] },
     { slug: "raspberry", ar: "توت أحمر", en: "Raspberry", color: "#C2185B", tastes: ["fruity"], uses: ["smoothie", "mojito", "cakes"] },
     { slug: "blackberry", ar: "توت أسود", en: "Blackberry", color: "#5E3A8C", tastes: ["fruity"], uses: ["smoothie", "yogurt", "cakes"] },
-    { slug: "guava", ar: "جوافة", en: "Guava", color: "#B9CC6A", tastes: ["tropical", "fruity"], uses: ["juice", "smoothie"] },
-    { slug: "pink-guava", ar: "جوافة وردي", en: "Pink Guava", color: "#F0788C", tastes: ["tropical", "fruity"], uses: ["juice", "smoothie", "mojito"] },
-    { slug: "lychee", ar: "ليتشي", en: "Lychee", color: "#F3B6C0", tastes: ["tropical", "fruity"], uses: ["mojito", "tea", "soda"] },
     { slug: "lemon", ar: "ليمون", en: "Lemon", color: "#F4D03F", tastes: ["citrus-mint"], uses: ["lemonade", "mojito", "soda"] },
   ],
 };
