@@ -10,6 +10,7 @@ import { ProductVisual } from "./ProductVisual";
 
 const SPOTS = [
   { x: 14, y: 22, s: 78, r: -18 }, { x: 86, y: 18, s: 90, r: 16 }, { x: 8, y: 72, s: 56, r: 28 }, { x: 90, y: 70, s: 68, r: -10 },
+  { x: 23, y: 47, s: 46, r: 40 }, { x: 77, y: 44, s: 42, r: -34 },
 ];
 
 /**
