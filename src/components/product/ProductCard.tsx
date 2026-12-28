@@ -3,6 +3,8 @@ import { Link } from "@/i18n/navigation";
 import type { ProductCardDTO } from "@/lib/catalog";
 import { getSiteSettings } from "@/lib/settings";
 import { formatPrice, fromPrice, L } from "@/lib/format";
+import { fruitsFor } from "@/components/luxe/Fruit";
+import { CardFruit } from "./CardFruit";
 import { ProductVisual } from "./ProductVisual";
 import { AddToOrderButton } from "./AddToOrderButton";
 
@@ -20,11 +22,7 @@ export async function ProductCard({ p, priority }: { p: ProductCardDTO; priority
     >
       <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[1.6rem] opacity-0 shadow-[0_0_0_1px_rgb(212_163_90/.5)_inset,0_30px_60px_-30px_var(--c)] transition-opacity duration-500 group-hover:opacity-100" />
       <Link href={`/products/${p.line}/${p.slug}`} className="relative block">
-        <div
-          className="relative aspect-[4/5] overflow-hidden rounded-[1.2rem]"
-          style={{ background: `radial-gradient(80% 55% at 50% 100%, color-mix(in oklab, ${p.color} 60%, transparent) 0%, color-mix(in oklab, ${p.color} 14%, transparent) 55%, transparent 80%), #0F0A07` }}
-        >
-          <span aria-hidden className="absolute bottom-[6%] left-1/2 h-4 w-1/2 -translate-x-1/2 " style={{ background: `radial-gradient(closest-side, color-mix(in oklab, ${p.color} 80%, white), transparent)`, opacity: 0.5 }} />
+        <CardFruit kinds={fruitsFor(p.slug)} color={p.color} seed={[...p.id].reduce((n, c) => n + c.charCodeAt(0), 0)}>
           <div className="absolute inset-x-4 top-5 bottom-4 transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover:-translate-y-2 group-hover:scale-[1.06]">
             <ProductVisual image={p.image} line={p.line} color={p.color} name={name} priority={priority} />
           </div>
@@ -34,7 +32,7 @@ export async function ProductCard({ p, priority }: { p: ProductCardDTO; priority
             </span>
           )}
           {p.sugarFree && <span className="absolute start-2 top-2 rounded-pill border border-white/15 bg-black/40 px-2 py-0.5 text-xs font-semibold">{t("sugarFree")}</span>}
-        </div>
+        </CardFruit>
         <p className="mt-4 text-[0.65rem] font-semibold tracking-[0.22em] text-gold uppercase rtl:text-xs rtl:tracking-normal">{L(p.lineName, locale)}</p>
         <h3 className="mt-1 line-clamp-2 font-display text-2xl leading-tight font-bold">{name}</h3>
       </Link>
