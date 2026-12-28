@@ -7,7 +7,7 @@ import { CONTENT_TAG } from "./cache";
 import { newPhotos, replacementFor } from "./new-photos";
 import { listProducts, withListPrice } from "./price-overlay";
 import { faq } from "../../prisma/seed-data";
-import { listRecipes } from "./recipe-overlay";
+import { fromList, listRecipes } from "./recipe-overlay";
 import { usesOf } from "./uses";
 
 const L = (ar: string, en: string): Localized => ({ ar, en });
@@ -77,7 +77,7 @@ export type RecipeCardDTO = {
   /** Kind of drink, read from the title, and the taste of its main product: what the recipe filters go by. */
   uses: string[]; tastes: string[];
   /** Adurio products used in the recipe (first ones first) — their photos dress the card when the recipe has no photo. */
-  products: { name: Localized; color: string; image: ImageDTO | null }[];
+  products: { id: string; name: Localized; color: string; image: ImageDTO | null }[];
 };
 export type RecipeDTO = RecipeCardDTO & {
   steps: Localized;
@@ -148,11 +148,13 @@ type RecipeRow = Prisma.RecipeGetPayload<object> & { ingredients: { product: Pho
 const mapRecipeCard = (r: RecipeRow): RecipeCardDTO => ({
   id: r.id, slug: r.slug, kind: r.kind, title: L(r.titleAr, r.titleEn), summary: L(r.summaryAr, r.summaryEn), image: r.image, prepMinutes: r.prepMinutes, servings: r.servings, updatedAt: r.updatedAt.toISOString(),
   uses: usesOf(r.titleEn, r.titleAr), tastes: r.ingredients.find((i) => i.product)?.product?.tasteGroups.map((g) => g.slug) ?? [],
-  products: r.ingredients.flatMap(({ product: p }) => (p && p.active && p.category.active ? [{ name: L(p.nameAr, p.nameEn), color: p.brandColor, image: mainImage(p) }] : [])),
+  products: r.ingredients.flatMap(({ product: p }) => (p && p.active && p.category.active ? [{ id: p.id, name: L(p.nameAr, p.nameEn), color: p.brandColor, image: mainImage(p) }] : [])),
 });
 
 /** Recipes whose main product (or own photo) can be shown come first. */
 const pictured = (r: RecipeCardDTO) => Number(!!(r.image || r.products[0]?.image));
+
+const hiddenRecipes = async () => new Set((await db.recipe.findMany({ where: { published: false }, select: { slug: true } })).map((r) => r.slug));
 
 // ---------------- Queries ----------------
 
@@ -232,13 +234,13 @@ export const getProduct = cached(
       if (!p) {
         const own = extra.find((x) => x.line === line);
         if (!own) return null;
-        const recipes = listRecipes(await getProducts(), new Set(), { line, slug });
+        const recipes = listRecipes(await getProducts(), await hiddenRecipes(), { line, slug });
         const pairs = await db.product.findMany({ where: { slug, active: true, category: { active: true, slug: { not: line } } }, include: productInclude });
         return { ...own, recipes, pairsWith: [...pairs.map(mapCard), ...extra.filter((x) => x.line !== line)] };
       }
       const recipes = new Map<string, RecipeCardDTO>();
-      for (const ing of p.ingredients) if (ing.recipe.published) recipes.set(ing.recipe.id, mapRecipeCard(ing.recipe));
-      for (const r of listRecipes(await getProducts(), new Set([...recipes.values()].map((x) => x.slug)), { line, slug })) recipes.set(r.id, r);
+      for (const ing of p.ingredients) if (ing.recipe.published && !fromList(ing.recipe.slug)) recipes.set(ing.recipe.id, mapRecipeCard(ing.recipe));
+      for (const r of listRecipes(await getProducts(), await hiddenRecipes(), { line, slug })) recipes.set(r.id, r);
       return {
         ...mapCard(p),
         description: L(p.descriptionAr, p.descriptionEn),
@@ -263,8 +265,11 @@ export const getRecipes = cached(
         orderBy: { createdAt: "desc" },
         include: recipeProducts,
       })).map(mapRecipeCard);
-      const listed = listRecipes(await getProducts(), new Set(own.map((r) => r.slug)));
-      return [...own, ...listed.map(({ steps: _s, notes: _n, ingredients: _i, ...card }) => card)].sort((a, b) => pictured(b) - pictured(a));
+      const listed = new Map(listRecipes(await getProducts(), await hiddenRecipes()).map(({ steps: _s, notes: _n, ingredients: _i, ...card }) => [card.slug, card]));
+      // A recipe that is in both keeps its place among the database's, in the list's wording.
+      const first = own.map((r) => listed.get(r.slug) ?? r);
+      for (const r of own) listed.delete(r.slug);
+      return [...first, ...listed.values()].sort((a, b) => pictured(b) - pictured(a));
     }),
   "recipes",
 );
@@ -272,11 +277,12 @@ export const getRecipes = cached(
 export const getRecipe = cached(
   (slug: string) =>
     safe("recipe", null as RecipeDTO | null, async () => {
+      if (fromList(slug)) return listRecipes(await getProducts(), await hiddenRecipes()).find((x) => x.slug === slug) ?? null;
       const r = await db.recipe.findFirst({
         where: { slug, published: true },
         include: { ingredients: { orderBy: { sortOrder: "asc" }, include: { product: { include: productInclude } } } },
       });
-      if (!r) return (await db.recipe.count({ where: { slug } })) ? null : (listRecipes(await getProducts(), new Set()).find((x) => x.slug === slug) ?? null);
+      if (!r) return null;
       return {
         ...mapRecipeCard(r),
         steps: L(r.stepsAr, r.stepsEn),

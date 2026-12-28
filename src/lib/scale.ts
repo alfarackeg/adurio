@@ -3,8 +3,8 @@ const SINGULAR: Record<string, string> = { "معالق": "معلقة", "بولا
 /** Amounts written as a word: read as the number they stand for, with the noun that follows a count of 3 to 10. */
 const WORDS: [RegExp, string][] = [
   [/^بولتين(?=\s)/, "2 بولات"], [/^بولة(?=\s)/, "1 بولات"], [/^كوبايتين(?=\s)/, "2 كوبايات"], [/^كوباية(?=\s)/, "1 كوبايات"],
-  [/^قطعة(?=\s)/, "1 قطع"], [/^موزة(?=\s)/, "1 موزات"], [/^شوت(?=\s)/, "1 شوت"], [/^نص ليمونة(?=\s|$)/, "0.5 ليمونة"], [/^عصير نص ليمونة(?=\s|$)/, "عصير 0.5 ليمونة"], [/^عصير ليمونة(?=\s|$)/, "عصير 1 ليمونة"],
-  [/^Juice of half an? (lime|lemon)\b/i, "Juice of 0.5 $1"], [/^Half an? (lime|lemon)\b/i, "0.5 $1"],
+  [/^قطعة(?=\s)/, "1 قطع"], [/^نص موزة(?=\s|$)/, "0.5 موزة"], [/^موزة(?=\s|$)/, "1 موزات"], [/^معلقة(?=\s)/, "1 معالق"], [/^شوت(?=\s)/, "1 شوت"], [/^نص ليمونة(?=\s|$)/, "0.5 ليمونة"], [/^عصير نص ليمونة(?=\s|$)/, "عصير 0.5 ليمونة"], [/^عصير ليمونة(?=\s|$)/, "عصير 1 ليمونة"],
+  [/^Juice of half an? (lime|lemon)\b/i, "Juice of 0.5 $1"], [/^Half an? (lime|lemon|banana)\b/i, "0.5 $1"],
 ];
 const JUICE = /^(عصير|Juice of) (?=\d)/;
 const LEAD = /^(\d+(?:\.\d+)?)(?:\s*[–-]\s*(\d+(?:\.\d+)?))?\s+/;
@@ -32,7 +32,8 @@ export function scaleIngredient(text: string, by: number): { text: string; whole
   if (ml && top >= 1000) return { text: `${range(1000)} ${ml[1] === "مل" ? "لتر" : "L"}${rest.slice(ml[0].length)}`, whole: true };
   const noun = rest.split(/\s/, 1)[0];
   if (Number.isInteger(top) && top > 2 && top <= 10 && noun === "ليمونة") rest = "ليمونات" + rest.slice(noun.length);
+  if (Number.isInteger(top) && top > 2 && top <= 10 && noun === "موزة") rest = "موزات" + rest.slice(noun.length);
   if (top > 10 && SINGULAR[noun]) rest = SINGULAR[noun] + rest.slice(noun.length);
-  if (top > 1) rest = rest.replace(/^((?:\w+ )?)(cup|shot|scoop|slice|pump|spoon|lemon|lime|waffle|banana)\b/, "$1$2s");
+  if (top > 1) rest = rest.replace(/^((?!ml )(?:\w+ )?)(cup|shot|scoop|slice|pump|spoon|lemon|lime|waffle|banana)\b(?! piece)/, "$1$2s");
   return { text: `${juice}${range()} ${rest}`, whole: true };
 }

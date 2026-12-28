@@ -77,13 +77,18 @@ async function seedProductPhotos() {
   console.log(`✓ product photos: ${added} attached, ${refreshed} refreshed`);
 }
 
+async function ingredientRows(list: d.RecipeSeed["ingredients"]) {
+  const rows = [];
+  for (const [i, ing] of list.entries()) {
+    const product = ing.product ? await db.product.findFirst({ where: { slug: ing.product, category: { slug: ing.line } } }) : null;
+    rows.push({ textAr: ing.ar, textEn: ing.en, sortOrder: i, productId: product?.id ?? null });
+  }
+  return rows;
+}
+
 async function addRecipes(recipes: d.RecipeSeed[], before?: Date) {
   for (const [n, r] of recipes.entries()) {
-    const ingredients = [];
-    for (const [i, ing] of r.ingredients.entries()) {
-      const product = ing.product ? await db.product.findFirst({ where: { slug: ing.product, category: { slug: ing.line } } }) : null;
-      ingredients.push({ textAr: ing.ar, textEn: ing.en, sortOrder: i, productId: product?.id ?? null });
-    }
+    const ingredients = await ingredientRows(r.ingredients);
     const { ingredients: _skip, ...data } = r;
     void _skip;
     await db.recipe.create({ data: { ...data, ...(before && { createdAt: new Date(before.getTime() - (n + 1) * 1000) }), ingredients: { create: ingredients } } });
@@ -103,6 +108,15 @@ async function loadRecipes() {
   if (await db.siteSetting.findUnique({ where: { key } })) return console.log("· new recipes already loaded");
   const have = new Set((await db.recipe.findMany({ select: { slug: true } })).map((r) => r.slug));
   const work = MORE_RECIPES.filter((r) => !have.has(r.slug));
+  // Recipes the site started with whose amounts have been replaced by published ones. One edited in the admin is left alone.
+  for (const was of d.recipes) {
+    const now = MORE_RECIPES.find((r) => r.slug === was.slug);
+    const row = now && (await db.recipe.findUnique({ where: { slug: was.slug }, include: { ingredients: { orderBy: { sortOrder: "asc" } } } }));
+    if (!row || row.stepsAr !== was.stepsAr || row.titleAr !== was.titleAr || row.ingredients.map((i) => i.textAr).join() !== was.ingredients.map((i) => i.ar).join()) continue;
+    const { ingredients, ...data } = now;
+    await db.recipe.update({ where: { id: row.id }, data: { ...data, ingredients: { deleteMany: {}, create: await ingredientRows(ingredients) } } });
+    console.log(`✓ recipe amounts replaced: ${was.slug}`);
+  }
   // The site lists the newest first: dated just before the existing ones, they follow them in the order written.
   const oldest = await db.recipe.findFirst({ orderBy: { createdAt: "asc" }, select: { createdAt: true } });
   await addRecipes(work, oldest?.createdAt ?? new Date());

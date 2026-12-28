@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { getCategories, getProduct, getProducts, getTasteGroups } from "@/lib/catalog";
+import { getCategories, getProduct, getProducts, getRecipes, getTasteGroups } from "@/lib/catalog";
 import { getSiteSettings } from "@/lib/settings";
 import { loc, siteUrl } from "@/config/site";
 import { L } from "@/lib/format";
+import { goesWellWith, sameFlavor } from "@/lib/pairings";
 import { onList } from "@/lib/price-overlay";
 import { PIECES_PER_CARTON } from "../../../../../../prisma/price-list";
 import { telLink } from "@/lib/whatsapp";
@@ -12,6 +13,7 @@ import { renderMarkdown } from "@/lib/markdown";
 import { Link } from "@/i18n/navigation";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { ProductGallery } from "@/components/product/ProductGallery";
+import { GoesWith } from "@/components/product/GoesWith";
 import { BuyBox } from "@/components/product/BuyBox";
 import { ProductCard, ProductGrid } from "@/components/product/ProductCard";
 import { RecipeCard } from "@/components/recipe/RecipeCard";
@@ -39,7 +41,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/products
 export default async function ProductPage({ params }: PageProps<"/[locale]/products/[line]/[slug]">) {
   const { locale, line, slug } = await params;
   setRequestLocale(locale);
-  const [p, t, settings, all, tastes, categories] = await Promise.all([getProduct(line, slug), getTranslations(), getSiteSettings(), getProducts(), getTasteGroups(), getCategories()]);
+  const [p, t, settings, all, tastes, categories, everyRecipe] = await Promise.all([getProduct(line, slug), getTranslations(), getSiteSettings(), getProducts(), getTasteGroups(), getCategories(), getRecipes()]);
   if (!p) notFound();
   const name = L(p.name, locale);
   const base = siteUrl();
@@ -52,6 +54,11 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
     .filter((x) => x.id !== p.id && !p.pairsWith.some((y) => y.id === x.id))
     .sort((a, b) => Number(!!b.image) - Number(!!a.image) || near(b) - near(a))
     .slice(0, 4);
+  const partners = goesWellWith(p, all);
+  // Photographed main products first. A product with only a few recipes also gets those made with its flavor from another line.
+  const own = [...p.recipes].sort((a, b) => Number(!!b.products[0]?.image) - Number(!!a.products[0]?.image));
+  const borrowed = own.length < 6 ? sameFlavor(p, all, everyRecipe) : [];
+  const recipes = [...own, ...borrowed].slice(0, 12);
   const description = L(p.description, locale);
   const bestUsedIn = L(p.bestUsedIn, locale);
   const prices = p.variants.map((v) => v.price).filter((x): x is number => x != null);
@@ -126,6 +133,22 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
       </section>
 
       <div className="container-page pb-8">
+        {partners.length > 0 && (
+          <section className="mt-16 lg:mt-20">
+            <SubTitle>{t("product.goesWellWith")}</SubTitle>
+            <p className="-mt-4 mb-7 max-w-2xl text-ink-muted">{t("product.goesWellWithText", { name })}</p>
+            <GoesWith pairs={partners} />
+          </section>
+        )}
+        {recipes.length > 0 && (
+          <section className="mt-24">
+            <SubTitle>{t(borrowed.length ? "product.sameFlavorRecipes" : "product.usedInRecipes")}</SubTitle>
+            <ul className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 lg:grid-cols-3">
+              {recipes.map((r) => <li key={r.id} className="w-[78%] shrink-0 snap-center sm:w-auto"><RecipeCard r={r} /></li>)}
+            </ul>
+            <p className="mt-8 text-center"><Link href="/recipes" className="inline-flex h-12 items-center rounded-pill border border-gold/50 px-8 font-semibold text-gold-soft transition hover:border-gold hover:bg-gold/10">{t("product.allRecipes")}</Link></p>
+          </section>
+        )}
         {description && (
           <Reveal className="mt-20 grid gap-6 lg:grid-cols-[18rem_1fr]">
             <h2 className="text-4xl">{t("product.description")}</h2>
@@ -136,12 +159,6 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
           <section className="mt-24">
             <SubTitle>{t("product.pairsWith")}</SubTitle>
             <ProductGrid>{[...p.pairsWith].sort((a, b) => Number(!!b.image) - Number(!!a.image)).slice(0, 4).map((x) => <ProductCard key={x.id} p={x} />)}</ProductGrid>
-          </section>
-        )}
-        {p.recipes.length > 0 && (
-          <section className="mt-24">
-            <SubTitle>{t("product.usedInRecipes")}</SubTitle>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{p.recipes.slice(0, 3).map((r) => <RecipeCard key={r.id} r={r} />)}</div>
           </section>
         )}
         {related.length > 0 && (
