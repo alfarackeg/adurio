@@ -26,7 +26,7 @@ export async function Article({ post, locale, others }: { post: PostDTO; locale:
   return (
     <article>
       <header className="relative isolate -mt-[var(--header-h)] overflow-hidden pt-[var(--header-h)]">
-        <div aria-hidden className="melt-bottom absolute inset-0 -z-20" style={{ background: `radial-gradient(60% 80% at 50% 20%, color-mix(in oklab, ${products[0]?.color ?? "#EB5435"} 24%, transparent), transparent 72%)` }} />
+        <div aria-hidden className="page-glow melt-bottom absolute inset-0 -z-20" style={{ background: `radial-gradient(60% 80% at 50% 20%, color-mix(in oklab, ${products[0]?.color ?? "#EB5435"} 24%, transparent), transparent 72%)` }} />
         <div className="container-page pt-8 pb-10">
           <Breadcrumbs items={[{ label: t("common.home"), href: "/" }, { label: t("blog.title"), href: "/blog" }, { label: title }]} />
           {!post.published && <p className="mx-auto mt-6 max-w-3xl rounded-xl border border-gold/30 bg-gold/10 p-3 text-sm font-semibold">{t("blog.draft")}</p>}
