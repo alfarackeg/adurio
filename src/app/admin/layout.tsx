@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { alexandria, outfit } from "@/theme/fonts";
+import { alexandria } from "@/theme/fonts";
 import { tokensToCss } from "@/theme/tokens";
 import { getSiteSettings } from "@/lib/settings";
 import { getAdminLocale } from "@/admin/i18n";
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default async function AdminRootLayout({ children }: { children: React.ReactNode }) {
   const [locale, settings] = await Promise.all([getAdminLocale(), getSiteSettings()]);
   return (
-    <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} className={`${alexandria.variable} ${outfit.variable}`}>
+    <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} className={alexandria.variable}>
       <head>
         <style dangerouslySetInnerHTML={{ __html: tokensToCss(settings.brand.colors) }} />
       </head>

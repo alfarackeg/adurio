@@ -14,7 +14,7 @@ export async function ProductCard({ p, priority }: { p: ProductCardDTO; priority
   const soon = !p.image;
   return (
     <article
-      className="group relative flex flex-col overflow-hidden rounded-[1.6rem] bg-[linear-gradient(180deg,#1A120C,#110B08)] p-3 shadow-[0_0_0_1px_rgb(212_163_90/.14)_inset] transition-[box-shadow,transform] duration-500 hover:-translate-y-1.5 sm:p-4"
+      className="skip-far group relative flex flex-col overflow-hidden rounded-[1.6rem] bg-[linear-gradient(180deg,#1A120C,#110B08)] p-3 shadow-[0_0_0_1px_rgb(212_163_90/.14)_inset] transition-[box-shadow,transform] duration-500 hover:-translate-y-1.5 sm:p-4"
       style={{ ["--c" as string]: p.color }}
       data-product-id={p.id}
     >

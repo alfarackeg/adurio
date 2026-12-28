@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing, localeDir } from "@/i18n/routing";
-import { alexandria, amiri, cormorant, outfit } from "@/theme/fonts";
+import { alexandria, pageFonts } from "@/theme/fonts";
 import { tokensToCss } from "@/theme/tokens";
 import { getSiteSettings } from "@/lib/settings";
 import { loc, siteUrl } from "@/config/site";
@@ -21,6 +21,7 @@ import { Footer } from "@/components/layout/Footer";
 import { PromoBar } from "@/components/layout/PromoBar";
 import { ContactFab } from "@/components/layout/ContactFab";
 import { Intro } from "@/components/luxe/Intro";
+import { preload } from "react-dom";
 import "../globals.css";
 
 export function generateStaticParams() {
@@ -67,6 +68,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  for (const href of pageFonts[locale] ?? []) preload(href, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
 
   const [settings, t, categories, tastes, pages] = await Promise.all([
     getSiteSettings(), getTranslations("common"), getCategories(), getTasteGroups(), getPublishedPageSlugs(),
@@ -80,7 +82,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   };
 
   return (
-    <html lang={locale} dir={localeDir(locale)} className={`${alexandria.variable} ${outfit.variable} ${cormorant.variable} ${amiri.variable} luxe`} suppressHydrationWarning>
+    <html lang={locale} dir={localeDir(locale)} className={`${alexandria.variable} luxe`} suppressHydrationWarning>
       <body className="flex min-h-dvh flex-col">
         {/* Kept out of <head>: with a <head> here React lost its place while hydrating on slow loads and rebuilt the whole page. */}
         <style id="brand-tokens" dangerouslySetInnerHTML={{ __html: tokensToCss(settings.brand.colors, "luxe") }} />
