@@ -13,3 +13,9 @@ export function fromPrice(variants: { price: number | null }[]) {
 }
 
 export const L = (v: Localized | null | undefined, locale: string) => (v ? (locale === "ar" ? v.ar : v.en) || v.ar || "" : "");
+
+/** One line of at most `max` letters for a search result, cut between words. */
+export function clip(text: string, max = 155) {
+  const line = text.replace(/\s+/g, " ").trim();
+  return line.length <= max ? line : `${line.slice(0, max).replace(/[\s،,]+\S*$/, "")}…`;
+}

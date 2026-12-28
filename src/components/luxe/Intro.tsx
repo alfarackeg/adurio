@@ -24,10 +24,11 @@ export function Intro({ logo, since }: { logo: ReactNode; since: string }) {
 
 /**
  * The curtain is hidden unless this script asks for it, so it can never get stuck: React replaces <html> on a language
- * switch and drops the class. It plays once per session, not with reduced motion, and opens once the page behind has loaded: never before the logo has been seen (1.8s), never later than 4.5s.
+ * switch and drops the class. It plays once per session, on the home page only (someone who opens a product link wants the product), not with
+ * reduced motion, and opens once the page behind has loaded: never before the logo has been seen (1.1s), never later than 2.2s.
  */
 const introScript = `(function(){var c=document.documentElement.classList,seen;try{seen=sessionStorage.getItem("adurio-intro");sessionStorage.setItem("adurio-intro","1")}catch(e){}
-if(seen||matchMedia("(prefers-reduced-motion: reduce)").matches)return;c.add("intro-play");
+if(seen||!/^\\/(ar|en)?\\/?$/.test(location.pathname)||matchMedia("(prefers-reduced-motion: reduce)").matches)return;c.add("intro-play");
 var done,open=function(){if(done)return;done=1;c.add("intro-open");setTimeout(function(){c.remove("intro-play","intro-open")},1000)};
-requestAnimationFrame(function(){var from=performance.now(),ready=function(){setTimeout(open,Math.max(0,1800-(performance.now()-from)))};
-document.readyState==="complete"?ready():addEventListener("load",ready);setTimeout(open,4500)})})()`;
+requestAnimationFrame(function(){var from=performance.now(),ready=function(){setTimeout(open,Math.max(0,1100-(performance.now()-from)))};
+document.readyState==="complete"?ready():addEventListener("load",ready);setTimeout(open,2200)})})()`;

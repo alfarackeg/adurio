@@ -12,6 +12,9 @@ import { governorates } from "@/data/governorates";
 import { CloseIcon, ListIcon, WhatsAppIcon } from "@/components/ui/icons";
 import { FormField, Honeypot, fieldCls, useFocusError } from "@/components/forms/fields";
 
+/** The page's title takes most of a phone's screen: bring the order number into view instead. */
+const showDone = (el: HTMLElement | null) => el?.scrollIntoView({ block: "center" });
+
 const never = () => () => {};
 let known: LastOrder | null | undefined;
 const readLast = () => (known === undefined ? (known = lastOrder()) : known);
@@ -39,7 +42,7 @@ export function OrderClient({ currency, note, telHref }: Props) {
 
   if (done) {
     return (
-      <div className="lux-form mx-auto max-w-xl p-10 text-center">
+      <div ref={showDone} className="lux-form mx-auto max-w-xl scroll-mt-28 p-10 text-center max-sm:p-6">
         <span className="mx-auto grid size-16 place-items-center rounded-full border border-gold/50 text-3xl text-gold shadow-[0_0_40px_-8px_rgb(212_163_90/.7)]">✓</span>
         <h2 className="mt-4 text-3xl font-black">{t("order.thanksTitle")}</h2>
         <p className="mt-3 text-ink-muted">{t("order.thanksText", { ref: done.ref })}</p>
@@ -84,7 +87,7 @@ export function OrderClient({ currency, note, telHref }: Props) {
       });
       if (!r.ok) {
         if (r.error === "phone") setErrors({ phone: t("order.invalidPhone") });
-        else if (r.error === "invalid" && r.fields?.length) setErrors(Object.fromEntries(r.fields.map((f) => [f, t("common.required")])));
+        else if (r.error === "invalid" && r.fields?.length) setErrors(Object.fromEntries(r.fields.map((f) => [f, t(f === "phone" ? "order.invalidPhone" : "common.required")])));
         setFormError(r.error === "tooMany" ? t("common.tooMany") : r.error === "server" ? t("common.errorGeneric") : t("order.fixErrors"));
         return;
       }
@@ -94,7 +97,6 @@ export function OrderClient({ currency, note, telHref }: Props) {
       orderList.clear();
       setDone({ ref: r.ref!, waUrl: r.waUrl });
       if (r.waUrl) window.open(r.waUrl, "_blank", "noopener");
-      window.scrollTo({ top: 0, behavior: "smooth" });
     });
   };
 
