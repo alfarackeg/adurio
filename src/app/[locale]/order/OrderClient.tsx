@@ -43,7 +43,7 @@ export function OrderClient({ currency, note, telHref }: Props) {
   if (done) {
     return (
       <div ref={showDone} className="lux-form mx-auto max-w-xl scroll-mt-28 p-10 text-center max-sm:p-6">
-        <span className="mx-auto grid size-16 place-items-center rounded-full border border-gold/50 text-3xl text-gold shadow-[0_0_40px_-8px_rgb(212_163_90/.7)]">✓</span>
+        <span className="mx-auto grid size-16 place-items-center rounded-full border border-gold/50 text-3xl text-gold shadow-[0_0_40px_-8px_rgb(var(--gleam)/.7)]">✓</span>
         <h2 className="mt-4 text-3xl font-black">{t("order.thanksTitle")}</h2>
         <p className="mt-3 text-ink-muted">{t("order.thanksText", { ref: done.ref })}</p>
         <p className="mt-4 inline-block rounded-xl border border-gold/30 bg-gold/10 px-4 py-2 font-mono text-lg font-bold text-gold-soft" dir="ltr">{done.ref}</p>

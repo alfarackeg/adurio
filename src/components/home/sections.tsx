@@ -108,7 +108,7 @@ export async function KitSection({ tiers, text, categories }: { tiers: HomeData[
     <section className="container-page mt-32">
       <Reveal>
         <div className="glass relative isolate grid items-center gap-8 overflow-hidden rounded-[2rem] p-8 md:grid-cols-[1.2fr_1fr] md:p-14">
-          <span aria-hidden className="absolute -end-24 -top-24 -z-10 size-80 rounded-full bg-primary/30 blur-3xl" />
+          <span aria-hidden className="page-glow absolute -end-24 -top-24 -z-10 size-80 rounded-full bg-primary/30 blur-3xl" />
           <span aria-hidden className="absolute -start-20 -bottom-28 -z-10 size-72 rounded-full bg-gold/15 blur-3xl" />
           <div>
             <span className="grid size-14 place-items-center rounded-pill border border-gold/40 text-gold"><ListIcon className="size-6" /></span>
@@ -118,7 +118,7 @@ export async function KitSection({ tiers, text, categories }: { tiers: HomeData[
           </div>
           {tiers.length === 0 && (
             <div aria-hidden className="relative flex h-64 items-end justify-center gap-3 sm:h-80 sm:gap-5">
-              <span className="absolute inset-x-[8%] bottom-0 h-8 rounded-[100%] bg-[radial-gradient(closest-side,rgb(212_163_90/.35),transparent)]" />
+              <span className="absolute inset-x-[8%] bottom-0 h-8 rounded-[100%] bg-[radial-gradient(closest-side,rgb(var(--gleam)/.35),transparent)]" />
               {categories.flatMap((c) => c.showcase.find((p) => p.image?.width && p.image.height) ?? []).map(({ image }) => {
                 const ratio = image!.width! / image!.height!;
                 return (
@@ -166,7 +166,7 @@ export async function WhySection({ cards, text }: { cards: HomeData["valueCards"
           return (
             <Reveal key={c.id} delay={i * 0.1} className="h-full">
               <div className="group relative h-full overflow-hidden bg-(--c-card) p-8 transition-colors duration-500 hover:bg-(--c-card-top)">
-                <span aria-hidden className="absolute -end-10 -top-10 size-40 rounded-full bg-primary/0 blur-3xl transition-colors duration-700 group-hover:bg-primary/25" />
+                <span aria-hidden className="hue-dot absolute -end-10 -top-10 size-40 rounded-full bg-primary/0 blur-3xl transition-colors duration-700 group-hover:bg-primary/25" />
                 <span className="font-display text-5xl text-gold/30 transition-colors duration-500 group-hover:text-gold/70">{String(i + 1).padStart(2, "0")}</span>
                 <span className="mt-6 grid size-12 place-items-center rounded-full border border-gold/30 text-gold transition-transform duration-500 group-hover:scale-110 group-hover:rotate-12"><Icon className="size-5" /></span>
                 <h3 className="mt-5 font-display text-2xl font-bold">{L(c.title, locale)}</h3>
@@ -241,7 +241,7 @@ export async function WholesaleSection({ text }: { text: Text }) {
   const [locale, t] = await Promise.all([getLocale(), getTranslations("common")]);
   return (
     <section className="relative isolate mt-12 overflow-hidden py-28 sm:py-40">
-      <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(50%_50%_at_50%_50%,rgb(235_84_53/.26),transparent)]" />
+      <div aria-hidden className="page-glow absolute inset-0 -z-10 bg-[radial-gradient(50%_50%_at_50%_50%,rgb(235_84_53/.26),transparent)]" />
       <div aria-hidden dir="ltr" className="absolute top-1/2 left-1/2 -z-10 -translate-x-1/2 -translate-y-1/2 font-display text-[22vw] leading-none font-bold whitespace-nowrap text-outline opacity-30 select-none">Adurio®</div>
       <Reveal className="container-page text-center">
         <span className="mx-auto grid size-16 place-items-center rounded-full border border-gold/40 text-gold"><StoreIcon className="size-7" /></span>

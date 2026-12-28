@@ -30,5 +30,5 @@ export function replaceQuery(patch: Record<string, string | undefined>) {
 
 export const chipClass = (active: boolean) =>
   `inline-flex h-10 shrink-0 cursor-pointer items-center rounded-pill border px-4 text-sm font-semibold transition-colors ${active
-    ? "border-gold bg-gold/15 text-gold-soft shadow-[0_0_24px_-6px_rgb(212_163_90/.6)]"
+    ? "border-gold bg-gold/15 text-gold-soft shadow-[0_0_24px_-6px_rgb(var(--gleam)/.6)]"
     : "border-white/10 bg-white/[0.03] text-ink-muted hover:border-gold/60 hover:text-ink"}`;

@@ -36,7 +36,7 @@ export function SearchResults({ q, onPick }: { q: string; onPick: () => void }) 
         {found.slice(0, 6).map((p) => (
           <li key={`${p.line}/${p.slug}`}>
             <Link href={`/products/${p.line}/${p.slug}`} onClick={onPick} className="flex items-center gap-4 rounded-2xl p-2 transition-colors hover:bg-white/[0.05]">
-              <span className="relative h-14 w-12 shrink-0 overflow-hidden rounded-xl" style={{ background: `radial-gradient(circle at 50% 80%, color-mix(in oklab, ${p.color} 55%, transparent), var(--c-tile) 80%)` }}>
+              <span className="relative h-14 w-12 shrink-0 overflow-hidden rounded-xl" style={{ background: `radial-gradient(circle at 50% 80%, color-mix(in oklab, ${p.color} var(--pool-55), transparent), var(--c-tile) 80%)` }}>
                 {p.image && <Image src={p.image} alt="" fill sizes="48px" className="object-contain p-1" />}
               </span>
               <span className="min-w-0">

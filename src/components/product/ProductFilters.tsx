@@ -75,7 +75,7 @@ export function ProductFilters({ items, cards, lines, uses, tastes }: { items: F
           <label className="relative min-w-40 flex-1">
             <span className="sr-only">{t("searchLabel")}</span>
             <SearchIcon className="pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2 text-ink-muted" />
-            <input value={query.q ?? ""} onChange={(e) => change({ q: e.target.value || undefined })} type="search" enterKeyHint="search" maxLength={100} placeholder={t("searchLabel")} className="h-11 w-full rounded-pill border border-white/10 bg-black/30 ps-10 pe-4 outline-none transition focus:border-gold focus:shadow-[0_0_0_4px_rgb(212_163_90/.12)]" />
+            <input value={query.q ?? ""} onChange={(e) => change({ q: e.target.value || undefined })} type="search" enterKeyHint="search" maxLength={100} placeholder={t("searchLabel")} className="h-11 w-full rounded-pill border border-white/10 bg-black/30 ps-10 pe-4 outline-none transition focus:border-gold focus:shadow-[0_0_0_4px_rgb(var(--gleam)/.12)]" />
           </label>
           <label className="flex items-center gap-2 text-sm">
             <span className="sr-only">{t("sort")}</span>

@@ -73,7 +73,7 @@ function Row({ p, v, say, money, order }: { p: Item; v?: Item["variants"][number
   return (
     <li className="flex items-center gap-3 border-b border-white/[0.07] py-2.5">
       <Link href={`/products/${p.line}/${p.slug}`} className="group flex min-w-0 flex-1 items-center gap-3">
-        <span className="relative h-14 w-11 shrink-0 overflow-hidden rounded-xl" style={{ background: `radial-gradient(circle at 50% 80%, color-mix(in oklab, ${p.color} 55%, transparent), var(--c-tile) 80%)` }}>
+        <span className="relative h-14 w-11 shrink-0 overflow-hidden rounded-xl" style={{ background: `radial-gradient(circle at 50% 80%, color-mix(in oklab, ${p.color} var(--pool-55), transparent), var(--c-tile) 80%)` }}>
           {p.image && <Image src={p.image} alt="" fill sizes="44px" className="object-contain p-1" />}
         </span>
         <span className="min-w-0 leading-snug font-bold transition-colors group-hover:text-gold-soft">{say(p.name)}<span className="block text-sm font-normal text-ink-muted">{[size && say(size), v?.price != null ? money(v.price) : t("askForPrice")].filter(Boolean).join(" · ")}</span></span>

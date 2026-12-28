@@ -29,7 +29,7 @@ export default async function FaqPage({ params }: PageProps<"/[locale]/faq">) {
         <div className="space-y-3">
           {items.map((f, i) => (
             <Reveal key={f.id} delay={Math.min(i, 6) * 0.05}>
-              <details className="group glass rounded-[1.4rem] transition open:border-gold/40 open:shadow-[0_0_50px_-20px_rgb(212_163_90/.5)]" open={i === 0}>
+              <details className="group glass rounded-[1.4rem] transition open:border-gold/40 open:shadow-[0_0_50px_-20px_rgb(var(--gleam)/.5)]" open={i === 0}>
                 <summary className="flex cursor-pointer list-none items-center gap-5 p-5 sm:p-6 [&::-webkit-details-marker]:hidden">
                   <span className="font-display text-2xl font-bold text-gold/50 transition group-open:text-gold">{String(i + 1).padStart(2, "0")}</span>
                   <span className="flex-1 text-lg font-bold">{L(f.q, locale)}</span>
@@ -41,7 +41,7 @@ export default async function FaqPage({ params }: PageProps<"/[locale]/faq">) {
           ))}
         </div>
         <Reveal className="glass relative mt-14 overflow-hidden rounded-[1.6rem] p-8 text-center">
-          <div aria-hidden className="absolute -top-20 left-1/2 size-60 -translate-x-1/2 rounded-full bg-primary/30 blur-3xl" />
+          <div aria-hidden className="page-glow absolute -top-20 left-1/2 size-60 -translate-x-1/2 rounded-full bg-primary/30 blur-3xl" />
           <p className="relative font-display text-3xl font-bold">{t("faq.more")}</p>
           <Link href="/contact" className="lux-btn relative mt-6">{t("nav.contact")}</Link>
         </Reveal>

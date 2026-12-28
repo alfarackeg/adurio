@@ -28,10 +28,10 @@ export function RecipeCardView({ r }: { r: RecipeCardData }) {
   const [c1, c2] = r.colors;
   const { shots, fruits } = r;
   return (
-    <Link href={`/recipes/${r.slug}`} className="skip-far sway-area group relative block h-full w-full overflow-hidden rounded-[1.6rem] bg-(--c-card) shadow-[0_0_0_1px_rgb(212_163_90/.16)_inset] transition-transform duration-500 hover:-translate-y-1.5">
+    <Link href={`/recipes/${r.slug}`} className="skip-far sway-area group relative block h-full w-full overflow-hidden rounded-[1.6rem] bg-(--c-card) shadow-[0_0_0_1px_rgb(var(--gleam)/.16)_inset] transition-transform duration-500 hover:-translate-y-1.5">
       <div
         className="relative aspect-[4/3.4] overflow-hidden"
-        style={{ background: `radial-gradient(70% 70% at 30% 85%, color-mix(in oklab, ${c1} 75%, transparent), transparent 70%), radial-gradient(60% 70% at 80% 20%, color-mix(in oklab, ${c2} 55%, transparent), transparent 70%), linear-gradient(160deg, color-mix(in oklab, ${c1} 35%, var(--c-mix)), var(--color-background))` }}
+        style={{ background: `radial-gradient(70% 70% at 30% 85%, color-mix(in oklab, ${c1} var(--pool-75), transparent), transparent 70%), radial-gradient(60% 70% at 80% 20%, color-mix(in oklab, ${c2} var(--pool-55), transparent), transparent 70%), linear-gradient(160deg, color-mix(in oklab, ${c1} var(--pool-35), var(--c-mix)), var(--color-background))` }}
       >
         {r.image ? (
           <Image src={r.image} alt={r.title} fill sizes="(min-width: 1024px) 33vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
