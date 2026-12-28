@@ -86,7 +86,7 @@ export default async function RecipePage({ params }: PageProps<"/[locale]/recipe
   return (
     <article data-track-recipe={r.id}>
       <section className="relative isolate -mt-[var(--header-h)] overflow-hidden pt-[var(--header-h)]">
-        <div aria-hidden className="melt-bottom absolute inset-0 -z-20" style={{ background: `radial-gradient(55% 70% at 25% 45%, color-mix(in oklab, ${colors[0] ?? "#EB5435"} 30%, transparent), transparent 70%)` }} />
+        <div aria-hidden className="page-glow melt-bottom absolute inset-0 -z-20" style={{ background: `radial-gradient(55% 70% at 25% 45%, color-mix(in oklab, ${colors[0] ?? "#EB5435"} 30%, transparent), transparent 70%)` }} />
         <div className="container-page pt-8 pb-16">
           <Breadcrumbs items={[{ label: t("common.home"), href: "/" }, { label: t("recipes.title"), href: "/recipes" }, { label: title }]} />
           <div className="mt-8 grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
@@ -139,7 +139,7 @@ export default async function RecipePage({ params }: PageProps<"/[locale]/recipe
               {steps.map((s, k) => (
                 <li key={k}>
                   <Reveal delay={k * 0.06} className="relative flex items-start gap-6 rounded-[1.2rem] p-2 transition hover:bg-white/[0.02]">
-                    <span className="relative grid size-11 shrink-0 place-items-center rounded-full border border-gold/50 bg-(--c-mix) font-display text-xl font-bold text-gold shadow-[0_0_24px_-6px_rgb(212_163_90/.6)]">{k + 1}</span>
+                    <span className="relative grid size-11 shrink-0 place-items-center rounded-full border border-gold/50 bg-(--c-mix) font-display text-xl font-bold text-gold shadow-[0_0_24px_-6px_rgb(var(--gleam)/.6)]">{k + 1}</span>
                     <p className="pt-2 text-lg leading-relaxed">{s}</p>
                   </Reveal>
                 </li>

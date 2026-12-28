@@ -17,13 +17,13 @@ export async function GoesWith({ of, pairs }: { of: ProductCardDTO; pairs: Pairi
       {pairs.map(({ product: p, recipe }) => {
         // This product comes first in reading order, so on the right in Arabic.
         const [left, right] = rtl ? [p, of] : [of, p];
-        const tint = (c: string) => `color-mix(in oklab, ${c} 46%, var(--c-mix))`;
-        const glow = (c: string, x: number) => `radial-gradient(48% 55% at ${x}% 88%, color-mix(in oklab, ${c} 85%, white 6%), transparent)`;
+        const tint = (c: string) => `color-mix(in oklab, ${c} var(--pool-46), var(--c-mix))`;
+        const glow = (c: string, x: number) => `radial-gradient(48% 55% at ${x}% 88%, color-mix(in oklab, ${c} var(--pool-85), white 6%), transparent)`;
         return (
           <li key={p.id}>
-            <Link href={recipe ? `/recipes/${recipe.slug}` : `/products/${p.line}/${p.slug}`} className="group flex h-full flex-col overflow-hidden rounded-[1.4rem] bg-(--c-card) shadow-[0_0_0_1px_rgb(212_163_90/.16)_inset] transition-transform duration-500 hover:-translate-y-1.5">
+            <Link href={recipe ? `/recipes/${recipe.slug}` : `/products/${p.line}/${p.slug}`} className="group flex h-full flex-col overflow-hidden rounded-[1.4rem] bg-(--c-card) shadow-[0_0_0_1px_rgb(var(--gleam)/.16)_inset] transition-transform duration-500 hover:-translate-y-1.5">
               <span className="relative block aspect-square overflow-hidden" style={{ background: `linear-gradient(98deg, ${tint(left.color)} 49.7%, #D4A35A 49.7% 50.3%, ${tint(right.color)} 50.3%)` }}>
-                <span aria-hidden className="absolute inset-0" style={{ background: `linear-gradient(180deg, rgb(13 9 7 / .55), transparent 55%), ${glow(left.color, 24)}, ${glow(right.color, 76)}` }} />
+                <span aria-hidden className="absolute inset-0" style={{ background: `linear-gradient(180deg, var(--plate-shade), transparent 55%), ${glow(left.color, 24)}, ${glow(right.color, 76)}` }} />
                 <Half p={left} side="left" />
                 <Half p={right} side="right" />
               </span>

@@ -56,19 +56,28 @@
   --shade: 0 0 0; --grain: .07;
   --sheen-1: #A8742F; --sheen-2: #F3D9A4; --sheen-3: #D4A35A; --sheen-4: #FBE7BF;
   --hero-1: 88%; --hero-2: 68%; --hero-3: 40%; --hero-mix: #170B05; --hero-shade: rgb(0 0 0 / .35); --hero-word: #FFF;
+  /* How strongly a product's colour lights the plate behind it. */
+  --pool-20: 20%; --pool-30: 30%; --pool-35: 35%; --pool-38: 38%; --pool-45: 45%; --pool-46: 46%; --pool-48: 48%; --pool-50: 50%; --pool-55: 55%; --pool-60: 60%; --pool-70: 70%; --pool-75: 75%; --pool-80: 80%; --pool-85: 85%;
+  --gleam: 212 163 90; --plate-shade: rgb(13 9 7 / .55);
 }
 html[data-theme="light"] {
   color-scheme: light;
-  --brand-background: #F8F1E5; --brand-surface: #FFFBF4; --brand-muted: #F0E5D3; --brand-ink: #2B1B11; --brand-ink-muted: #6B5644; --brand-line: #DFCDB2;
-  --brand-primary-soft: #FBDFD4; --brand-secondary-soft: #F3E5CB; --brand-accent-soft: #F3E5CB;
-  --brand-gold: #7F5418; --brand-gold-soft: #714A16; --brand-secondary: #A06E2B; --brand-danger: #B3261E;
-  --brand-shadow-card: 0 1px 0 rgb(255 255 255 / .7) inset, 0 24px 48px -28px rgb(120 82 40 / .45); --brand-shadow-pop: 0 30px 60px -24px rgb(120 82 40 / .5); --brand-shadow-header: 0 10px 30px -16px rgb(120 82 40 / .45);
-  --color-white: #3A2414; --color-black: #FFFFFF;
-  --c-deep: #F0E3CC; --c-tile: #FBF4E8; --c-card: #FDF7EC; --c-card-top: #FFFCF6; --c-mix: #FBF1E0; --c-pop: #FFFAF1;
-  --shade: 110 74 36; --grain: .035;
-  --sheen-1: #7D5117; --sheen-2: #B98232; --sheen-3: #96682A; --sheen-4: #C9954A;
-  --hero-1: 58%; --hero-2: 40%; --hero-3: 20%; --hero-mix: #FFF6E6; --hero-shade: rgb(255 246 230 / .55); --hero-word: #4A2C12;
+  --brand-background: #E9DDCB; --brand-surface: #F5ECDC; --brand-muted: #DFCFB3; --brand-ink: #2A1A10; --brand-ink-muted: #5A4532; --brand-line: #CDB88F;
+  --brand-primary-soft: #F0D2C2; --brand-secondary-soft: #E6D3AF; --brand-accent-soft: #E6D3AF;
+  --brand-gold: #6E4711; --brand-gold-soft: #613D0D; --brand-secondary: #94632A; --brand-danger: #A3211A;
+  --brand-shadow-card: 0 1px 0 rgb(255 255 255 / .45) inset, 0 22px 44px -28px rgb(84 54 22 / .5); --brand-shadow-pop: 0 30px 60px -24px rgb(84 54 22 / .55); --brand-shadow-header: 0 10px 30px -18px rgb(84 54 22 / .5);
+  --color-white: #3A2414; --color-black: #FFF9EE;
+  --c-deep: #DECDB0; --c-tile: #EADFCE; --c-card: #F3E9D8; --c-card-top: #F8F1E4; --c-mix: #EADFCE; --c-pop: #F6EDDE;
+  --shade: 84 54 22; --grain: .05;
+  --sheen-1: #6E4410; --sheen-2: #A06C24; --sheen-3: #835620; --sheen-4: #B07C34;
+  --hero-1: 74%; --hero-2: 5%; --hero-3: 0%; --hero-mix: #E9DDCB; --hero-shade: rgb(233 221 203 / .6); --hero-word: #3A2414;
+  --pool-20: 12%; --pool-30: 18%; --pool-35: 21%; --pool-38: 23%; --pool-45: 27%; --pool-46: 28%; --pool-48: 29%; --pool-50: 30%; --pool-55: 33%; --pool-60: 36%; --pool-70: 42%; --pool-75: 45%; --pool-80: 48%; --pool-85: 51%;
+  --gleam: 140 96 38; --plate-shade: rgb(255 248 234 / .35);
 }
+/* In the light look colour stays right behind the products: the wide coloured glows across the page become one soft warm light. */
+html[data-theme="light"] .page-glow { background: radial-gradient(60% 70% at 50% 30%, rgb(255 248 234 / .6), transparent 72%) !important; }
+html[data-theme="light"] .hue-dot { display: none; }
+html[data-theme="light"] .ing-dot { box-shadow: none !important; }
 /* The white logo of the dark look. */
 html[data-theme="light"] img[data-white-logo] { filter: brightness(0) opacity(.86); }
 /* The button shows the look it leads to. */
@@ -170,7 +179,7 @@ html.luxe .prose-adurio li::marker { color: var(--color-gold); }
   position: relative; display: flex; flex-direction: column; aspect-ratio: 3 / 4.4; overflow: hidden; isolation: isolate;
   border-radius: 1.75rem; color: var(--color-ink);
   background:
-    radial-gradient(90% 60% at 50% 100%, color-mix(in oklab, var(--c) 70%, transparent) 0%, color-mix(in oklab, var(--c) 20%, transparent) 45%, transparent 75%),
+    radial-gradient(90% 60% at 50% 100%, color-mix(in oklab, var(--c) var(--pool-70), transparent) 0%, color-mix(in oklab, var(--c) var(--pool-20), transparent) 45%, transparent 75%),
     linear-gradient(180deg, var(--c-card-top) 0%, var(--c-card) 100%);
   box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-gold) 22%, transparent) inset, 0 30px 60px -30px rgb(var(--shade) / .9);
   transition: transform .6s cubic-bezier(.22,1,.36,1), box-shadow .6s cubic-bezier(.22,1,.36,1);

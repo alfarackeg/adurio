@@ -37,7 +37,7 @@ export function RecipeIngredients({ title, items, steps, notes, servings, desser
       <ul className="mt-4 divide-y divide-white/[0.06]" aria-live="polite">
         {rows.map((r, k) => (
           <li key={k} className="flex items-center gap-4 py-3">
-            <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ background: r.color ?? "var(--color-gold)", boxShadow: `0 0 14px 2px ${r.color ?? "rgb(212 163 90)"}` }} />
+            <span aria-hidden className="ing-dot size-2.5 shrink-0 rounded-full" style={{ background: r.color ?? "var(--color-gold)", boxShadow: `0 0 14px 2px ${r.color ?? "rgb(var(--gleam))"}` }} />
             {r.href ? <Link href={r.href} className="font-semibold text-gold-soft transition hover:text-gold">{r.text}</Link> : <span>{r.text}</span>}
             {!r.whole && <span dir="ltr" className="shrink-0 rounded-pill border border-gold/40 px-2 text-sm font-bold text-gold">× {times}</span>}
           </li>

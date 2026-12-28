@@ -44,7 +44,7 @@ export default async function ContactPage({ params }: PageProps<"/[locale]/conta
           <div className="space-y-4">
             {rows.map(({ Icon, label, value }, k) => (
               <Reveal key={label} delay={k * 0.08} className="glass group flex items-center gap-5 rounded-[1.4rem] p-5 transition hover:border-gold/40">
-                <span className="grid size-13 shrink-0 place-items-center rounded-full border border-gold/40 text-gold transition group-hover:bg-gold/10 group-hover:shadow-[0_0_30px_-6px_rgb(212_163_90/.6)]"><Icon className="size-6" /></span>
+                <span className="grid size-13 shrink-0 place-items-center rounded-full border border-gold/40 text-gold transition group-hover:bg-gold/10 group-hover:shadow-[0_0_30px_-6px_rgb(var(--gleam)/.6)]"><Icon className="size-6" /></span>
                 <div><p className="eyebrow">{label}</p><p className="mt-1 font-display text-2xl font-bold">{value}</p></div>
               </Reveal>
             ))}

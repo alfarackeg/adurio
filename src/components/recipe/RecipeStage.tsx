@@ -19,8 +19,8 @@ export function RecipeStage({ image, title, shots, colors, fruits }: { image: st
   const pos = list.length >= 3 ? [-1, 0, 1] : list.length === 2 ? [-0.55, 0.55] : [0];
   const spots = list.length ? SPOTS : ALONE;
   return (
-    <div className="sway-area relative aspect-[4/3.6] overflow-hidden rounded-[2rem] shadow-[0_0_0_1px_rgb(212_163_90/.18)_inset]"
-      style={{ background: `radial-gradient(60% 60% at 30% 80%, color-mix(in oklab, ${c1} 70%, transparent), transparent 70%), radial-gradient(55% 60% at 80% 20%, color-mix(in oklab, ${c2} 50%, transparent), transparent 70%), linear-gradient(160deg, color-mix(in oklab, ${c1} 30%, var(--c-mix)), var(--color-background))` }}>
+    <div className="sway-area relative aspect-[4/3.6] overflow-hidden rounded-[2rem] shadow-[0_0_0_1px_rgb(var(--gleam)/.18)_inset]"
+      style={{ background: `radial-gradient(60% 60% at 30% 80%, color-mix(in oklab, ${c1} var(--pool-70), transparent), transparent 70%), radial-gradient(55% 60% at 80% 20%, color-mix(in oklab, ${c2} var(--pool-50), transparent), transparent 70%), linear-gradient(160deg, color-mix(in oklab, ${c1} var(--pool-30), var(--c-mix)), var(--color-background))` }}>
       {image ? (
         <Image src={image} alt={title} fill priority sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
       ) : (

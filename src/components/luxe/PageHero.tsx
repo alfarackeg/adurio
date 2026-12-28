@@ -28,11 +28,11 @@ export function PageHero({
   return (
     <section className="relative isolate -mt-[var(--header-h)] overflow-hidden pt-[var(--header-h)]">
       <div
-        aria-hidden className="in-fade melt-bottom absolute inset-0 -z-20"
-        style={{ background: `radial-gradient(60% 90% at 75% 30%, color-mix(in oklab, ${color} 38%, transparent), transparent 70%), radial-gradient(40% 60% at 10% 0%, rgb(212 163 90 / .10), transparent 70%)` }}
+        aria-hidden className="page-glow in-fade melt-bottom absolute inset-0 -z-20"
+        style={{ background: `radial-gradient(60% 90% at 75% 30%, color-mix(in oklab, ${color} var(--pool-38), transparent), transparent 70%), radial-gradient(40% 60% at 10% 0%, rgb(var(--gleam) / .10), transparent 70%)` }}
       />
       <div aria-hidden className="absolute -end-40 -top-40 -z-10 aspect-square w-[44rem] rounded-full border border-gold/15 motion-safe:animate-[spin_80s_linear_infinite]">
-        <span className="absolute top-1/2 -left-1 size-2 rounded-full bg-gold shadow-[0_0_20px_4px_rgb(212_163_90/.6)]" />
+        <span className="absolute top-1/2 -left-1 size-2 rounded-full bg-gold shadow-[0_0_20px_4px_rgb(var(--gleam)/.6)]" />
       </div>
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
         {Array.from({ length: 14 }, (_, k) => (
@@ -81,7 +81,7 @@ export function BottleFan({ images, color }: { images: { url: string; width: num
   const pos = images.length >= 3 ? [-1, 0, 1] : images.length === 2 ? [-0.6, 0.6] : [0];
   return (
     <div className="relative mx-auto h-[26rem] max-w-[30rem]">
-      <div aria-hidden className="absolute inset-x-0 bottom-0 h-40" style={{ background: `radial-gradient(closest-side, color-mix(in oklab, ${color} 55%, transparent), transparent)` }} />
+      <div aria-hidden className="absolute inset-x-0 bottom-0 h-40" style={{ background: `radial-gradient(closest-side, color-mix(in oklab, ${color} var(--pool-55), transparent), transparent)` }} />
       {images.slice(0, 3).map((im, k) => {
         const p = pos[k];
         const centre = p === 0 || images.length === 1;
