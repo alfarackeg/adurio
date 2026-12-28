@@ -3,7 +3,7 @@ import Image from "next/image";
 /** Cut-out ingredient photos in public/ingredients/fresh (juicy, melting, mid-splash) that float around the bottles. */
 export type FruitKind =
   | "banana-slice" | "bananas" | "blackberries" | "blackberry" | "bubble-gum" | "chocolate-drop" | "cookies"
-  | "cotton-candy" | "energy-drink" | "grape" | "grape-2" | "grapes" | "popcorn" | "popcorn-2" | "popcorn-3"
+  | "cotton-candy" | "energy-drink" | "popcorn" | "popcorn-2" | "popcorn-3"
   | "popcorn-bucket" | "toffee"
   | "almond" | "blueberries" | "blueberry" | "caramel" | "caramel-ribbon" | "caramel-stack" | "cherry" | "chocolate"
   | "chocolate-curl" | "cinnamon" | "cinnamon-biscuit" | "cinnamon-biscuit-broken" | "coconut" | "coffee-bean"
@@ -24,8 +24,6 @@ const FLAVOURS: [string, FruitKind[]][] = [
   ["butterscotch", ["toffee"]],
   ["blackberr", ["blackberries", "blackberry"]],
   ["banana", ["banana-slice", "bananas"]],
-  ["grapefruit", []],
-  ["grape", ["grape", "grapes", "grape-2"]],
   ["mixberr", ["strawberry", "blueberries", "raspberry"]],
   ["strawberr", ["strawberry", "strawberry-half"]],
   ["raspberr", ["raspberry"]],
