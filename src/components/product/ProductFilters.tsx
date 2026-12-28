@@ -70,7 +70,7 @@ export function ProductFilters({ items, cards, lines, uses, tastes }: { items: F
   return (
     <div id="list" className="scroll-mt-[calc(var(--header-h)+0.5rem)]">
       <UrlQuery onChange={fromUrl} />
-      <div ref={bar} className="sticky top-[calc(var(--header-h)+0.5rem-var(--tuck,0px))] z-20 space-y-3 rounded-[1.6rem] border border-gold/20 bg-[#150E09] p-4 shadow-[0_24px_40px_-24px_rgb(0_0_0/.9)] lg:p-5">
+      <div ref={bar} className="sticky top-[calc(var(--header-h)+0.5rem-var(--tuck,0px))] z-20 space-y-3 rounded-[1.6rem] border border-gold/20 bg-(--c-pop) p-4 shadow-[0_24px_40px_-24px_rgb(var(--shade)/.9)] lg:p-5">
         <form className="flex flex-wrap gap-2" role="search" onSubmit={(e) => { e.preventDefault(); (document.activeElement as HTMLElement | null)?.blur(); }}>
           <label className="relative min-w-40 flex-1">
             <span className="sr-only">{t("searchLabel")}</span>

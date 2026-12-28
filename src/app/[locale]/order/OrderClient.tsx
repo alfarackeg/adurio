@@ -108,7 +108,7 @@ export function OrderClient({ currency, note, telHref }: Props) {
             const key = { productId: i.productId, variantId: i.variantId };
             return (
               <li key={`${i.productId}-${i.variantId ?? ""}`} className="flex items-center gap-3 p-3 max-sm:flex-wrap sm:gap-4 sm:p-4">
-                <Link href={`/products/${i.line}/${i.slug}`} className="relative size-18 shrink-0 overflow-hidden rounded-2xl bg-[radial-gradient(circle_at_50%_70%,rgb(235_84_53/.35),#120C08_75%)]">
+                <Link href={`/products/${i.line}/${i.slug}`} className="relative size-18 shrink-0 overflow-hidden rounded-2xl bg-[radial-gradient(circle_at_50%_70%,rgb(235_84_53/.35),var(--c-mix)_75%)]">
                   {i.image ? <Image src={i.image} alt="" fill sizes="64px" className="object-contain p-1" /> : <ListIcon className="absolute inset-0 m-auto size-6 text-ink-muted" />}
                 </Link>
                 <div className="min-w-0 flex-1 max-sm:basis-[60%]">

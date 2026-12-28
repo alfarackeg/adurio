@@ -90,7 +90,7 @@ export function BottleFan({ images, color }: { images: { url: string; width: num
             <div className="in-up size-full" style={{ ...at(0.15 + k * 0.1), "--rise": "4rem" } as CSSProperties}>
               <div className="size-full" style={{ transform: `rotate(${p * 9}deg)` }}>
                 <div className="float-y relative size-full" style={{ "--float": centre ? "-14px" : "-8px", "--float-t": `${4 + k}s` } as CSSProperties}>
-                  <Image src={im.url} alt={im.alt} fill priority={centre} sizes="(min-width: 1024px) 18vw, 1px" className="object-contain drop-shadow-[0_30px_30px_rgba(0,0,0,0.6)]" />
+                  <Image src={im.url} alt={im.alt} fill priority={centre} sizes="(min-width: 1024px) 18vw, 1px" className="object-contain drop-shadow-[0_30px_30px_rgb(var(--shade)/0.6)]" />
                 </div>
               </div>
             </div>

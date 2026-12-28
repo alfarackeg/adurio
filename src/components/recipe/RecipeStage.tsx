@@ -20,25 +20,25 @@ export function RecipeStage({ image, title, shots, colors, fruits }: { image: st
   const spots = list.length ? SPOTS : ALONE;
   return (
     <div className="sway-area relative aspect-[4/3.6] overflow-hidden rounded-[2rem] shadow-[0_0_0_1px_rgb(212_163_90/.18)_inset]"
-      style={{ background: `radial-gradient(60% 60% at 30% 80%, color-mix(in oklab, ${c1} 70%, transparent), transparent 70%), radial-gradient(55% 60% at 80% 20%, color-mix(in oklab, ${c2} 50%, transparent), transparent 70%), linear-gradient(160deg, color-mix(in oklab, ${c1} 30%, #120C08), #0D0907)` }}>
+      style={{ background: `radial-gradient(60% 60% at 30% 80%, color-mix(in oklab, ${c1} 70%, transparent), transparent 70%), radial-gradient(55% 60% at 80% 20%, color-mix(in oklab, ${c2} 50%, transparent), transparent 70%), linear-gradient(160deg, color-mix(in oklab, ${c1} 30%, var(--c-mix)), var(--color-background))` }}>
       {image ? (
         <Image src={image} alt={title} fill priority sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
       ) : (
         <>
           <div aria-hidden className="absolute top-1/2 left-1/2 aspect-square w-[78%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-gold/20" />
-          <span aria-hidden className="absolute inset-x-[18%] bottom-[7%] h-8 rounded-[100%] bg-[radial-gradient(closest-side,rgb(0_0_0/.7),transparent)]" />
+          <span aria-hidden className="absolute inset-x-[18%] bottom-[7%] h-8 rounded-[100%] bg-[radial-gradient(closest-side,rgb(var(--shade)/.7),transparent)]" />
           {list.map((s, k) => {
             const p = pos[k];
             const centre = Math.abs(p) < 0.6 && list.length !== 2;
             return (
               <div key={s.url} className="absolute bottom-[8%]" style={{ left: `${50 + p * 26}%`, height: centre || list.length === 1 ? "80%" : "64%", aspectRatio: String(s.width / s.height), zIndex: centre ? 2 : 1, transform: `translateX(-50%) rotate(${p * 8}deg)` }}>
-                <Image src={s.url} alt="" fill priority={k === 0} sizes="(min-width: 1024px) 18vw, 40vw" className="object-contain drop-shadow-[0_26px_24px_rgba(0,0,0,0.6)]" />
+                <Image src={s.url} alt="" fill priority={k === 0} sizes="(min-width: 1024px) 18vw, 40vw" className="object-contain drop-shadow-[0_26px_24px_rgb(var(--shade)/0.6)]" />
               </div>
             );
           })}
           {fruits.slice(0, spots.length).map((f, k) => (
             <div key={k} aria-hidden className="absolute z-10 -translate-x-1/2 -translate-y-1/2" style={{ left: `${spots[k].x}%`, top: `${spots[k].y}%`, rotate: `${k % 2 ? 14 : -14}deg` }}>
-              <div className="sway drop-shadow-[0_14px_14px_rgba(0,0,0,0.5)]" style={{ "--k": k } as CSSProperties}>
+              <div className="sway drop-shadow-[0_14px_14px_rgb(var(--shade)/0.5)]" style={{ "--k": k } as CSSProperties}>
                 <Fruit kind={f} size={spots[k].s} />
               </div>
             </div>

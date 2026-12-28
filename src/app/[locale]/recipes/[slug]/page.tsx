@@ -139,7 +139,7 @@ export default async function RecipePage({ params }: PageProps<"/[locale]/recipe
               {steps.map((s, k) => (
                 <li key={k}>
                   <Reveal delay={k * 0.06} className="relative flex items-start gap-6 rounded-[1.2rem] p-2 transition hover:bg-white/[0.02]">
-                    <span className="relative grid size-11 shrink-0 place-items-center rounded-full border border-gold/50 bg-[#120C08] font-display text-xl font-bold text-gold shadow-[0_0_24px_-6px_rgb(212_163_90/.6)]">{k + 1}</span>
+                    <span className="relative grid size-11 shrink-0 place-items-center rounded-full border border-gold/50 bg-(--c-mix) font-display text-xl font-bold text-gold shadow-[0_0_24px_-6px_rgb(212_163_90/.6)]">{k + 1}</span>
                     <p className="pt-2 text-lg leading-relaxed">{s}</p>
                   </Reveal>
                 </li>

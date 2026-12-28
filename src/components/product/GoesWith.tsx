@@ -17,11 +17,11 @@ export async function GoesWith({ of, pairs }: { of: ProductCardDTO; pairs: Pairi
       {pairs.map(({ product: p, recipe }) => {
         // This product comes first in reading order, so on the right in Arabic.
         const [left, right] = rtl ? [p, of] : [of, p];
-        const tint = (c: string) => `color-mix(in oklab, ${c} 46%, #120C08)`;
+        const tint = (c: string) => `color-mix(in oklab, ${c} 46%, var(--c-mix))`;
         const glow = (c: string, x: number) => `radial-gradient(48% 55% at ${x}% 88%, color-mix(in oklab, ${c} 85%, white 6%), transparent)`;
         return (
           <li key={p.id}>
-            <Link href={recipe ? `/recipes/${recipe.slug}` : `/products/${p.line}/${p.slug}`} className="group flex h-full flex-col overflow-hidden rounded-[1.4rem] bg-[#110B08] shadow-[0_0_0_1px_rgb(212_163_90/.16)_inset] transition-transform duration-500 hover:-translate-y-1.5">
+            <Link href={recipe ? `/recipes/${recipe.slug}` : `/products/${p.line}/${p.slug}`} className="group flex h-full flex-col overflow-hidden rounded-[1.4rem] bg-(--c-card) shadow-[0_0_0_1px_rgb(212_163_90/.16)_inset] transition-transform duration-500 hover:-translate-y-1.5">
               <span className="relative block aspect-square overflow-hidden" style={{ background: `linear-gradient(98deg, ${tint(left.color)} 49.7%, #D4A35A 49.7% 50.3%, ${tint(right.color)} 50.3%)` }}>
                 <span aria-hidden className="absolute inset-0" style={{ background: `linear-gradient(180deg, rgb(13 9 7 / .55), transparent 55%), ${glow(left.color, 24)}, ${glow(right.color, 76)}` }} />
                 <Half p={left} side="left" />
@@ -47,7 +47,7 @@ function Half({ p, side }: { p: ProductCardDTO; side: "left" | "right" }) {
     <span aria-hidden className={`absolute inset-y-0 w-1/2 ${left ? "left-0" : "right-0"}`}>
       {p.image && (
         <span className={`absolute bottom-[7%] ${ratio > 0.35 ? "top-[24%]" : "top-[12%]"} transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover:-translate-y-1.5 ${left ? "right-[24%] -rotate-3" : "left-[24%] rotate-3"}`}>
-          <Image src={p.image.url} alt="" width={Math.round(260 * ratio)} height={260} className="h-full w-auto max-w-none object-contain drop-shadow-[0_14px_12px_rgba(0,0,0,0.5)]" />
+          <Image src={p.image.url} alt="" width={Math.round(260 * ratio)} height={260} className="h-full w-auto max-w-none object-contain drop-shadow-[0_14px_12px_rgb(var(--shade)/0.5)]" />
         </span>
       )}
     </span>

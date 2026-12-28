@@ -75,6 +75,8 @@ export function FlavourHero({ scenes, since, productCta, rtl, labels }: {
   const stage = useRef<HTMLDivElement>(null);
   const leaving = useRef(false);
   const grab = useRef<number | null>(null);
+  /** The finger has moved since it came down, so letting go is not a tap. */
+  const dragged = useRef(false);
   const set = useCallback((k: number) => stage.current?.children[k] as HTMLElement | undefined, []);
   /** step: +1 next, -1 previous. In Arabic the next flavour comes from the left. speed: the finger's, in px/s. */
   const go = useCallback((step: 1 | -1, to?: number, speed = 0) => {
@@ -163,6 +165,8 @@ export function FlavourHero({ scenes, since, productCta, rtl, labels }: {
     grab.current = x - p.offset.x;
   };
   const onPan = (_: PointerEvent, p: PanInfo) => {
+    // A finger always slips a little while tapping.
+    if (Math.hypot(p.offset.x, p.offset.y) > 10) dragged.current = true;
     if (grab.current === null) return;
     const x = grab.current + p.offset.x;
     actors(set(i)).forEach((el) => { el.style.transform = pose(el, x, wideRef.current); });
@@ -219,10 +223,11 @@ export function FlavourHero({ scenes, since, productCta, rtl, labels }: {
     <motion.section
       ref={ref}
       data-eco={eco || undefined}
-      className="flavour-hero relative isolate -mt-[var(--header-h)] flex flex-col md:min-h-[max(44rem,calc(100svh-2.25rem))] overflow-clip bg-[#0D0907] text-ink select-none"
+      className="flavour-hero relative isolate -mt-[var(--header-h)] flex flex-col md:min-h-[max(44rem,calc(100svh-2.25rem))] overflow-clip bg-background text-ink select-none"
       style={{ touchAction: "pan-y" }}
       aria-roledescription="carousel"
       aria-label={scenes[i].title}
+      onPointerDownCapture={() => { dragged.current = false; }}
       onPanStart={onPanStart}
       onPan={onPan}
       onPanEnd={onPanEnd}
@@ -254,6 +259,15 @@ export function FlavourHero({ scenes, since, productCta, rtl, labels }: {
           );
         })}
       </motion.div>
+
+      {/* A tap on the picture opens the product; a swipe that starts on it still only changes the flavour. For mouse and touch: the copy has the same link for everyone else. */}
+      {scenes[i].productHref && (
+        <Link
+          href={scenes[i].productHref} prefetch={false} draggable={false} tabIndex={-1} aria-hidden data-hero-tap
+          onClick={(e) => { if (dragged.current || leaving.current) e.preventDefault(); }}
+          className="absolute inset-x-[16%] top-(--header-h) z-[21] h-[44svh] md:inset-x-[36%] md:top-[15%] md:h-[66%]"
+        />
+      )}
 
       {/* The colour melts into the page, so the hero and the section under it read as one. */}
       <div aria-hidden className="melt-into-page absolute inset-x-0 bottom-0 -z-20 h-3/5" />
@@ -320,9 +334,9 @@ const Cast = memo(function Cast({ scene, first, rise, lite, rtl, sx, sy }: {
         {photo && (
           <div data-bottle data-depth="1" className="absolute inset-x-0 top-[calc(var(--header-h)+1rem)] bottom-0 z-10 flex justify-center will-change-transform md:top-[15%] md:bottom-[19%]">
             <div className={`relative h-full ${rise ? "flavour-rise" : ""}`} style={{ aspectRatio: String(photo.width / photo.height) }}>
-              <div className="absolute -bottom-6 left-1/2 h-14 w-[170%] -translate-x-1/2 bg-[radial-gradient(closest-side,rgb(0_0_0/.5),transparent)]" />
+              <div className="absolute -bottom-6 left-1/2 h-14 w-[170%] -translate-x-1/2 bg-[radial-gradient(closest-side,rgb(var(--shade)/.5),transparent)]" />
               <div className="flavour-bob absolute inset-0">
-                <Image src={photo.url} alt="" fill priority={first} loading={first ? undefined : "eager"} decoding="sync" sizes={photo.width / photo.height > 0.35 ? CAN_SIZES : BOTTLE_SIZES} draggable={false} className="object-contain md:drop-shadow-[0_30px_30px_rgba(0,0,0,0.4)]" />
+                <Image src={photo.url} alt="" fill priority={first} loading={first ? undefined : "eager"} decoding="sync" sizes={photo.width / photo.height > 0.35 ? CAN_SIZES : BOTTLE_SIZES} draggable={false} className="object-contain md:drop-shadow-[0_30px_30px_rgb(var(--shade)/0.4)]" />
               </div>
             </div>
           </div>
@@ -358,12 +372,12 @@ const Copy = memo(function Copy({ s, at, since, productCta, rest }: { s: Flavour
   );
 });
 
-/** Rich stage light in the flavour's colour. Pale flavours are deepened so white copy stays readable. */
+/** Rich stage light in the flavour's colour. Pale flavours are deepened so white copy stays readable; the light look mixes them with ivory instead (globals.css). */
 const flood = (c: string) => [
   // Shade behind the header and the rail. Part of the same picture, so the phone blends one full-screen layer and not three.
-  "linear-gradient(to bottom, rgb(0 0 0 / .35), transparent 9rem)",
-  "linear-gradient(to top, #0D0907, transparent 11rem)",
-  `radial-gradient(75% 85% at 50% 42%, color-mix(in oklab, ${c} 88%, #1a0d06) 0%, color-mix(in oklab, ${c} 68%, #140a05) 48%, color-mix(in oklab, ${c} 40%, #0D0907) 100%)`,
+  "linear-gradient(to bottom, var(--hero-shade), transparent 9rem)",
+  "linear-gradient(to top, var(--color-background), transparent 11rem)",
+  `radial-gradient(75% 85% at 50% 42%, color-mix(in oklab, ${c} var(--hero-1), var(--hero-mix)) 0%, color-mix(in oklab, ${c} var(--hero-2), var(--hero-mix)) 48%, color-mix(in oklab, ${c} var(--hero-3), var(--color-background)) 100%)`,
 ].join(", ");
 
 type Rest = Pick<HTMLAttributes<HTMLDivElement>, "onPointerEnter" | "onPointerLeave" | "onFocus" | "onBlur">;
@@ -422,7 +436,7 @@ const BigWord = memo(function BigWord({ text, color, rtl }: { text: string; colo
       className="flex justify-center font-black whitespace-nowrap"
       style={{
         fontSize: `min(${width.toFixed(1)}vw, var(--word-max))`, lineHeight: rtl ? 1.5 : 1, gap: rtl ? "0.25em" : undefined,
-        color: `color-mix(in oklab, ${color} 62%, white)`, opacity: 0.42,
+        color: `color-mix(in oklab, ${color} 62%, var(--hero-word))`, opacity: 0.42,
       } as CSSProperties}
     >
       {parts.map((p, at) => (
@@ -455,7 +469,7 @@ function Ingredient({ index, kind, lite, rtl, sx, sy }: { index: number; kind: F
           {/* The glow behind a piece makes it stand out, also dark chocolate on a dark stage */}
           <div className="flavour-drift relative max-md:scale-65" style={drift(index)}>
             <div aria-hidden className="absolute -inset-[18%] bg-[radial-gradient(closest-side,rgba(255,236,205,0.34),rgba(255,236,205,0.12)_55%,transparent)]" />
-            <div className={lite ? "relative" : "relative drop-shadow-[0_16px_18px_rgba(0,0,0,0.35)]"} style={{ rotate: `${p.r}deg`, filter: p.blur && !lite ? `blur(${p.blur}px)` : undefined }}>
+            <div className={lite ? "relative" : "relative drop-shadow-[0_16px_18px_rgb(var(--shade)/0.35)]"} style={{ rotate: `${p.r}deg`, filter: p.blur && !lite ? `blur(${p.blur}px)` : undefined }}>
               <Fruit kind={kind} size={p.s} eager />
             </div>
           </div>
