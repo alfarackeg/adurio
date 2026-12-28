@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getPage } from "@/lib/catalog";
 import { getSession } from "@/lib/auth";
-import { L } from "@/lib/format";
+import { clip, L } from "@/lib/format";
 import { renderMarkdown } from "@/lib/markdown";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { PageHero } from "@/components/luxe/PageHero";
@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/[page]">
   if (!p) return {};
   return {
     title: L(p.title, locale),
-    description: L(p.seoDesc, locale) || undefined,
+    description: L(p.seoDesc, locale) || clip(L(p.body, locale).replace(/[#*_>`\[\]-]/g, "")) || undefined,
     alternates: { canonical: `/${locale}/${page}`, languages: { "ar-EG": `/ar/${page}`, en: `/en/${page}`, "x-default": `/ar/${page}` } },
     robots: p.isDraft ? { index: false, follow: false } : undefined,
   };

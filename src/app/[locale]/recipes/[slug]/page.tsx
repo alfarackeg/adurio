@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getRecipe, getRecipes } from "@/lib/catalog";
 import { getSiteSettings } from "@/lib/settings";
 import { loc, siteUrl } from "@/config/site";
-import { L } from "@/lib/format";
+import { clip, L } from "@/lib/format";
 import { cupVolume } from "@/lib/cup-volume";
 import { pieceMl } from "@/lib/price-overlay";
 import { renderMarkdown } from "@/lib/markdown";
@@ -26,9 +26,10 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/recipes/
   const { locale, slug } = await params;
   const r = await getRecipe(slug);
   if (!r) return {};
+  const what = r.ingredients.map((i) => L(i.text, locale)).join(locale === "ar" ? "، " : ", ");
   return {
     title: L(r.title, locale),
-    description: L(r.summary, locale) || undefined,
+    description: clip(`${L(r.summary, locale)} ${locale === "ar" ? "المكونات" : "Ingredients"}: ${what}`),
     alternates: { canonical: `/${locale}/recipes/${slug}`, languages: { "ar-EG": `/ar/recipes/${slug}`, en: `/en/recipes/${slug}`, "x-default": `/ar/recipes/${slug}` } },
     openGraph: r.image ? { images: [{ url: r.image }] } : undefined,
   };

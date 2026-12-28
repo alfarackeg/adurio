@@ -241,11 +241,11 @@ html[lang="ar"] .eyebrow { letter-spacing: 0; font-size: .85rem; }
 
 .intro-curtain { display: none; position: fixed; inset: 0; z-index: 80; }
 html.intro-play .intro-curtain { display: block; }
-.intro-half { position: absolute; inset-inline: 0; height: 50.5%; background: #0D0907; transition: transform .8s cubic-bezier(.76,0,.24,1) .15s; }
+.intro-half { position: absolute; inset-inline: 0; height: 50.5%; background: #0D0907; transition: transform .7s cubic-bezier(.76,0,.24,1) .05s; }
 .intro-brand { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.25rem; transition: opacity .3s; }
-.intro-logo { animation: intro-rise .9s cubic-bezier(.22,1,.36,1) both; }
-.intro-line { width: 10rem; height: 1px; background: linear-gradient(90deg, transparent, #D4A35A, transparent); animation: intro-draw .8s cubic-bezier(.76,0,.24,1) .5s both; }
-.intro-since { animation: intro-show .8s ease .7s both; }
+.intro-logo { animation: intro-rise .7s cubic-bezier(.22,1,.36,1) both; }
+.intro-line { width: 10rem; height: 1px; background: linear-gradient(90deg, transparent, #D4A35A, transparent); animation: intro-draw .6s cubic-bezier(.76,0,.24,1) .25s both; }
+.intro-since { animation: intro-show .5s ease .35s both; }
 html.intro-open .intro-curtain { pointer-events: none; }
 html.intro-open .intro-brand { opacity: 0; }
 html.intro-open .intro-half { transform: translateY(-100%); }
