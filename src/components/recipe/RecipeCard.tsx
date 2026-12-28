@@ -1,7 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import type { RecipeCardDTO } from "@/lib/catalog";
 import { L } from "@/lib/format";
-import { fruitsFor } from "@/components/luxe/Fruit";
+import { mixedFruits } from "@/components/luxe/Fruit";
 import { RecipeCardView, type RecipeCardData } from "./RecipeCardView";
 
 type Translate = Awaited<ReturnType<typeof getTranslations<never>>>;
@@ -14,7 +14,7 @@ export function recipeCardData(r: RecipeCardDTO, locale: string, t: Translate): 
     kind: t(r.kind === "DESSERT" ? "recipes.desserts" : "recipes.drinks"),
     meta: [r.prepMinutes && t("common.prepMinutes", { n: r.prepMinutes }), r.servings && t("common.servings", { n: r.servings })].filter(Boolean).join(" · "),
     colors: [color, r.products[1]?.color ?? color],
-    fruits: fruitsFor(r.slug).slice(0, shots.length ? 3 : 4),
+    fruits: mixedFruits(r.products.slice(0, 2).map((p) => p.slug), r.slug).slice(0, shots.length ? 3 : 4),
   };
 }
 

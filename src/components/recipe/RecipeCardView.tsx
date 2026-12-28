@@ -47,7 +47,7 @@ export function RecipeCardView({ r }: { r: RecipeCardData }) {
               </span>
             ))}
             {fruits.slice(0, 3).map((f, i) => (
-              <span key={i} aria-hidden className="absolute z-20 -translate-x-1/2 drop-shadow-[0_10px_10px_rgba(0,0,0,0.5)] transition-transform duration-700 group-hover:-translate-y-1.5" style={{ left: `${[14, 86, 83][i]}%`, top: `${[62, 66, 14][i]}%`, transitionDelay: `${i * 60}ms` }}>
+              <span key={i} aria-hidden className="absolute z-20 -translate-x-1/2 rtl:translate-x-1/2 drop-shadow-[0_10px_10px_rgba(0,0,0,0.5)] transition-transform duration-700 group-hover:-translate-y-1.5" style={{ insetInlineStart: `${[14, 86, 12][i]}%`, top: `${[66, 62, 32][i]}%`, transitionDelay: `${i * 60}ms` }}>
                 <Piece kind={f} size={[58, 52, 44][i]} />
               </span>
             ))}

@@ -70,6 +70,16 @@ export function fruitsFor(name: string): FruitKind[] {
   return kinds.length ? Array.from({ length: 6 }, (_, i) => kinds[i % kinds.length]) : [];
 }
 
+/**
+ * Pieces for a drink made of several flavours, taken in turns: first, second, first, second. With three or more, the rest follow.
+ * `name` is the fallback for a recipe with none of our products.
+ */
+export function mixedFruits(slugs: string[], name: string): FruitKind[] {
+  const sets = [...new Set(slugs)].map(fruitsFor).filter((s) => s.length);
+  if (!sets.length) return fruitsFor(name);
+  return Array.from({ length: 6 }, (_, i) => sets[i % sets.length][Math.floor(i / sets.length)]);
+}
+
 export function Fruit({ kind, size, eager }: { kind: FruitKind; size: number; eager?: boolean }) {
   return <Image src={`/ingredients/fresh/${kind}.webp`} alt="" width={size} height={size} loading={eager ? "eager" : "lazy"} draggable={false} className="max-w-none" />;
 }

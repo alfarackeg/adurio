@@ -13,7 +13,7 @@ import { RecipeIngredients } from "@/components/recipe/RecipeIngredients";
 import { AddAllButton } from "@/components/recipe/AddAllButton";
 import { JsonLd, breadcrumbLd } from "@/components/seo/JsonLd";
 import { RecipeStage } from "@/components/recipe/RecipeStage";
-import { fruitsFor } from "@/components/luxe/Fruit";
+import { mixedFruits } from "@/components/luxe/Fruit";
 import { Reveal } from "@/components/ui/Reveal";
 import { ClockIcon, CupIcon } from "@/components/ui/icons";
 
@@ -88,7 +88,7 @@ export default async function RecipePage({ params }: PageProps<"/[locale]/recipe
           <Breadcrumbs items={[{ label: t("common.home"), href: "/" }, { label: t("recipes.title"), href: "/recipes" }, { label: title }]} />
           <div className="mt-8 grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
             <Reveal y={40}>
-              <RecipeStage image={r.image} title={title} shots={shots} colors={colors} fruits={fruitsFor(r.slug)} />
+              <RecipeStage image={r.image} title={title} shots={shots} colors={colors} fruits={mixedFruits(unique.slice(0, 3).map((p) => p.slug), r.slug)} />
             </Reveal>
             <div>
               <Reveal>

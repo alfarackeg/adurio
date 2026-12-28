@@ -77,7 +77,7 @@ export type RecipeCardDTO = {
   /** Kind of drink, read from the title, and the taste of its main product: what the recipe filters go by. */
   uses: string[]; tastes: string[];
   /** Adurio products used in the recipe (first ones first) — their photos dress the card when the recipe has no photo. */
-  products: { id: string; name: Localized; color: string; image: ImageDTO | null }[];
+  products: { id: string; slug: string; name: Localized; color: string; image: ImageDTO | null }[];
 };
 export type RecipeDTO = RecipeCardDTO & {
   steps: Localized;
@@ -148,7 +148,7 @@ type RecipeRow = Prisma.RecipeGetPayload<object> & { ingredients: { product: Pho
 const mapRecipeCard = (r: RecipeRow): RecipeCardDTO => ({
   id: r.id, slug: r.slug, kind: r.kind, title: L(r.titleAr, r.titleEn), summary: L(r.summaryAr, r.summaryEn), image: r.image, prepMinutes: r.prepMinutes, servings: r.servings, updatedAt: r.updatedAt.toISOString(),
   uses: usesOf(r.titleEn, r.titleAr), tastes: r.ingredients.find((i) => i.product)?.product?.tasteGroups.map((g) => g.slug) ?? [],
-  products: r.ingredients.flatMap(({ product: p }) => (p && p.active && p.category.active ? [{ id: p.id, name: L(p.nameAr, p.nameEn), color: p.brandColor, image: mainImage(p) }] : [])),
+  products: r.ingredients.flatMap(({ product: p }) => (p && p.active && p.category.active ? [{ id: p.id, slug: p.slug, name: L(p.nameAr, p.nameEn), color: p.brandColor, image: mainImage(p) }] : [])),
 });
 
 /** Recipes whose main product (or own photo) can be shown come first. */

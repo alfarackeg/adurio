@@ -27,7 +27,7 @@ export function listRecipes(products: ProductCardDTO[], hidden: Set<string>, usi
       id: `list-${r.slug}`, slug: r.slug, kind: r.kind, title: L(r.titleAr, r.titleEn), summary: L(r.summaryAr, r.summaryEn), image: null,
       prepMinutes: r.prepMinutes, servings: r.servings, updatedAt: "2026-12-28T00:00:00.000Z",
       uses: usesOf(r.titleEn, r.titleAr), tastes: ours[0]?.tastes ?? [],
-      products: ours.map((p) => ({ id: p.id, name: p.name, color: p.color, image: p.image })),
+      products: ours.map((p) => ({ id: p.id, slug: p.slug, name: p.name, color: p.color, image: p.image })),
       steps: L(r.stepsAr, r.stepsEn), notes: L("", ""), ingredients,
     };
   });

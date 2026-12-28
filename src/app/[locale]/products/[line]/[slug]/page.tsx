@@ -137,7 +137,7 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
           <section className="mt-16 lg:mt-20">
             <SubTitle>{t("product.goesWellWith")}</SubTitle>
             <p className="-mt-4 mb-7 max-w-2xl text-ink-muted">{t("product.goesWellWithText", { name })}</p>
-            <GoesWith pairs={partners} />
+            <GoesWith of={p} pairs={partners} />
           </section>
         )}
         {recipes.length > 0 && (
