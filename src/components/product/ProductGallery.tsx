@@ -1,11 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { clsx } from "clsx";
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import type { ImageDTO } from "@/lib/catalog";
 import { Fruit, type FruitKind } from "@/components/luxe/Fruit";
+import { useEco } from "@/components/luxe/useEco";
 import { ProductVisual } from "./ProductVisual";
 
 const SPOTS = [
@@ -15,11 +16,15 @@ const SPOTS = [
 
 /**
  * Product stage: the bottle floats on a plinth lit in its flavour colour, with a turning gold ring,
- * a mirrored reflection and its fruit drifting around it. Follows the pointer with a gentle 3D tilt.
+ * and its ingredients drifting around it. They fly out from behind the bottle when the page opens (.burst-* in globals.css).
+ * Follows the pointer with a gentle 3D tilt.
  */
 export function ProductGallery({ images, line, color, name, locale, fruits = [] }: { images: ImageDTO[]; line: string; color: string; name: string; locale: string; fruits?: FruitKind[] }) {
   const [i, setI] = useState(0);
   const reduce = useReducedMotion();
+  const stage = useRef<HTMLDivElement>(null);
+  const [burst, setBurst] = useState(false);
+  const { watch } = useEco();
   const img = images[i] ?? null;
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
@@ -29,10 +34,27 @@ export function ProductGallery({ images, line, color, name, locale, fruits = [] 
   const fy = useSpring(useTransform(my, [-0.5, 0.5], [-18, 18]), { stiffness: 80, damping: 16 });
   const lifestyle = img?.kind === "LIFESTYLE";
 
+  // The product shows first. The ingredients wait until their photos are ready, so none of them pops in halfway.
+  useEffect(() => {
+    let live = true;
+    const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+    const photos = [...(stage.current?.querySelectorAll<HTMLImageElement>("[data-piece] img") ?? [])].map((el) => el.decode().catch(() => {}));
+    Promise.all([wait(350), Promise.race([Promise.all(photos), wait(2500)])]).then(() => {
+      if (!live) return;
+      setBurst(true);
+      watch(1500);
+    });
+    return () => { live = false; };
+    // Once per page view; watch() changes when light mode switches on.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
     <div>
       <div
-        className="relative aspect-square overflow-hidden rounded-[2rem] [perspective:1200px]"
+        ref={stage}
+        data-burst={burst ? "" : undefined}
+        className="burst-stage relative aspect-square overflow-hidden rounded-[2rem] [perspective:1200px]"
         style={{ background: `radial-gradient(60% 55% at 50% 62%, color-mix(in oklab, ${color} 60%, transparent), transparent 72%), radial-gradient(circle at 50% 120%, color-mix(in oklab, ${color} 35%, #0D0907), #0D0907 70%)`, boxShadow: "0 0 0 1px rgb(212 163 90 / .16) inset" }}
         onPointerMove={(e) => {
           if (reduce) return;
@@ -49,6 +71,26 @@ export function ProductGallery({ images, line, color, name, locale, fruits = [] 
             </div>
             <div aria-hidden className="absolute top-1/2 left-1/2 aspect-square w-[60%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/5" />
             <span aria-hidden className="absolute inset-x-[22%] bottom-[9%] h-8 rounded-[100%] bg-[radial-gradient(closest-side,rgb(0_0_0/.75),transparent)]" />
+          </>
+        )}
+
+        {!lifestyle && (
+          <>
+            {fruits.length > 0 && <span aria-hidden className="burst-bloom" style={{ background: `radial-gradient(closest-side, color-mix(in oklab, ${color} 75%, white), transparent)` }} />}
+            {fruits.slice(0, SPOTS.length).map((f, k) => {
+              const s = SPOTS[k];
+              return (
+                <motion.div key={`${f}-${k}`} data-piece aria-hidden className="absolute" style={{ left: `${s.x}%`, top: `${s.y}%`, x: fx, y: fy }}>
+                  <div className="burst-x" style={{ "--dx": `${50 - s.x}cqw`, "--dy": `${52 - s.y}cqw`, "--r": `${s.r}deg`, "--spin": `${s.x < 50 ? 220 : -220}deg`, "--d": `${k * 70}ms` } as CSSProperties}>
+                    <div className="burst-y">
+                      <div className="float-y burst-shadow" style={{ "--float-r": "10deg", "--float-t": `${3.6 + k * 0.7}s` } as CSSProperties}>
+                        <Fruit kind={f} size={s.s} eager />
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              );
+            })}
           </>
         )}
 
@@ -72,18 +114,6 @@ export function ProductGallery({ images, line, color, name, locale, fruits = [] 
           </motion.div>
         </AnimatePresence>
 
-        {!lifestyle && fruits.slice(0, SPOTS.length).map((f, k) => {
-          const s = SPOTS[k];
-          return (
-            <motion.div key={`${f}-${k}`} aria-hidden className="absolute z-10 -translate-x-1/2 -translate-y-1/2" style={{ left: `${s.x}%`, top: `${s.y}%`, x: fx, y: fy }}
-              initial={reduce ? false : { scale: 0, opacity: 0, rotate: -120 }} animate={{ scale: 1, opacity: 1, rotate: s.r }}
-              transition={{ delay: 0.5 + k * 0.1, type: "spring", stiffness: 110, damping: 11 }}>
-              <div className="float-y drop-shadow-[0_14px_14px_rgba(0,0,0,0.5)]" style={{ "--float-r": "10deg", "--float-t": `${3.6 + k * 0.7}s` } as CSSProperties}>
-                <Fruit kind={f} size={s.s} />
-              </div>
-            </motion.div>
-          );
-        })}
       </div>
       {images.length > 1 && (
         <ul className="mt-4 flex gap-3 overflow-x-auto pb-1">
