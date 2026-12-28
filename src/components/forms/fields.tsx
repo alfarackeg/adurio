@@ -4,7 +4,7 @@ import { clsx } from "clsx";
 import { useEffect, useRef, type ReactNode } from "react";
 
 export const fieldCls = (invalid?: boolean) =>
-  clsx("w-full rounded-xl border bg-black/30 px-4 py-3 text-ink outline-none transition placeholder:text-ink-muted/60 focus:shadow-[0_0_0_4px_rgb(212_163_90/.12)]",
+  clsx("w-full rounded-xl border bg-black/30 px-4 py-3 text-ink outline-none transition placeholder:text-ink-muted/60 focus:shadow-[0_0_0_4px_rgb(var(--gleam)/.12)]",
     invalid ? "border-danger focus:border-danger" : "border-white/10 hover:border-white/20 focus:border-gold");
 
 export function FormField({ label, hint, error, required, children }: { label: string; hint?: string; error?: string; required?: boolean; children: ReactNode }) {

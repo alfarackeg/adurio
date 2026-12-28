@@ -247,8 +247,8 @@ function MegaMenuContent() {
                 className="group relative flex items-center gap-4 overflow-hidden rounded-[1.2rem] border border-white/[0.07] bg-white/[0.02] p-3 transition-all duration-500 hover:-translate-y-0.5 hover:border-gold/40"
                 style={{ ["--tile" as string]: line.color }}
               >
-                <span aria-hidden className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100" style={{ background: `radial-gradient(80% 120% at 10% 50%, color-mix(in oklab, ${line.color} 30%, transparent), transparent 70%)` }} />
-                <span className="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl" style={{ background: `radial-gradient(circle at 50% 80%, color-mix(in oklab, ${line.color} 60%, transparent), var(--c-mix) 75%)` }} aria-hidden>
+                <span aria-hidden className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100" style={{ background: `radial-gradient(80% 120% at 10% 50%, color-mix(in oklab, ${line.color} var(--pool-30), transparent), transparent 70%)` }} />
+                <span className="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl" style={{ background: `radial-gradient(circle at 50% 80%, color-mix(in oklab, ${line.color} var(--pool-60), transparent), var(--c-mix) 75%)` }} aria-hidden>
                   {line.image ? <Image src={line.image} alt="" width={40} height={64} className="h-[86%] w-auto object-contain transition-transform duration-500 group-hover:-translate-y-1 group-hover:scale-110" /> : <span className="size-6 rounded-full bg-(--tile)" />}
                 </span>
                 <span className="relative">

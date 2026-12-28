@@ -52,7 +52,7 @@ export function BuyBox({ product, variants, currency, waNumber, waTemplate, telH
             {variants.map((x) => (
               <label key={x.id} className="cursor-pointer">
                 <input type="radio" name="variant" value={x.id} checked={vid === x.id} onChange={() => setVid(x.id)} className="peer sr-only" />
-                <span className="inline-flex h-11 items-center rounded-pill border border-white/12 bg-white/[0.03] px-5 text-sm font-semibold text-ink-muted transition hover:border-gold/60 peer-checked:border-gold peer-checked:bg-gold/15 peer-checked:text-gold-soft peer-checked:shadow-[0_0_24px_-6px_rgb(212_163_90/.6)] peer-focus-visible:ring-2 peer-focus-visible:ring-gold">
+                <span className="inline-flex h-11 items-center rounded-pill border border-white/12 bg-white/[0.03] px-5 text-sm font-semibold text-ink-muted transition hover:border-gold/60 peer-checked:border-gold peer-checked:bg-gold/15 peer-checked:text-gold-soft peer-checked:shadow-[0_0_24px_-6px_rgb(var(--gleam)/.6)] peer-focus-visible:ring-2 peer-focus-visible:ring-gold">
                   {label(x) || "—"}{x.price != null && <span className="ms-2 text-ink-muted">{fmt(x.price)}</span>}
                 </span>
               </label>

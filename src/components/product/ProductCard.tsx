@@ -14,17 +14,17 @@ export async function ProductCard({ p, priority }: { p: ProductCardDTO; priority
   const soon = !p.image;
   return (
     <article
-      className="skip-far group relative flex flex-col overflow-hidden rounded-[1.6rem] bg-[linear-gradient(180deg,var(--c-card-top),var(--c-card))] p-3 shadow-[0_0_0_1px_rgb(212_163_90/.14)_inset] transition-[box-shadow,transform] duration-500 hover:-translate-y-1.5 sm:p-4"
+      className="skip-far group relative flex flex-col overflow-hidden rounded-[1.6rem] bg-[linear-gradient(180deg,var(--c-card-top),var(--c-card))] p-3 shadow-[0_0_0_1px_rgb(var(--gleam)/.14)_inset] transition-[box-shadow,transform] duration-500 hover:-translate-y-1.5 sm:p-4"
       style={{ ["--c" as string]: p.color }}
       data-product-id={p.id}
     >
-      <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[1.6rem] opacity-0 shadow-[0_0_0_1px_rgb(212_163_90/.5)_inset,0_30px_60px_-30px_var(--c)] transition-opacity duration-500 group-hover:opacity-100" />
+      <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[1.6rem] opacity-0 shadow-[0_0_0_1px_rgb(var(--gleam)/.5)_inset,0_30px_60px_-30px_var(--c)] transition-opacity duration-500 group-hover:opacity-100" />
       <Link href={`/products/${p.line}/${p.slug}`} className="relative block">
         <div
           className="relative aspect-[4/5] overflow-hidden rounded-[1.2rem]"
-          style={{ background: `radial-gradient(80% 55% at 50% 100%, color-mix(in oklab, ${p.color} 60%, transparent) 0%, color-mix(in oklab, ${p.color} 14%, transparent) 55%, transparent 80%), var(--c-tile)` }}
+          style={{ background: `radial-gradient(80% 55% at 50% 100%, color-mix(in oklab, ${p.color} var(--pool-60), transparent) 0%, color-mix(in oklab, ${p.color} 14%, transparent) 55%, transparent 80%), var(--c-tile)` }}
         >
-          <span aria-hidden className="absolute bottom-[6%] left-1/2 h-4 w-1/2 -translate-x-1/2 " style={{ background: `radial-gradient(closest-side, color-mix(in oklab, ${p.color} 80%, white), transparent)`, opacity: 0.5 }} />
+          <span aria-hidden className="absolute bottom-[6%] left-1/2 h-4 w-1/2 -translate-x-1/2 " style={{ background: `radial-gradient(closest-side, color-mix(in oklab, ${p.color} var(--pool-80), white), transparent)`, opacity: 0.5 }} />
           <div className="absolute inset-x-4 top-5 bottom-4 transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover:-translate-y-2 group-hover:scale-[1.06]">
             <ProductVisual image={p.image} line={p.line} color={p.color} name={name} priority={priority} />
           </div>

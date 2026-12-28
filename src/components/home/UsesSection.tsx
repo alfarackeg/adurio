@@ -31,7 +31,7 @@ export async function UsesSection({ products }: { products: ProductCardDTO[] }) 
                 href={`/products?use=${slug}#list`}
                 className="group relative isolate flex h-44 flex-col justify-end overflow-hidden rounded-[1.4rem] border border-gold/20 bg-(--c-card) p-4 transition-colors duration-500 hover:border-gold/60 sm:h-60 sm:rounded-[1.8rem] sm:p-6"
               >
-                <span aria-hidden className="absolute inset-0 -z-20" style={{ background: `radial-gradient(90% 80% at ${locale === "ar" ? "20%" : "80%"} 30%, color-mix(in oklab, ${shot.color} 48%, transparent), transparent 75%)` }} />
+                <span aria-hidden className="absolute inset-0 -z-20" style={{ background: `radial-gradient(90% 80% at ${locale === "ar" ? "20%" : "80%"} 30%, color-mix(in oklab, ${shot.color} var(--pool-48), transparent), transparent 75%)` }} />
                 <span aria-hidden className="absolute top-3 end-3 -z-10 h-[118%] rotate-6 transition-transform duration-700 group-hover:-translate-y-2 group-hover:rotate-2 sm:end-7 rtl:-rotate-6 rtl:group-hover:-rotate-2" style={{ aspectRatio: String(shot.image!.width! / shot.image!.height!) }}>
                   <Image src={shot.image!.url} alt="" fill sizes="(min-width: 1024px) 9vw, 22vw" className="object-contain" />
                 </span>

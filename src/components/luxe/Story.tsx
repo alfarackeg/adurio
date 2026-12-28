@@ -17,12 +17,12 @@ export function Story({ eyebrow, title, text, stats }: {
   const words = title.split(/\s+/).filter(Boolean);
   return (
     <section className="relative isolate overflow-x-clip py-28 sm:py-40">
-      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 aspect-square w-[70rem] max-w-[160vw] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgb(235_84_53/.16),transparent_60%)]" />
+      <div aria-hidden className="page-glow absolute top-1/2 left-1/2 -z-10 aspect-square w-[70rem] max-w-[160vw] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgb(235_84_53/.16),transparent_60%)]" />
       <div
         aria-hidden
-        className="absolute top-1/2 left-1/2 -z-10 aspect-square w-[44rem] max-w-[120vw] -translate-x-1/2 -translate-y-1/2 rounded-full border border-gold/15 md:motion-safe:animate-[spin_90s_linear_infinite_reverse]"
+        className="page-glow absolute top-1/2 left-1/2 -z-10 aspect-square w-[44rem] max-w-[120vw] -translate-x-1/2 -translate-y-1/2 rounded-full border border-gold/15 md:motion-safe:animate-[spin_90s_linear_infinite_reverse]"
       >
-        <span className="absolute top-1/2 -left-1 size-2 rounded-full bg-gold shadow-[0_0_20px_4px_rgb(212_163_90/.6)]" />
+        <span className="absolute top-1/2 -left-1 size-2 rounded-full bg-gold shadow-[0_0_20px_4px_rgb(var(--gleam)/.6)]" />
       </div>
 
       <div className="container-page mx-auto max-w-5xl text-center">
