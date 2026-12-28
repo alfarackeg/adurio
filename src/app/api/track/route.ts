@@ -5,8 +5,8 @@ import { db } from "@/lib/db";
 const TYPES = ["page_view", "whatsapp_click", "call_click", "add_to_order", "order_submit", "wholesale_submit", "contact_submit"] as const;
 const schema = z.object({
   type: z.enum(TYPES),
-  productId: z.string().max(40).optional(),
-  recipeId: z.string().max(40).optional(),
+  productId: z.string().max(120).optional(),
+  recipeId: z.string().max(120).optional(),
   path: z.string().max(500).default(""),
   referrer: z.string().max(500).default(""),
   utm: z.record(z.string(), z.string().max(200)).nullable().optional(),
