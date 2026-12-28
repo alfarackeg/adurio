@@ -83,8 +83,8 @@ export function ProductGallery({ images, line, color, name, locale, fruits = [] 
                 <motion.div key={`${f}-${k}`} data-piece aria-hidden className="absolute" style={{ left: `${s.x}%`, top: `${s.y}%`, x: fx, y: fy }}>
                   <div className="burst-x" style={{ "--dx": `${50 - s.x}cqw`, "--dy": `${52 - s.y}cqw`, "--r": `${s.r}deg`, "--spin": `${s.x < 50 ? 220 : -220}deg`, "--d": `${k * 70}ms` } as CSSProperties}>
                     <div className="burst-y">
-                      <div className="float-y burst-shadow" style={{ "--float-r": "10deg", "--float-t": `${3.6 + k * 0.7}s` } as CSSProperties}>
-                        <Fruit kind={f} size={s.s} eager />
+                      <div className="float-y burst-shadow [&>img]:h-auto [&>img]:w-full" style={{ width: `max(${s.s}px, ${s.s * 0.24}cqw)`, "--float-r": "10deg", "--float-t": `${3.6 + k * 0.7}s` } as CSSProperties}>
+                        <Fruit kind={f} size={Math.round(s.s * 1.6)} eager />
                       </div>
                     </div>
                   </div>
